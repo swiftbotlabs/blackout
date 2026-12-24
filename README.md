@@ -19,7 +19,7 @@ nats-default  (3 servers, docker.io/library/nats:2.12.15-alpine)
   smallest cuts that lose data: n1, n2 and n3
 ```
 
-K keeps running, X loses power. All eight lines start from the same frozen moment of the same running cluster, on [virtax](https://github.com/boxd-sh/virtax). The client that writes is frozen together with the three servers. That makes four machines, and 12 directions for the check. ([Everything this run recorded](results/nats-one-moment.json), and [the film of it](@@FILM@@).)
+K keeps running, X loses power. All eight lines start from the same frozen moment of the same running cluster, on [virtax](https://github.com/boxd-sh/virtax). The client that writes is frozen together with the three servers. That makes four machines, and 12 directions for the check. ([Everything this run recorded](results/nats-one-moment.json), and [the film of it](https://youtu.be/ZkB_VrRb-D4).)
 
 ## Why
 
