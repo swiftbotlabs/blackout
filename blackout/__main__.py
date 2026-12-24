@@ -103,6 +103,8 @@ async def run(args) -> int:
             before = await lab.ask(source.machines[CLIENT], "load", "state")
             points, times = await lab.freeze(source, gap_ms=args.careless)
             say(f"frozen: all paused after {times.get('all_paused_after_ms', 0):.0f} ms; {before['acked']} writes acknowledged just before")
+            if before["unknown"] > case.writers:
+                say(f"{before['unknown']} writes got no answer or were refused, the last one so: {before.get('last_refusal', '')[:300]}")
             await lab.drop(source.network)
             done = {"case": case.name, "image": case.image, "servers": case.servers, "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                     "virtax": {"build": (await client.cluster.version()).build, "sdk": virtax.__version__},

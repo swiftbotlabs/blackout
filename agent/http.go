@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"encoding/base64"
 	"fmt"
@@ -49,7 +50,7 @@ var web = &http.Client{Transport: &http.Transport{MaxIdleConnsPerHost: 16, IdleC
 
 func (d *httpDriver) call(ctx context.Context, server, call, record string) ([]byte, error) {
 	fill := strings.NewReplacer("{record}", record, "{record:base64}", base64.StdEncoding.EncodeToString([]byte(record)),
-		"{number}", strings.NewReplacer("w", "", "-", "").Replace(record))
+		"{number}", number(record))
 	method, rest, _ := strings.Cut(fill.Replace(call), " ")
 	path, body, _ := strings.Cut(rest, " ")
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
@@ -72,6 +73,12 @@ func (d *httpDriver) call(ctx context.Context, server, call, record string) ([]b
 		return nil, fmt.Errorf("%s: %s", resp.Status, bytes.TrimSpace(answer[:min(300, len(answer))]))
 	}
 	return answer, nil
+}
+
+// number is another name for a record, for databases that want one: w2-0000013 is 20000013.
+func number(record string) string {
+	digits := strings.TrimLeft(strings.NewReplacer("w", "", "-", "").Replace(record), "0")
+	return cmp.Or(digits, "0")
 }
 
 // any asks one server, and another one next time if that did not work.
