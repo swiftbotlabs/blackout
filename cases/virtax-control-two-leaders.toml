@@ -1,0 +1,39 @@
+# Virtax's own control nodes, with the leader held still for 8 seconds before the freeze, as by a host that stops for a
+# moment. The others have elected a new leader by then, and the old one still thinks it leads when it wakes up.
+#   blackout run cases/virtax-control-two-leaders.toml --add /usr/local/bin/virtax-control=/usr/local/bin/virtax-control
+name = "virtax-control-two-leaders"
+
+[database]
+image = "gcr.io/distroless/cc-debian13"
+servers = 3
+memory_mb = 256
+command = ["/usr/local/bin/virtax-control", "--config", "/etc/virtax/control.toml"]
+needs = ["/usr/local/bin/virtax-control"]
+
+[database.files]
+"/etc/virtax/control.toml" = """
+[common]
+controls = [
+  { name = "n1", at = "10.200.0.1" },
+  { name = "n2", at = "10.200.0.2" },
+  { name = "n3", at = "10.200.0.3" },
+]
+kek = "not a secret: this cluster lives for minutes"
+node_key = "not a secret either"
+
+[own]
+name = "{name}"
+at = "{ip}"
+listen = "{ip}"
+keep = "/var/lib/virtax/control"
+"""
+
+[client]
+driver = "virtax"
+url = "http://{ip}:7400"
+secret = ["/usr/local/bin/virtax-control", "--config", "/etc/virtax/control.toml", "key"]
+
+[freeze]
+after_seconds = 20
+stalled = ["leader"]
+stalled_seconds = 8

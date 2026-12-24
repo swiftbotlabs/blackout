@@ -19,7 +19,7 @@ nats-default  (3 servers, docker.io/library/nats:2.12.15-alpine)
   smallest cuts that lose data: n1, n2 and n3
 ```
 
-K keeps running, X loses power. All eight lines start from the same frozen moment of the same running cluster, on [virtax](https://github.com/boxd-sh/virtax). The client that writes is frozen together with the three servers. That makes four machines, and 12 directions for the check. ([Everything this run recorded](results/nats-one-moment.json), and [the film of it](https://youtu.be/ZkB_VrRb-D4).)
+K keeps running, X loses power. All eight lines start from the same frozen moment of the same running cluster, on [virtax](https://github.com/boxd-sh/virtax). The client that writes is frozen together with the three servers. That makes four machines, and 12 directions for the check. ([Everything this run recorded](results/nats-one-moment.json), and [the film of it](https://youtu.be/kI9xS_S07lQ).)
 
 ## Why
 
@@ -74,6 +74,7 @@ Virtax has [a power-cut test of its own](https://github.com/boxd-sh/virtax/tree/
 |---|---|---|---|
 | virtax 0.1.19, with `--no-writeback` | 8 at each of 4 moments | Nothing lost, all well again | [file](results/virtax-control.json) |
 | The same, with n1 cut off from the others for 40 seconds before the freeze, and `--then 2`: two seconds after the power is back it goes again | 11 at one moment | Nothing lost, all well again | [file](results/virtax-control-behind.json) |
+| virtax 0.1.19 on two workers, with its leader held still for 8 seconds before the freeze: the others have elected a new one by then, and the old one still thinks that it leads | 8 at one moment, 2 times each | Nothing lost, all well again | [file](results/virtax-control-two-leaders.json) |
 | virtax 0.1.18, frozen while the leader waits for an answer of n1 | 3 at each of 2 moments, 3 times each | **Power cut at n1, the node that the leader waits for: 6 of 6 times it comes back, looks well and gets no more changes.** It stays behind by 81 or 26 records. Power cut at n2 or n3: nothing | [file](results/virtax-control-stalled-0.1.18.json) |
 | virtax 0.1.19, frozen while the leader waits for an answer of one of the others | 3 at each of 2 moments, 3 times each | Nothing lost, all well again | [file](results/virtax-control-stalled-0.1.19.json) |
 | virtax 0.1.18 once more: frozen like that, the moment kept with `--hold`, and gone back to with `--again` | 8 at one moment | **Power cut at n1: it stays behind by 65 records. At n1 and n3 together: the cluster takes no more changes.** Any other: nothing | [file](results/virtax-control-held-0.1.18.json) |
