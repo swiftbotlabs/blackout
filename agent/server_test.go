@@ -14,7 +14,7 @@ func TestServerIsStartedAgainAndItsLastWordsKept(t *testing.T) {
 			t.Fatalf("not started again: %+v", s.state())
 		}
 	}
-	if got := s.state(); got.How != "exit status 3" || !strings.Contains(got.Words, "the log is broken") {
+	if got := s.state(); got.How != "exit status 3" || !strings.Contains(got.Before, "the log is broken") {
 		t.Fatalf("got %+v", got)
 	}
 }
@@ -26,7 +26,7 @@ func TestOnlyTheEndOfWhatAServerSaysIsKept(t *testing.T) {
 	}
 	s.Write([]byte("the end"))
 	s.over(nil)
-	if got := s.state(); len(got.Words) != lastWords || !strings.HasSuffix(got.Words, "the end") {
-		t.Fatalf("kept %d bytes, ending %q", len(got.Words), got.Words[len(got.Words)-10:])
+	if got := s.state(); len(got.Before) != lastWords || !strings.HasSuffix(got.Before, "the end") {
+		t.Fatalf("kept %d bytes, ending %q", len(got.Before), got.Before[len(got.Before)-10:])
 	}
 }

@@ -64,6 +64,26 @@ func (d *natsDriver) copyOf(ctx context.Context, server int) (map[string]int, er
 	return d.from(ctx, d.names[server])
 }
 
+func (d *natsDriver) leader(ctx context.Context) (string, error) {
+	js, err := d.connect()
+	if err != nil {
+		return "", err
+	}
+	s, err := js.Stream(ctx, stream)
+	if err != nil {
+		return "", err
+	}
+	return leads(s)
+}
+
+func leads(s jetstream.Stream) (string, error) {
+	info := s.CachedInfo()
+	if info.Cluster == nil || info.Cluster.Leader == "" {
+		return "", errors.New("the stream has no leader")
+	}
+	return info.Cluster.Leader, nil
+}
+
 // from reads the whole stream from the copy of one server, or of the leader when none is named. A consumer with one
 // replica reads the copy of the server it is on. NATS picks that server at random, so this asks until it is the right one.
 func (d *natsDriver) from(ctx context.Context, server string) (map[string]int, error) {
@@ -78,12 +98,12 @@ func (d *natsDriver) from(ctx context.Context, server string) (map[string]int, e
 	if err != nil {
 		return nil, err
 	}
-	info := s.CachedInfo()
-	if info.Cluster == nil || info.Cluster.Leader == "" {
-		return nil, errors.New("the stream has no leader")
+	leader, err := leads(s)
+	if err != nil {
+		return nil, err
 	}
 	if server == "" {
-		server = info.Cluster.Leader
+		server = leader
 	}
 	for {
 		c, err := s.CreateConsumer(ctx, jetstream.ConsumerConfig{Replicas: 1, MemoryStorage: true, AckPolicy: jetstream.AckNonePolicy,

@@ -10,7 +10,7 @@ from pathlib import Path
 import virtax
 
 from . import report
-from .case import CLIENT, Case, futures, load
+from .case import CLIENT, FOLLOWER, Case, futures, load
 from .lab import Lab, LabError, sweep
 
 HERE = Path(__file__).resolve().parent.parent
@@ -28,9 +28,9 @@ async def warm(lab: Lab, case: Case, source) -> None:
         state = await lab.ask(client, "load", "state")
         if state["acked"] >= 20:
             break
-        for name, end in (await lab.ended(source)).items():
-            if end["ended"] > 2:
-                raise LabError(f"{name} does not stay up ({end['how']}). Its last words:\n{end.get('last_words', '').strip()}")
+        for name, server in (await lab.servers(source)).items():
+            if server["ended"] > 2:
+                raise LabError(f"{name} does not stay up ({server['how']}). Its last words:\n{server.get('last_words', '').strip()}")
         await asyncio.sleep(1)
     else:
         raise LabError(f"the cluster acknowledged nothing: {state}")
@@ -42,8 +42,11 @@ async def warm(lab: Lab, case: Case, source) -> None:
         say(f"{', '.join(case.behind)} cut off from the rest for {case.behind_seconds:g} s, so it is behind at the freeze")
         await asyncio.sleep(case.behind_seconds)
     if case.stalled:
-        await asyncio.gather(*(lab.ask(source.machines[n], "node", "stall", True) for n in case.stalled))
-        say(f"{', '.join(case.stalled)} held still for {case.stalled_seconds:g} s, so the others wait for it at the freeze")
+        leader = await lab.ask(client, "load", "leader") if FOLLOWER in case.stalled else None
+        follower = next(n for n in case.nodes if n != leader and n not in case.stalled)
+        lab.stalled = [follower if n == FOLLOWER else n for n in case.stalled]
+        await asyncio.gather(*(lab.ask(source.machines[n], "node", "stall", True) for n in lab.stalled))
+        say(f"{', '.join(lab.stalled)} held still for {case.stalled_seconds:g} s, so the others wait for it at the freeze" + (f"; {leader} leads" if leader else ""))
         await asyncio.sleep(case.stalled_seconds)
 
 
@@ -55,21 +58,30 @@ async def live(lab: Lab, case: Case, points, word: str, keep: bool) -> dict:
     remember = [n for n, c in zip(case.nodes, word) if c == "K"] + [CLIENT]
     wrong, checked = await lab.crossings(cluster, remember)
     at_cut = await lab.ask(cluster.machines[CLIENT], "load", "stop")
-    await asyncio.gather(*(lab.ask(cluster.machines[n], "node", "stall", False) for n in case.stalled if n in remember))
+    await asyncio.gather(*(lab.ask(cluster.machines[n], "node", "stall", False) for n in lab.stalled if n in remember))
     await lab.connect(cluster)
     verdict = await lab.ask(cluster.machines[CLIENT], "load", "check",
                             {"seconds": case.answer_within, "settle": case.settle_seconds})
-    ended = await lab.ended(cluster)
+    servers = await lab.servers(cluster)
     if not keep:
         await lab.drop(cluster)
-    result = {"future": word, **verdict, "ended": ended, "unknown_at_cut": at_cut["unknown"],
+    result = {"future": word, **verdict, "ended": {n: s for n, s in servers.items() if s["ended"]}, "unknown_at_cut": at_cut["unknown"],
               "started_seconds": round(started, 2), "orphans": wrong, "directions_checked": checked}
+    if report.outcome(result) != "kept":  # the first thing to ask is what the servers said
+        result["servers_said"] = {n: s.get("says", "") for n, s in servers.items()}
     say(report.line(result))
     return result
 
 
+def added(text: str) -> tuple[str, Path]:
+    inside, equals, file = text.partition("=")
+    if not (inside.startswith("/") and equals):
+        raise argparse.ArgumentTypeError("say /PATH/IN/THE/IMAGE=FILE")
+    return inside, Path(file).expanduser()
+
+
 async def run(args) -> int:
-    case = load(args.case)
+    case = load(args.case, dict(args.add))
     words = every = futures(case.servers, "B" if args.disks_back else "X")
     if args.only:
         words = args.only.split(",")
@@ -90,8 +102,10 @@ async def run(args) -> int:
             points, times = await lab.freeze(source, gap_ms=args.careless)
             say(f"frozen: all paused after {times.get('all_paused_after_ms', 0):.0f} ms; {before['acked']} writes acknowledged just before")
             await lab.drop(source)
-            done = {"case": case.name, "image": case.image, "servers": case.servers, "behind": list(case.behind),
-                    "careless_ms": args.careless, "disks_back_seconds": args.disks_back, "freeze": {k: round(v, 1) for k, v in times.items()}, "results": []}
+            done = {"case": case.name, "image": case.image, "servers": case.servers, "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                    "virtax": {"build": (await client.cluster.version()).build, "sdk": virtax.__version__},
+                    "behind": list(case.behind), "stalled": lab.stalled, "careless_ms": args.careless,
+                    "disks_back_seconds": args.disks_back, "freeze": {k: round(v, 1) for k, v in times.items()}, "results": []}
             out = Path(args.out or f"{name}.json")
             gate = asyncio.Semaphore(args.parallel)
 
@@ -128,6 +142,7 @@ def main() -> None:
     r.add_argument("--only", help="only these futures, such as XKK,XXX")
     r.add_argument("--parallel", type=int, default=1, help="futures alive at the same time (1)")
     r.add_argument("--times", type=int, default=1, help="live through each future this often: the same cut can end in more than one way (1)")
+    r.add_argument("--add", type=added, action="append", default=[], metavar="INSIDE=FILE", help="put this file in the servers' image, in place of what the case adds there: another build of the database, say")
     r.add_argument("--careless", type=int, metavar="MS", help="capture the machines one after another, this long apart, while they run: the check of the cut has to object")
     r.add_argument("--disks-back", type=float, metavar="SECONDS", help="a server that loses power also finds its disk as it was this long before, as when the virtax worker under it fails; such a server is marked B, not X")
     r.add_argument("--keep", action="store_true", help="leave the futures running, to look inside")

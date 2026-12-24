@@ -35,6 +35,7 @@ class Lab:
         self.labels = {"blackout": run}
         self.blocks: set[str] = set()
         self.earlier: dict[str, virtax.Disk] = {}
+        self.stalled: list[str] = []
 
     # Inside a machine
 
@@ -159,10 +160,10 @@ class Lab:
             await self.ask(m, "node", "peers", where)
         await asyncio.gather(*(tell(n, m) for n, m in cluster.machines.items()))
 
-    async def ended(self, cluster: Running) -> dict[str, dict[str, Any]]:
-        """The servers that ended by themselves and were started again: how often, how, and their last words."""
+    async def servers(self, cluster: Running) -> dict[str, dict[str, Any]]:
+        """What the keeper of each server knows: how often it ended by itself, how, and what it last wrote."""
         states = await asyncio.gather(*(self.ask(cluster.machines[n], "node", "server") for n in self.case.nodes))
-        return {n: s for n, s in zip(self.case.nodes, states) if s["ended"]}
+        return dict(zip(self.case.nodes, states))
 
     async def network(self, what: str) -> virtax.Network:
         """A network with a block of addresses of its own, never one another cluster of the run had. A fork wakes up with

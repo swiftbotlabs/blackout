@@ -16,13 +16,13 @@ import (
 )
 
 // Virtax's own control nodes: a record is a network of that name, made through the API that vx uses. The API is gRPC,
-// and two calls with one field each need no generated code.
+// and three calls with a field or two each need no generated code.
 type virtaxDriver struct {
 	servers []string
-	mu      sync.Mutex
-	next    int
-	key     string // an operator's API key
-	marks   atomic.Int64
+	mu             sync.Mutex
+	next           int
+	key            string // an operator's API key
+	marks          atomic.Int64
 }
 
 var h2c = func() *http.Client {
@@ -34,31 +34,50 @@ var h2c = func() *http.Client {
 
 func (d *virtaxDriver) secret(key string) { d.mu.Lock(); d.key = key; d.mu.Unlock() }
 
-// call makes one gRPC call to one control node.
-func (d *virtaxDriver) call(ctx context.Context, server, method string, in []byte) ([]byte, error) {
+// ask makes one gRPC call to one control node.
+func (d *virtaxDriver) ask(ctx context.Context, server, method string, in []byte) (*http.Response, error) {
 	d.mu.Lock()
 	key := d.key
 	d.mu.Unlock()
 	if key == "" {
 		return nil, errors.New("there is no API key yet")
 	}
-	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
-	defer cancel()
 	frame := append(binary.BigEndian.AppendUint32([]byte{0}, uint32(len(in))), in...)
-	req, err := http.NewRequestWithContext(ctx, "POST", server+"/virtax.control.network.Network/"+method, bytes.NewReader(frame))
+	req, err := http.NewRequestWithContext(ctx, "POST", server+"/virtax.control."+method, bytes.NewReader(frame))
 	if err != nil {
 		return nil, err
 	}
 	req.Header.Set("Content-Type", "application/grpc")
 	req.Header.Set("TE", "trailers")
 	req.Header.Set("Authorization", "Bearer "+key)
-	resp, err := h2c.Do(req)
+	return h2c.Do(req)
+}
+
+// message reads the next message of an answer.
+func message(from io.Reader) ([]byte, error) {
+	var head [5]byte
+	if _, err := io.ReadFull(from, head[:]); err != nil {
+		return nil, err
+	}
+	if head[0] != 0 {
+		return nil, errors.New("the answer is compressed, and this did not ask for that")
+	}
+	held := make([]byte, binary.BigEndian.Uint32(head[1:]))
+	_, err := io.ReadFull(from, held)
+	return held, err
+}
+
+// call makes a call that is answered once.
+func (d *virtaxDriver) call(ctx context.Context, server, method string, in []byte) ([]byte, error) {
+	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+	resp, err := d.ask(ctx, server, method, in)
 	if err != nil {
 		return nil, err
 	}
 	defer resp.Body.Close()
-	out, err := io.ReadAll(resp.Body)
-	if err != nil {
+	out, cut := message(resp.Body)
+	if _, err := io.Copy(io.Discard, resp.Body); err != nil {
 		return nil, err
 	}
 	// The status is a trailer, or a header when the answer is nothing but a status.
@@ -69,10 +88,26 @@ func (d *virtaxDriver) call(ctx context.Context, server, method string, in []byt
 	if status != "0" {
 		return nil, fmt.Errorf("status %s: %s", status, why)
 	}
-	if len(out) < 5 || out[0] != 0 || int(binary.BigEndian.Uint32(out[1:])) != len(out)-5 {
-		return nil, fmt.Errorf("an answer of %d bytes is not one message", len(out))
+	return out, cut
+}
+
+// leader asks for the stream of leaders, which begins with the one there is.
+func (d *virtaxDriver) leader(ctx context.Context) (string, error) {
+	resp, err := d.ask(ctx, d.one(), "cluster.Cluster/Leadership", nil)
+	if err != nil {
+		return "", err
 	}
-	return out[5:], nil
+	defer resp.Body.Close()
+	answer, err := message(resp.Body)
+	if err != nil {
+		return "", err
+	}
+	// Its field 1 is a Control, whose field 1 is its name.
+	var name string
+	err = fields(answer, 1, func(control []byte) error {
+		return fields(control, 1, func(is []byte) error { name = string(is); return nil })
+	})
+	return name, err
 }
 
 func (d *virtaxDriver) one() string {
@@ -86,7 +121,7 @@ func (d *virtaxDriver) another() { d.mu.Lock(); d.next++; d.mu.Unlock() }
 // make makes a network. CreateRequest holds a Described as field 1, and that holds the name as field 1.
 func (d *virtaxDriver) make(ctx context.Context, server, name string) error {
 	described := protowire.AppendString(protowire.AppendTag(nil, 1, protowire.BytesType), name)
-	_, err := d.call(ctx, server, "Create", protowire.AppendBytes(protowire.AppendTag(nil, 1, protowire.BytesType), described))
+	_, err := d.call(ctx, server, "network.Network/Create", protowire.AppendBytes(protowire.AppendTag(nil, 1, protowire.BytesType), described))
 	return err
 }
 
@@ -119,7 +154,7 @@ func (d *virtaxDriver) copyOf(ctx context.Context, server int) (map[string]int, 
 }
 
 func (d *virtaxDriver) list(ctx context.Context, server string) (map[string]int, error) {
-	raw, err := d.call(ctx, server, "List", nil)
+	raw, err := d.call(ctx, server, "network.Network/List", nil)
 	if err != nil {
 		return nil, err
 	}

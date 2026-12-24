@@ -20,16 +20,17 @@ type server struct {
 	on     *os.Process
 	ended  int
 	how    string
-	words  []byte // the end of what the run that is on, or the one before it, wrote
-	before []byte
+	words  []byte // the end of what it wrote since it was last started
+	before []byte // and of what it wrote before it last ended
 }
 
-const lastWords = 1500
+const lastWords = 3000
 
 type serverState struct {
-	Ended int    `json:"ended"`         // how often it ended by itself
-	How   string `json:"how,omitempty"` // how it ended the last time
-	Words string `json:"last_words,omitempty"`
+	Ended  int    `json:"ended"`                // how often it ended by itself
+	How    string `json:"how,omitempty"`        // how it ended the last time
+	Before string `json:"last_words,omitempty"` // what it said before that
+	Now    string `json:"says,omitempty"`       // what it says since
 }
 
 func (s *server) keep() {
@@ -101,5 +102,5 @@ func (s *server) Write(b []byte) (int, error) {
 func (s *server) state() serverState {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	return serverState{s.ended, s.how, string(s.before)}
+	return serverState{s.ended, s.how, string(s.before), string(s.words)}
 }

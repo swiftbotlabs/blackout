@@ -30,6 +30,11 @@ type loadConfig struct {
 	Every   int      `json:"every_ms"` // each writer starts a write this often
 }
 
+// A driver that can tell which server leads lets a case ask for a follower.
+type knowsLeader interface {
+	leader(ctx context.Context) (string, error)
+}
+
 // A driver that needs a secret, such as an API key the cluster makes once it runs, is given it before the first call.
 type takesSecret interface{ secret(string) }
 
@@ -38,7 +43,7 @@ func newDriver(cfg loadConfig) driver {
 	case "nats":
 		return &natsDriver{names: cfg.Names, servers: cfg.Servers}
 	case "etcd":
-		return &etcdDriver{servers: cfg.Servers}
+		return &etcdDriver{names: cfg.Names, servers: cfg.Servers}
 	case "virtax":
 		return &virtaxDriver{servers: cfg.Servers}
 	}
@@ -74,8 +79,13 @@ func load(path string) {
 	d, l := newDriver(cfg), newLedger()
 	serveControl("load", map[string]func(json.RawMessage) (any, error){
 		"secret": with(func(is string) any { d.(takesSecret).secret(is); return "ok" }),
-		"state":  with(func(struct{}) any { return l.state() }),
-		"stop":   with(func(struct{}) any { l.stop(); return l.state() }),
+		"leader": func(json.RawMessage) (any, error) {
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			defer cancel()
+			return d.(knowsLeader).leader(ctx)
+		},
+		"state": with(func(struct{}) any { return l.state() }),
+		"stop":  with(func(struct{}) any { l.stop(); return l.state() }),
 		"check": with(func(within struct{ Seconds, Settle float64 }) any {
 			return l.check(d, cfg.Names, seconds(within.Seconds), seconds(within.Settle))
 		}),

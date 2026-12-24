@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -16,9 +17,9 @@ import (
 // etcd over its JSON gateway. A read is linearizable, which is etcd's default: the leader asks a majority first. A
 // serializable read is what one member holds.
 type etcdDriver struct {
-	servers []string
-	mu      sync.Mutex
-	next    int
+	names, servers []string
+	mu             sync.Mutex
+	next           int
 }
 
 var etcdHTTP = &http.Client{Transport: &http.Transport{MaxIdleConnsPerHost: 16, IdleConnTimeout: 5 * time.Second}}
@@ -102,4 +103,22 @@ func (d *etcdDriver) copyOf(ctx context.Context, server int) (map[string]int, er
 	var r etcdRange
 	err := d.call(ctx, d.servers[server], "/v3/kv/range", ledgerRange(true), &r)
 	return r.records(), err
+}
+
+func (d *etcdDriver) leader(ctx context.Context) (string, error) {
+	for i, name := range d.names {
+		var status struct {
+			Leader string `json:"leader"`
+			Header struct {
+				Member string `json:"member_id"`
+			} `json:"header"`
+		}
+		if err := d.call(ctx, d.servers[i], "/v3/maintenance/status", map[string]any{}, &status); err != nil {
+			return "", err
+		}
+		if status.Leader == status.Header.Member {
+			return name, nil
+		}
+	}
+	return "", errors.New("no member says it leads")
 }

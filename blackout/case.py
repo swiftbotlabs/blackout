@@ -8,6 +8,7 @@ from pathlib import Path
 
 SUBNET = "10.200.0"
 CLIENT = "client"
+FOLLOWER = "follower"  # in `stalled`: whichever server does not lead at that moment
 
 
 @dataclass(frozen=True)
@@ -47,7 +48,8 @@ class Case:
         return text.replace("{name}", node).replace("{ip}", self.inner(node))
 
 
-def load(path: str | Path) -> Case:
+def load(path: str | Path, add: dict[str, Path] | None = None) -> Case:
+    """Reads a case. `add` puts other files in the image than the case says, such as another build of the database."""
     raw = tomllib.loads(Path(path).read_text())
     db, client, freeze = raw["database"], raw["client"], raw["freeze"]
     here = Path(path).resolve().parent
@@ -58,12 +60,12 @@ def load(path: str | Path) -> Case:
         settle_seconds=freeze.get("settle_seconds", 10), answer_within=freeze.get("answer_within_seconds", 60),
         behind=tuple(freeze.get("behind", ())), behind_seconds=freeze.get("behind_seconds", 0),
         stalled=tuple(freeze.get("stalled", ())), stalled_seconds=freeze.get("stalled_seconds", 0),
-        add={inside: here / Path(file).expanduser() for inside, file in db.get("add", {}).items()},
+        add={inside: here / Path(file).expanduser() for inside, file in db.get("add", {}).items()} | (add or {}),
         secret=tuple(client.get("secret", ())),
     )
     if not 1 <= case.servers <= 7:
         raise ValueError("a case has 1 to 7 servers: every one more doubles the futures")
-    if unknown := {*case.behind, *case.stalled} - set(case.nodes):
+    if unknown := (set(case.behind) | set(case.stalled) - {FOLLOWER}) - set(case.nodes):
         raise ValueError(f"behind and stalled name servers the case does not have: {sorted(unknown)}")
     if missing := [str(file) for file in case.add.values() if not file.is_file()]:
         raise ValueError(f"no such file to add: {', '.join(missing)}")
