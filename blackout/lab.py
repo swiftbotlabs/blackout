@@ -1,0 +1,251 @@
+"""The virtax side: machines, points and forks, through the official Python SDK."""
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import json
+import random
+import time
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import virtax
+
+from .case import CLIENT, Case
+
+AGENT = "/blackout/agent"
+HELPER_IMAGE = "docker.io/library/busybox:1.37"
+
+
+class LabError(Exception):
+    pass
+
+
+@dataclass
+class Running:
+    """A set of machines on one network that together are one cluster and its client."""
+    network: virtax.NetworkId
+    machines: dict[str, virtax.Placed]
+
+
+class Lab:
+    def __init__(self, client: virtax.AsyncClient, case: Case, agent: Path, run: str, say) -> None:
+        self.v, self.case, self.agent, self.run, self.say = client, case, agent.read_bytes(), run, say
+        self.labels = {"blackout": run}
+        self.blocks: set[str] = set()
+
+    # Inside a machine
+
+    async def exec(self, machine, command: list[str]) -> str:
+        out, err, code = b"", b"", None
+        async with await self.v.inside.exec(machine, command) as running:
+            await running.end()
+            async for said in running:
+                match said:
+                    case virtax.Output(bytes=data): out += data
+                    case virtax.Errors(bytes=data): err += data
+                    case virtax.Exited(code=c): code = c
+                    case virtax.Signalled(signal=s): code = s
+        if code != 0:
+            raise LabError(f"{command[0]} ended with {code}: {err.decode(errors='replace').strip()[-400:]}")
+        return out.decode()
+
+    async def ask(self, machine, to: str, do: str, arg: Any = None) -> Any:
+        """One request to the agent in a machine. A machine that has only just started refuses commands for a moment."""
+        line = json.dumps({"to": to, "do": do} | ({} if arg is None else {"arg": arg}))
+        for attempt in range(40):
+            try:
+                return json.loads(await self.exec(machine, [AGENT, "ctl", line]))
+            except (virtax.Unavailable, virtax.Conflict):
+                if attempt == 39:
+                    raise
+                await asyncio.sleep(0.25)
+
+    # Disks
+
+    async def prepared(self, image: str) -> virtax.Disk:
+        """The image as a disk, with the agent added. A helper machine adds it, so the image needs no shell of its own."""
+        mark = hashlib.sha256(image.encode() + self.agent).hexdigest()[:16]
+        if have := await self.v.disk.list(labels={"blackout-image": mark}):
+            return await self.v.disk.ready(have[0])
+        self.say(f"preparing {image}")
+        helper_disk, disk = await asyncio.gather(
+            self.v.image.oci(HELPER_IMAGE), self.v.disk.from_image(image, name="blackout image", wait=True))
+        helper = await self.machine(
+            helper_disk, "blackout-helper", [virtax.BlockDevice(name="target", disk=disk.id, mount_at="/target")],
+            args=["sleep", "86400"], memory=128 * virtax.MiB)
+        await self.v.fs.mkdir(helper, "/target/blackout")
+        await self.v.fs.write(helper, "/target" + AGENT, self.agent, mode=0o755)
+        await self.exec(helper, ["sync"])
+        await self.v.machine.stop(helper, wait=True)
+        await self.v.machine.remove(helper, disks="boot")
+        return await self.v.disk.update(disk, labels={"blackout-image": mark})
+
+    async def machine(self, start, name: str, devices, **more) -> virtax.Placed:
+        arrival = await self.v.machine.create(start, name=name, devices=devices, labels=self.labels, wait=True, **more)
+        if isinstance(arrival, virtax.Arrived):
+            return arrival.machine
+        raise LabError(f"{name} did not start: {arrival}")
+
+    # Clusters
+
+    def settings(self, node: str) -> dict[str, Any]:
+        """What a machine is made with. A server that lost power is made with the same again."""
+        case = self.case
+        if node == CLIENT:
+            cfg = {"driver": case.driver, "servers": [case.fill(case.urls, n) for n in case.nodes],
+                   "writers": case.writers, "every_ms": case.every_ms}
+            files, command, memory = {"/blackout/load.json": json.dumps(cfg)}, [AGENT, "load", "/blackout/load.json"], 128
+        else:
+            files = {p: case.fill(t, node) for p, t in case.files.items()}
+            command, memory = [case.fill(c, node) for c in case.command], case.memory_mb
+        env = {"BLACKOUT_NODE": json.dumps({"inner": case.inner(node), "files": files})}
+        return {"command": [AGENT], "args": ["run", "--", *command], "env": env, "memory": memory * virtax.MiB}
+
+    async def boot(self) -> Running:
+        servers, client = await asyncio.gather(self.prepared(self.case.image), self.prepared(HELPER_IMAGE))
+        network = await self.network("source")
+
+        async def one(node: str) -> tuple[str, virtax.Placed]:
+            disk = await self.v.disk.copy(client if node == CLIENT else servers, labels=self.labels, wait=True)
+            return node, await self.machine(virtax.FromOci(disk=disk), f"source-{node}", [self.net(network)], **self.settings(node))
+        machines = dict(await asyncio.gather(*(one(n) for n in [*self.case.nodes, CLIENT])))
+        source = Running(network.id, machines)
+        await self.connect(source)
+        return source
+
+    @staticmethod
+    def net(network) -> virtax.NetDevice:
+        return virtax.NetDevice(name="eth0", network=getattr(network, "id", network))
+
+    async def connect(self, cluster: Running, blocked: dict[str, list[str]] | None = None) -> None:
+        """Tells every machine where the others are now. Until then an overlay carries nothing."""
+        where = {}
+        for node, m in cluster.machines.items():
+            address = next(d.address for d in m.shape.devices if isinstance(d, virtax.NetDevice))
+            where[self.case.inner(node)] = str(address)
+
+        async def tell(node: str, m: virtax.Placed) -> None:
+            await self.ask(m, "overlay", "block", [self.case.inner(p) for p in (blocked or {}).get(node, [])])
+            await self.ask(m, "overlay", "peers", where)
+        await asyncio.gather(*(tell(n, m) for n, m in cluster.machines.items()))
+
+    async def network(self, what: str) -> virtax.Network:
+        """A network with a block of addresses of its own, never one another cluster of the run had. A fork wakes up with
+        the source's map of who is where. Virtax gives freed addresses out again, so without this a sibling can be at an
+        address the map says is another's, and forks talk to the wrong machine before anyone told them where they are."""
+        for _ in range(20):
+            block = f"10.{random.randint(96, 126)}.{random.randint(0, 255)}.{16 * random.randint(0, 15)}/28"
+            if block in self.blocks:
+                continue
+            self.blocks.add(block)
+            try:
+                return await self.v.network.create(name=f"{self.run} {what}", range=block, labels=self.labels)
+            except (virtax.Conflict, virtax.Invalid) as error:
+                refused = error
+        raise LabError(f"no free block of addresses: {refused}")
+
+    # The cut
+
+    async def freeze(self, source: Running, gap_ms: int | None = None) -> tuple[dict[str, virtax.Point], dict[str, float]]:
+        """Pause every machine, capture every machine, and only then let go. A paused machine sends nothing, so nobody
+        can have received what its frozen past has not sent. With a gap the machines are
+        captured one after another, that long apart, while the rest run on: wrong on purpose, so the check has something to find."""
+        names, machines = list(source.machines), list(source.machines.values())
+        clock, times = time.monotonic, {}
+        t0 = clock()
+        if gap_ms is None:
+            for arrival in await asyncio.gather(*(self.v.machine.pause(m, wait=True) for m in machines)):
+                if not isinstance(arrival, virtax.Arrived):
+                    raise LabError(f"a machine was not paused: {arrival}")
+            times["all_paused_after_ms"] = 1000 * (clock() - t0)
+            t1 = clock()
+            points = await asyncio.gather(*(self.v.machine.capture(m, name=f"{self.run} {n}", labels=self.labels)
+                                            for n, m in zip(names, machines)))
+            times["all_captured_after_ms"] = 1000 * (clock() - t1)
+            await asyncio.gather(*(self.v.machine.resume(m) for m in machines))
+        else:
+            points = []
+            for n, m in zip(names, machines):
+                points.append(await self.v.machine.capture(m, name=f"{self.run} {n}", labels=self.labels))
+                await asyncio.sleep(gap_ms / 1000)
+            times["all_captured_after_ms"] = 1000 * (clock() - t0)
+        points = await asyncio.gather(*(self.v.point.ready(p) for p in points))
+        for p in points:
+            if p.failed:
+                raise LabError(f"a point could not be kept: {p.failed}")
+        times["all_ready_after_ms"] = 1000 * (clock() - t0)
+        return dict(zip(names, points)), times
+
+    async def future(self, points: dict[str, virtax.Point], word: str) -> Running:
+        """One future: a server marked K is a fork with its memory, one marked X boots from what its disk held."""
+        network = await self.network(word)
+
+        async def one(node: str, point: virtax.Point) -> tuple[str, virtax.Placed]:
+            boot = next(d.disk for d in point.disks if d.name == "boot")
+            disk = await self.v.disk.copy(boot, labels=self.labels, wait=True)
+            if node != CLIENT and word[int(node[1:]) - 1] == "X":
+                return node, await self.machine(virtax.FromOci(disk=disk), f"{word}-{node}", [self.net(network)], **self.settings(node))
+            return node, await self.machine(virtax.FromPoint(point=point.id, disk=disk), f"{word}-{node}", [self.net(network)])
+        return Running(network.id, dict(await asyncio.gather(*(one(n, p) for n, p in points.items()))))
+
+    async def crossings(self, cluster: Running, remember: list[str]) -> tuple[list[dict[str, Any]], int]:
+        """Checks the cut among the machines that kept their memory: every packet one had received must be one the
+        other had sent. Returns those that are not, and how many directions were checked."""
+        seen = dict(zip(remember, await asyncio.gather(*(self.ask(cluster.machines[n], "overlay", "seen") for n in remember))))
+        name = {self.case.inner(n): n for n in remember}
+        asked: dict[str, dict[str, int]] = {n: {} for n in remember}
+        for receiver, peers in seen.items():
+            for address, got in peers.items():
+                if address in name and got["number"]:
+                    asked[name[address]][self.case.inner(receiver)] = got["number"]
+        answers = dict(zip(remember, await asyncio.gather(*(self.ask(cluster.machines[n], "overlay", "sent", asked[n]) for n in remember))))
+        wrong, checked = [], 0
+        for sender, answer in answers.items():
+            for address, sent in answer.items():
+                got = seen[name[address]][self.case.inner(sender)]
+                checked += 1
+                if sent["mark"] != got["mark"]:
+                    wrong.append({"from": sender, "to": name[address], "received": got["number"], "sender_had_sent": sent["last"]})
+        return wrong, checked
+
+    # Cleaning up
+
+    async def drop(self, cluster: Running) -> None:
+        async def one(m: virtax.Placed) -> None:
+            await self.v.machine.stop(m, force=True, wait=True)
+            await self.v.machine.remove(m, disks="all")
+        await asyncio.gather(*(one(m) for m in cluster.machines.values()))
+        await self.v.network.remove(cluster.network)
+
+    async def sweep(self) -> None:
+        await sweep(self.v, self.run, self.say)
+
+
+async def sweep(v: virtax.AsyncClient, run: str | None, say) -> int:
+    """Removes everything a run made, whatever state a failure left it in; with no run named, what any run made. The
+    prepared images carry another label and stay."""
+    def ours(things):
+        return [t for t in things if t.labels.get("blackout") and run in (None, t.labels["blackout"])]
+
+    async def quiet(work) -> None:
+        try:
+            await work
+        except virtax.VirtaxError as error:
+            say(f"left behind: {error}")
+
+    async def one(m) -> None:
+        if m.phase != "stopped":
+            await v.machine.stop(m, force=True, wait=True)
+        await v.machine.remove(m, disks="all")
+
+    machines = ours(await v.machine.list())
+    await asyncio.gather(*(quiet(one(m)) for m in machines))
+    points = ours(await v.point.list())
+    await asyncio.gather(*(quiet(v.point.remove(p)) for p in points))
+    disks = ours(await v.disk.list(unused=True))
+    await asyncio.gather(*(quiet(v.disk.remove(d)) for d in disks))
+    networks = ours(await v.network.list())
+    await asyncio.gather(*(quiet(v.network.remove(n)) for n in networks))
+    return len(machines) + len(points) + len(disks) + len(networks)

@@ -1,0 +1,73 @@
+"""A case: which database, how its servers run, what the client writes, and when to freeze."""
+from __future__ import annotations
+
+import re
+import tomllib
+from dataclasses import dataclass, field
+from pathlib import Path
+
+SUBNET = "10.200.0"
+CLIENT = "client"
+
+
+@dataclass(frozen=True)
+class Case:
+    name: str
+    image: str
+    servers: int
+    memory_mb: int
+    command: tuple[str, ...]
+    files: dict[str, str]
+    driver: str
+    urls: str
+    writers: int
+    every_ms: int
+    warm_seconds: float
+    settle_seconds: int
+    answer_within: int
+    behind: tuple[str, ...] = field(default=())
+    behind_seconds: float = 0
+
+    @property
+    def nodes(self) -> list[str]:
+        return [f"n{i}" for i in range(1, self.servers + 1)]
+
+    def inner(self, node: str) -> str:
+        return f"{SUBNET}.{100 if node == CLIENT else int(node[1:])}"
+
+    def fill(self, text: str, node: str) -> str:
+        """Puts a server's own words in: {name}, {ip}, and {each:...} for one entry per server, joined by commas."""
+        def each(found: re.Match[str]) -> str:
+            return ",".join(self.fill(found[1].replace("<", "{").replace(">", "}"), n) for n in self.nodes)
+        text = re.sub(r"\{each:([^{}]*)\}", each, text)
+        return text.replace("{name}", node).replace("{ip}", self.inner(node))
+
+
+def load(path: str | Path) -> Case:
+    raw = tomllib.loads(Path(path).read_text())
+    db, client, freeze = raw["database"], raw["client"], raw["freeze"]
+    case = Case(
+        name=raw["name"], image=db["image"], servers=db.get("servers", 3), memory_mb=db.get("memory_mb", 256),
+        command=tuple(db["command"]), files=dict(db.get("files", {})), driver=client["driver"], urls=client["url"],
+        writers=client.get("writers", 4), every_ms=client.get("every_ms", 50), warm_seconds=freeze["after_seconds"],
+        settle_seconds=freeze.get("settle_seconds", 10), answer_within=freeze.get("answer_within_seconds", 60),
+        behind=tuple(freeze.get("behind", ())), behind_seconds=freeze.get("behind_seconds", 0),
+    )
+    if not 1 <= case.servers <= 7:
+        raise ValueError("a case has 1 to 7 servers: every one more doubles the futures")
+    if unknown := set(case.behind) - set(case.nodes):
+        raise ValueError(f"behind names no server of the case: {sorted(unknown)}")
+    return case
+
+
+def futures(servers: int) -> list[str]:
+    """Every way to cut the power: one letter per server, K keeps running, X loses power. Fewest cuts first."""
+    words = ["".join("X" if bits >> i & 1 else "K" for i in range(servers)) for bits in range(1 << servers)]
+    return sorted(words, key=lambda w: (w.count("X"), [c != "X" for c in w]))
+
+
+def smallest_losing(verdicts: dict[str, str]) -> list[str]:
+    """The losing futures that hold no smaller losing one: the cuts that matter."""
+    lost = [w for w, v in verdicts.items() if v == "lost"]
+    cut = {w: {i for i, c in enumerate(w) if c == "X"} for w in lost}
+    return [w for w in lost if not any(cut[o] < cut[w] for o in lost)]

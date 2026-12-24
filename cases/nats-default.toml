@@ -1,0 +1,23 @@
+# NATS JetStream as it comes: it acknowledges a write once a majority has it, and flushes to disk every two minutes.
+name = "nats-default"
+
+[database]
+image = "docker.io/library/nats:2.12-alpine"
+servers = 3
+memory_mb = 192
+command = ["nats-server", "-c", "/blackout/nats.conf"]
+
+[database.files]
+"/blackout/nats.conf" = """
+server_name: {name}
+listen: 0.0.0.0:4222
+jetstream { store_dir: /data, max_mem: 32M, max_file: 1G }
+cluster { name: c, listen: 0.0.0.0:6222, routes: [{each:nats://<ip>:6222}] }
+"""
+
+[client]
+driver = "nats"
+url = "nats://{ip}:4222"
+
+[freeze]
+after_seconds = 20

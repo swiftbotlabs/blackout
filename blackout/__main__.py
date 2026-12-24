@@ -1,0 +1,136 @@
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import sys
+import time
+from pathlib import Path
+
+import virtax
+
+from . import report
+from .case import CLIENT, Case, futures, load
+from .lab import Lab, LabError, sweep
+
+HERE = Path(__file__).resolve().parent.parent
+
+
+def say(text: str) -> None:
+    print(f"[{time.strftime('%H:%M:%S')}] {text}", file=sys.stderr, flush=True)
+
+
+async def warm(lab: Lab, case: Case, source) -> dict:
+    """Waits until the cluster acknowledges writes, then lets it run for the case's time."""
+    client = source.machines[CLIENT]
+    for _ in range(240):
+        state = await lab.ask(client, "load", "state")
+        if state["acked"] >= 20:
+            break
+        await asyncio.sleep(0.5)
+    else:
+        raise LabError(f"the cluster acknowledged nothing: {state}")
+    say(f"the cluster takes writes; letting it run {case.warm_seconds:g} s")
+    await asyncio.sleep(case.warm_seconds)
+    if case.behind:
+        others = [n for n in [*case.nodes, CLIENT] if n not in case.behind]
+        await lab.connect(source, {n: others for n in case.behind})
+        say(f"{', '.join(case.behind)} cut off from the rest for {case.behind_seconds:g} s, so it is behind at the freeze")
+        await asyncio.sleep(case.behind_seconds)
+    return await lab.ask(client, "load", "state")
+
+
+async def live(lab: Lab, case: Case, points, word: str, keep: bool) -> dict:
+    """Lives through one future and judges it by the ledger of its own client."""
+    t0 = time.monotonic()
+    cluster = await lab.future(points, word)
+    started = time.monotonic() - t0
+    remember = [n for n, c in zip(case.nodes, word) if c == "K"] + [CLIENT]
+    wrong, checked = await lab.crossings(cluster, remember)
+    at_cut = await lab.ask(cluster.machines[CLIENT], "load", "stop")
+    await lab.connect(cluster)
+    verdict = await lab.ask(cluster.machines[CLIENT], "load", "check",
+                            {"seconds": case.answer_within, "settle": case.settle_seconds})
+    if not keep:
+        await lab.drop(cluster)
+    result = {"future": word, **verdict, "unknown_at_cut": at_cut["unknown"], "started_seconds": round(started, 2),
+              "orphans": wrong, "directions_checked": checked}
+    say(report.line(result))
+    return result
+
+
+async def run(args) -> int:
+    case = load(args.case)
+    words = args.only.split(",") if args.only else futures(case.servers)
+    if bad := set(words) - set(futures(case.servers)):
+        raise SystemExit(f"no such future: {sorted(bad)}")
+    name = f"{case.name}-{time.strftime('%m%d-%H%M%S')}"
+    async with virtax.AsyncClient() as client:
+        lab = Lab(client, case, Path(args.agent), name, say)
+        try:
+            say(f"{case.name}: {case.servers} servers of {case.image}")
+            source = await lab.boot()
+            before = await warm(lab, case, source)
+            points, times = await lab.freeze(source, gap_ms=args.careless)
+            say(f"frozen: all paused after {times.get('all_paused_after_ms', 0):.0f} ms; {before['acked']} writes acknowledged just before")
+            await lab.drop(source)
+            done = {"case": case.name, "image": case.image, "servers": case.servers, "behind": list(case.behind),
+                    "careless_ms": args.careless, "freeze": {k: round(v, 1) for k, v in times.items()}, "results": []}
+            out = Path(args.out or f"{name}.json")
+            gate = asyncio.Semaphore(args.parallel)
+
+            async def one(word: str) -> None:
+                async with gate:
+                    try:
+                        result = await live(lab, case, points, word, args.keep)
+                    except (LabError, virtax.VirtaxError) as error:
+                        say(f"{word}: failed: {error}")
+                        result = {"future": word, "verdict": "failed", "why": str(error)}
+                    done["results"].append(result)
+                    out.write_text(json.dumps(done, indent=1) + "\n")  # after each, so a stopped run keeps what it knows
+            await asyncio.gather(*(one(w) for w in words for _ in range(args.times)))
+        finally:
+            if not args.keep:
+                await lab.sweep()
+    done["results"].sort(key=lambda r: words.index(r["future"]))
+    out.write_text(json.dumps(done, indent=1) + "\n")
+    print(report.table(done))
+    say(f"written to {out}")
+    return report.exit_code(done)
+
+
+async def clean() -> None:
+    async with virtax.AsyncClient() as client:
+        say(f"removed {await sweep(client, None, say)} things that earlier runs left")
+
+
+def main() -> None:
+    top = argparse.ArgumentParser(prog="blackout", description=__import__("blackout").__doc__)
+    sub = top.add_subparsers(dest="what", required=True)
+    r = sub.add_parser("run", help="run a case")
+    r.add_argument("case")
+    r.add_argument("--only", help="only these futures, such as XKK,XXX")
+    r.add_argument("--parallel", type=int, default=1, help="futures alive at the same time (1)")
+    r.add_argument("--times", type=int, default=1, help="live through each future this often: the same cut can end in more than one way (1)")
+    r.add_argument("--careless", type=int, metavar="MS", help="capture the machines one after another, this long apart, while they run: the check of the cut has to object")
+    r.add_argument("--keep", action="store_true", help="leave the futures running, to look inside")
+    r.add_argument("--out", help="where to write the result as JSON")
+    r.add_argument("--agent", default=str(HERE / "build" / "blackout-agent"))
+    sub.add_parser("clean", help="remove what earlier runs left in the cluster")
+    s = sub.add_parser("show", help="print the table of a result")
+    s.add_argument("result")
+    args = top.parse_args()
+    if args.what == "clean":
+        asyncio.run(clean())
+        return
+    if args.what == "show":
+        print(report.table(json.loads(Path(args.result).read_text())))
+        return
+    try:
+        sys.exit(asyncio.run(run(args)))
+    except LabError as error:
+        sys.exit(f"blackout: {error}")
+
+
+if __name__ == "__main__":
+    main()

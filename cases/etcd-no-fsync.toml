@@ -1,0 +1,18 @@
+# etcd with its flush turned off, a planted fault: the runner has to find it.
+name = "etcd-no-fsync"
+
+[database]
+image = "gcr.io/etcd-development/etcd:v3.6.6"
+servers = 3
+memory_mb = 256
+command = ["/usr/local/bin/etcd", "--name={name}", "--data-dir=/data", "--listen-client-urls=http://0.0.0.0:2379",
+  "--advertise-client-urls=http://{ip}:2379", "--listen-peer-urls=http://0.0.0.0:2380",
+  "--initial-advertise-peer-urls=http://{ip}:2380", "--initial-cluster={each:<name>=http://<ip>:2380}",
+  "--initial-cluster-token=blackout", "--initial-cluster-state=new", "--unsafe-no-fsync"]
+
+[client]
+driver = "etcd"
+url = "http://{ip}:2379"
+
+[freeze]
+after_seconds = 10
