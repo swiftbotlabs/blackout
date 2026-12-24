@@ -5,7 +5,8 @@ tests, this one needs a virtax cluster:
 
 It boots the cluster of a case several times. While their clients write as fast as they can, all of these clusters are
 frozen at the same moment, over and over, in three ways that take turns. After each freeze blackout's own check wakes up a
-fork of every machine and asks whether anybody had received what nobody had sent."""
+fork of every machine and asks whether anybody had received what nobody had sent. The clusters stand still for as long as
+that takes, and run for three seconds before the next freeze."""
 import argparse
 import asyncio
 import json
@@ -31,6 +32,10 @@ WAYS = {"alone": "capture all, asked for at the same moment",
         "stored": "pause all, capture all, let go when every snapshot is stored: blackout"}
 
 
+async def stop(lab: Lab, source: Running) -> None:
+    await asyncio.gather(*(lab.v.machine.pause(m, wait=True) for m in source.machines.values()))
+
+
 async def freeze(lab: Lab, source: Running, way: str) -> tuple[Moment, float | None]:
     """One freeze, and for how many milliseconds machines of the cluster were paused for it."""
     if way == "stored":
@@ -38,10 +43,10 @@ async def freeze(lab: Lab, source: Running, way: str) -> tuple[Moment, float | N
         return moment, moment.times["stood_still_ms"]
     names, machines, began = list(source.machines), list(source.machines.values()), time.monotonic()
     if way == "early":
-        await asyncio.gather(*(lab.v.machine.pause(m, wait=True) for m in machines))
+        await stop(lab, source)
     points = await asyncio.gather(*(lab.v.machine.capture(m, name=f"{lab.run} {n}", labels=lab.labels) for n, m in zip(names, machines)))
     if way == "early":
-        await asyncio.gather(*(lab.v.machine.resume(m, wait=True) for m in machines))
+        await lab.go_on(source)
     still = 1000 * (time.monotonic() - began) if way == "early" else None
     points = await asyncio.gather(*(lab.v.point.ready(p) for p in points))
     return Moment(dict(zip(names, points)), {}, on={n: m.on for n, m in source.machines.items() if m.on}), still
@@ -68,10 +73,13 @@ async def main() -> int:
                     async with together:
                         pass
                     moment, still = await freeze(lab, source, way)
+                    await stop(lab, source)
                     await lab.check(moment)
                     seen.append({"cluster": number, "round": turn + 1, "way": way, "stood_still_ms": still and round(still, 1),
                                  "directions_checked": moment.checked, "orphans": moment.orphans})
                     await lab.forget(moment)
+                    await lab.go_on(source)
+                    await asyncio.sleep(3)
                 if number == 1:
                     say(f"round {turn + 1} of {args.rounds} is over")
 

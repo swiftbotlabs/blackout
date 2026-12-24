@@ -200,7 +200,7 @@ class Runs(unittest.TestCase):
     def go(self, model, case="nats-default", **args):
         """One run of a case with three servers, in no time. Returns its exit code and its result."""
         args = {"only": None, "parallel": 2, "moments": 1, "between": 1, "times": 1, "add": [], "disks_back": None, "careless": None, "then": None, "no_writeback": False,
-                "hold": False, "again": None, "keep": False, "out": str(self.at / "out.json"), "agent": __file__} | args
+                "hold": False, "hunt": None, "again": None, "keep": False, "out": str(self.at / "out.json"), "agent": __file__} | args
         sleep = asyncio.sleep
         with (mock.patch("virtax.AsyncClient", lambda: model), mock.patch("asyncio.sleep", lambda _: sleep(0)),
               contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO())):
@@ -274,6 +274,38 @@ class Runs(unittest.TestCase):
         self.assertEqual(self.left(model), {})
         with self.assertRaisesRegex(virtax.VirtaxError, "no such point"):
             self.go(model, again=found)
+
+    def test_a_hunt_keeps_the_first_moment_in_which_something_goes_wrong(self):
+        model, found, meanwhile = Model(), str(self.at / "found.json"), []
+
+        def agent(machine, asked, agent=model.agent):
+            model.unflushed = 5 if model.calls.count(("pause", "source-client")) == 2 else 0  # at the third freeze
+            if asked["do"] == "check":
+                meanwhile.append({m.phase for m in model.machines.values() if m.name.startswith("source")})
+            return agent(machine, asked)
+        model.agent = agent
+        code, first = self.go(model, hunt=9, only="KKK,XXX", times=2, out=found)
+        self.assertEqual([(r["future"], r["moment"], r["lost"]) for r in first["results"] if r["lost"]], [("XXX", 3, 5)] * 2)
+        self.assertEqual((code, len(first["instants"]), first["planned"], len(first["results"]), len(first["held"])), (1, 3, 12, 12, 1))
+        self.assertEqual(meanwhile, [{"paused"}] * 12)
+        self.assertEqual(self.left(model), {first["run"]: {"points": 4}})
+        self.assertIn("a hunt through 3 of up to 9 moments: something went wrong at the last one, and it is held", report.table(first))
+        code, again = self.go(model, again=found, only="XXX", times=3)
+        self.assertEqual((code, [r["lost"] for r in again["results"]]), (1, [5, 5, 5]))
+
+    def test_a_hunt_in_vain_leaves_nothing_and_takes_no_more_room_with_every_moment(self):
+        model, there = Model(unflushed=0), []
+
+        def agent(machine, asked, agent=model.agent):
+            if asked["do"] == "check":
+                there.append((len(model.points), sum(bool(d.labels) for d in model.disks.values())))
+            return agent(machine, asked)
+        model.agent = agent
+        code, result = self.go(model, hunt=6, only="BKK", disks_back=5.0, case="nats-one-behind")
+        self.assertEqual((code, len(result["instants"]), self.left(model)), (0, 6, {}))
+        self.assertEqual(len(set(there)), 1)
+        self.assertIn("a hunt through 6 of up to 6 moments: nothing went wrong at any of them", report.table(result))
+        self.assertRegex(report.table(result), r"frozen after \d+ to \d+ acknowledged writes, at 6 moments of one run")
 
     def test_two_cuts_that_are_harmless_alone_can_lose_together(self):
         """In the model a server that lost power gets nothing back from the others, so once the power was gone at each of

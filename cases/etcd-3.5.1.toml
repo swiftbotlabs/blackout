@@ -1,0 +1,28 @@
+# An etcd with a fault that is rare: a server that loses power at the wrong instant comes back without a write that it
+# counts as done, for good, and does not notice. 3.5.0 to 3.5.2 have it, 3.5.3 and 3.5.4 repaired it:
+# https://groups.google.com/a/kubernetes.io/g/dev/c/B7gJs88XtQc/m/rSgNOzV2BwAJ
+# One freeze seldom meets that instant, so this is a case for --hunt. The client writes as fast as it can.
+name = "etcd-3.5.1"
+
+[database]
+image = "gcr.io/etcd-development/etcd:v3.5.1"
+servers = 3
+memory_mb = 512
+command = ["/usr/local/bin/etcd", "--name={name}", "--data-dir=/data", "--listen-client-urls=http://0.0.0.0:2379",
+  "--advertise-client-urls=http://{ip}:2379", "--listen-peer-urls=http://0.0.0.0:2380",
+  "--initial-advertise-peer-urls=http://{ip}:2380", "--initial-cluster={each:<name>=http://<ip>:2380}",
+  "--initial-cluster-token=blackout", "--initial-cluster-state=new"]
+
+[client]
+driver = "http"
+url = "http://{ip}:2379"
+writers = 8
+every_ms = 1
+setup = ['POST /v3/kv/put {"key": "cmVhZHk=", "value": "MQ=="}']
+write = 'POST /v3/kv/put {"key": "{record:base64}", "value": "MQ=="}'
+# Every key there is. The first read is linearizable: the leader asks a majority first. The other is what one member holds.
+read = 'POST /v3/kv/range {"key": "AA==", "range_end": "AA==", "keys_only": true}'
+copy = 'POST /v3/kv/range {"key": "AA==", "range_end": "AA==", "keys_only": true, "serializable": true}'
+
+[freeze]
+after_seconds = 5

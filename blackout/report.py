@@ -139,8 +139,12 @@ def table(run: dict) -> str:
         known = [r["acked"] for r in run["results"] if "acked" in r] or [0]
         out.append(f"  the power goes twice, {then:g} s after it came back, with {min(known)} to {max(known)} acknowledged writes by then")
     else:
-        out.append(f"  frozen after {listed([acked[m] for m in sorted(acked)] or ['?'])} acknowledged writes"
+        after = [acked[m] for m in sorted(acked)] or ["?"]
+        out.append(f"  frozen after {listed(after) if len(after) <= 5 else f'{after[0]} to {after[-1]}'} acknowledged writes"
                    + (f", at {len(acked)} moments of one run" if len(acked) > 1 else ""))
+    if run.get("hunt"):
+        out.append(f"  a hunt through {len(run['instants'])} of up to {run['hunt']} moments: "
+                   + ("something went wrong at the last one, and it is held" if run.get("held") else "nothing went wrong at any of them"))
     if run.get("no_writeback"):
         out.append("  the kernels wrote nothing to disk by themselves: what the database had not flushed is gone after a power cut")
     if back := run["disks_back_seconds"]:

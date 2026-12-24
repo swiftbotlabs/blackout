@@ -269,13 +269,13 @@ class Lab:
 
     # The cut
 
-    async def freeze(self, source: Running, gap_ms: int | None = None) -> Moment:
+    async def freeze(self, source: Running, gap_ms: int | None = None, stay: bool = False) -> Moment:
         """Pause every machine, capture every machine, and let go when every snapshot is stored. Virtax stops a paused
         machine's processors wherever they are, in the middle of a flush too, as a power cut does. It sends nothing then,
         so nobody can have received what its frozen past has not sent. An accepted capture is not a taken one: a machine
         that was let go earlier could still be captured, at a later moment than the others. With a gap the machines are
         captured one after another, that long apart, while the rest run on: wrong on purpose, so that the check has
-        something to find."""
+        something to find. If the cluster is to `stay` as it is, it stands still until go_on."""
         ended = {n: s["ended"] for n, s in (await self.servers(source)).items()}
         names, machines = list(source.machines), list(source.machines.values())
         clock, times = time.monotonic, {}
@@ -297,11 +297,14 @@ class Lab:
             if p.failed:
                 raise LabError(f"a point could not be kept: {p.failed}")
         times["all_stored_after_ms"] = 1000 * (clock() - t0)
-        if gap_ms is None:
-            await asyncio.gather(*(self.v.machine.resume(m, wait=True) for m in machines))
+        if gap_ms is None and not stay:
+            await self.go_on(source)
             times["stood_still_ms"] = 1000 * (clock() - t0)
         return Moment(dict(zip(names, points)), {n: self.disk(p.disks) for n, p in zip(names, points) if n != CLIENT}, times, ended=ended,
                       on={n: m.on for n, m in source.machines.items() if m.on})
+
+    async def go_on(self, source: Running) -> None:
+        await asyncio.gather(*(self.v.machine.resume(m, wait=True) for m in source.machines.values()))
 
     async def copy_disks(self, source: Running) -> dict[str, str]:
         """The servers' disks as they are now. A flush on virtax returns once the worker has the write, and the worker
@@ -355,9 +358,9 @@ class Lab:
 
     async def forget(self, moment: Moment) -> None:
         """Gives back the room that a moment takes in the pool."""
+        own = {self.disk(p.disks) for p in moment.points.values()}  # these go with the points; others are copies
         await asyncio.gather(*(gone(f"{n}'s point", self.v.point.remove(p), self.say) for n, p in moment.points.items()))
-        if self.fixed:  # its disks are copies; others are the points' own, and went with them
-            await asyncio.gather(*(gone(f"{n}'s disk", self.v.disk.remove(d), self.say) for n, d in moment.disks.items()))
+        await asyncio.gather(*(gone(f"{n}'s disk", self.v.disk.remove(d), self.say) for n, d in moment.disks.items() if d not in own))
 
     # The futures
 

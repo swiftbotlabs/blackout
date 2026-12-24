@@ -48,6 +48,7 @@ def arguments() -> argparse.Namespace:
     r.add_argument("--careless", type=int, metavar="MS", help="capture the machines one after another, this long apart, while they run: the check of that moment has to object")
     r.add_argument("--then", type=float, metavar="SECONDS", help="the power goes a second time, this long after the servers that had lost it started again: XKK-KXX is the future in which the first server loses it, and then the two others")
     r.add_argument("--hold", action="store_true", help="leave the frozen moments in the cluster when the run ends, for --again")
+    r.add_argument("--hunt", type=at_least_one, metavar="N", help="freeze the running cluster up to this often, live through the futures of each moment before the next, and stop at the first in which something goes wrong. That moment stays in the cluster, for --again")
     r.add_argument("--again", metavar="RESULT", help="start no cluster: go back to the moments that the run with this result held. A file given with --add is then what servers that lose power come back with: the fixed build, say, on the disk that the old one left behind")
     r.add_argument("--keep", action="store_true", help="leave the futures running, to look inside")
     r.add_argument("--out", metavar="FILE", help="where to write the result as JSON")
@@ -63,6 +64,8 @@ def arguments() -> argparse.Namespace:
         top.error("--then takes 0 seconds or more")
     if args.what == "run" and args.again and (args.moments > 1 or args.careless or args.disks_back or args.hold or args.no_writeback):
         top.error("--again freezes nothing, so --moments, --careless, --disks-back, --no-writeback and --hold say nothing there")
+    if args.what == "run" and args.hunt and (args.moments > 1 or args.again or args.hold or args.keep or args.careless or args.then is not None):
+        top.error("--hunt decides by itself which moments there are and which one stays, so it does not go with --moments, --again, --hold, --keep, --careless and --then")
     return args
 
 
