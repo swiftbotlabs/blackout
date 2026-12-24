@@ -1,6 +1,6 @@
 // blackout-agent is the one program blackout puts in every machine. It has three jobs:
 //
-//	run   bring up the overlay (overlay.go), then run the database as a child
+//	run   bring up the overlay (overlay.go), then keep the database running (server.go)
 //	load  write numbered records, remember which were acknowledged, read them back (load.go)
 //	ctl   ask a running agent something, over a socket inside the machine
 package main
@@ -11,10 +11,7 @@ import (
 	"fmt"
 	"net"
 	"os"
-	"os/exec"
-	"os/signal"
 	"path/filepath"
-	"syscall"
 	"time"
 )
 
@@ -50,40 +47,27 @@ func run(command []string) {
 	// Nobody is reachable until the controller says who is where.
 	ov, err := newOverlay(cfg.Inner)
 	must(err)
-	serveControl("overlay", map[string]func(json.RawMessage) (any, error){
-		"peers": func(arg json.RawMessage) (any, error) {
-			var p map[string]string
-			if err := json.Unmarshal(arg, &p); err != nil {
-				return nil, err
-			}
-			ov.setPeers(p)
-			return "ok", nil
-		},
-		"block": func(arg json.RawMessage) (any, error) {
-			var p []string
-			if err := json.Unmarshal(arg, &p); err != nil {
-				return nil, err
-			}
-			ov.block(p)
-			return "ok", nil
-		},
-		"seen": func(json.RawMessage) (any, error) { return ov.seen(), nil },
-		"sent": func(arg json.RawMessage) (any, error) {
-			var q map[string]uint64
-			if err := json.Unmarshal(arg, &q); err != nil {
-				return nil, err
-			}
-			return ov.sent(q), nil
-		},
+	srv := &server{command: command}
+	serveControl("node", map[string]func(json.RawMessage) (any, error){
+		"peers":  with(func(peers map[string]string) any { ov.setPeers(peers); return "ok" }),
+		"block":  with(func(peers []string) any { ov.block(peers); return "ok" }),
+		"seen":   with(func(struct{}) any { return ov.seen() }),
+		"sent":   with(func(numbers map[string]uint64) any { return ov.sent(numbers) }),
+		"server": with(func(struct{}) any { return srv.state() }),
 	})
-	cmd := exec.Command(command[0], command[1:]...)
-	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
-	must(cmd.Start())
-	stop := make(chan os.Signal, 1)
-	signal.Notify(stop, syscall.SIGTERM, syscall.SIGINT)
-	go func() { cmd.Process.Signal(<-stop) }()
-	if err := cmd.Wait(); err != nil {
-		fail(err.Error())
+	srv.keep()
+}
+
+// with reads an operation's argument as what the operation takes.
+func with[T any](do func(T) any) func(json.RawMessage) (any, error) {
+	return func(raw json.RawMessage) (any, error) {
+		var arg T
+		if len(raw) > 0 {
+			if err := json.Unmarshal(raw, &arg); err != nil {
+				return nil, err
+			}
+		}
+		return do(arg), nil
 	}
 }
 

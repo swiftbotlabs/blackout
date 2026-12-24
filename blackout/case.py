@@ -27,6 +27,7 @@ class Case:
     answer_within: int
     behind: tuple[str, ...] = field(default=())
     behind_seconds: float = 0
+    add: dict[str, Path] = field(default_factory=dict)
 
     @property
     def nodes(self) -> list[str]:
@@ -46,17 +47,21 @@ class Case:
 def load(path: str | Path) -> Case:
     raw = tomllib.loads(Path(path).read_text())
     db, client, freeze = raw["database"], raw["client"], raw["freeze"]
+    here = Path(path).resolve().parent
     case = Case(
         name=raw["name"], image=db["image"], servers=db.get("servers", 3), memory_mb=db.get("memory_mb", 256),
         command=tuple(db["command"]), files=dict(db.get("files", {})), driver=client["driver"], urls=client["url"],
         writers=client.get("writers", 4), every_ms=client.get("every_ms", 50), warm_seconds=freeze["after_seconds"],
         settle_seconds=freeze.get("settle_seconds", 10), answer_within=freeze.get("answer_within_seconds", 60),
         behind=tuple(freeze.get("behind", ())), behind_seconds=freeze.get("behind_seconds", 0),
+        add={inside: here / Path(file).expanduser() for inside, file in db.get("add", {}).items()},
     )
     if not 1 <= case.servers <= 7:
         raise ValueError("a case has 1 to 7 servers: every one more doubles the futures")
     if unknown := set(case.behind) - set(case.nodes):
         raise ValueError(f"behind names no server of the case: {sorted(unknown)}")
+    if missing := [str(file) for file in case.add.values() if not file.is_file()]:
+        raise ValueError(f"no such file to add: {', '.join(missing)}")
     return case
 
 
@@ -66,8 +71,7 @@ def futures(servers: int) -> list[str]:
     return sorted(words, key=lambda w: (w.count("X"), [c != "X" for c in w]))
 
 
-def smallest_losing(verdicts: dict[str, str]) -> list[str]:
-    """The losing futures that hold no smaller losing one: the cuts that matter."""
-    lost = [w for w, v in verdicts.items() if v == "lost"]
-    cut = {w: {i for i, c in enumerate(w) if c == "X"} for w in lost}
-    return [w for w in lost if not any(cut[o] < cut[w] for o in lost)]
+def smallest(words: list[str]) -> list[str]:
+    """Of these futures, those that hold no smaller one of them: the cuts that matter."""
+    cut = {w: {i for i, c in enumerate(w) if c == "X"} for w in words}
+    return [w for w in words if not any(cut[o] < cut[w] for o in words)]

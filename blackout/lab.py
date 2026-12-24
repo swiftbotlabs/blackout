@@ -52,7 +52,8 @@ class Lab:
         return out.decode()
 
     async def ask(self, machine, to: str, do: str, arg: Any = None) -> Any:
-        """One request to the agent in a machine. A machine that has only just started refuses commands for a moment."""
+        """One request to the agent in a machine: to `node` about the machine, or to `load` about the client's records.
+        A machine that has only just started refuses commands for a moment."""
         line = json.dumps({"to": to, "do": do} | ({} if arg is None else {"arg": arg}))
         for attempt in range(40):
             try:
@@ -64,19 +65,30 @@ class Lab:
 
     # Disks
 
-    async def prepared(self, image: str) -> virtax.Disk:
-        """The image as a disk, with the agent added. A helper machine adds it, so the image needs no shell of its own."""
-        mark = hashlib.sha256(image.encode() + self.agent).hexdigest()[:16]
+    async def prepared(self, image: str, add: dict[str, bytes] | None = None) -> virtax.Disk:
+        """The image as a disk, with the agent and the case's own files added. A helper machine adds them, so the image
+        needs no shell of its own."""
+        files = {AGENT: self.agent} | (add or {})
+        mark = hashlib.sha256(b"2 " + image.encode())  # the number goes up when what follows changes
+        for path, held in sorted(files.items()):
+            mark.update(path.encode() + b"\0" + hashlib.sha256(held).digest())
+        mark = mark.hexdigest()[:16]
         if have := await self.v.disk.list(labels={"blackout-image": mark}):
             return await self.v.disk.ready(have[0])
         self.say(f"preparing {image}")
-        helper_disk, disk = await asyncio.gather(
-            self.v.image.oci(HELPER_IMAGE), self.v.disk.from_image(image, name="blackout image", wait=True))
+        # One after the other. In virtax 0.1.19 two disks made at the same moment from images the cluster has not seen
+        # can both be ready and one of them never start a machine: https://github.com/boxd-sh/virtax/issues/1944
+        start = await self.v.image.oci(HELPER_IMAGE, labels=self.labels)
+        disk = await self.v.disk.from_image(image, name="blackout image", wait=True)
         helper = await self.machine(
-            helper_disk, "blackout-helper", [virtax.BlockDevice(name="target", disk=disk.id, mount_at="/target")],
+            start, "blackout-helper", [virtax.BlockDevice(name="target", disk=disk.id, mount_at="/target")],
             args=["sleep", "86400"], memory=128 * virtax.MiB)
-        await self.v.fs.mkdir(helper, "/target/blackout")
-        await self.v.fs.write(helper, "/target" + AGENT, self.agent, mode=0o755)
+        # The folder an image starts in may be named and never made, as in etcd's own image. Docker makes it then; in
+        # virtax 0.1.19 the machine ends at once and does not say why.
+        await self.exec(helper, ["mkdir", "-p", "/target" + (disk.says.workdir or "/")])
+        for path, held in files.items():
+            await self.exec(helper, ["mkdir", "-p", str(Path("/target" + path).parent)])
+            await self.v.fs.write(helper, "/target" + path, held, mode=0o755)
         await self.exec(helper, ["sync"])
         await self.v.machine.stop(helper, wait=True)
         await self.v.machine.remove(helper, disks="boot")
@@ -94,7 +106,7 @@ class Lab:
         """What a machine is made with. A server that lost power is made with the same again."""
         case = self.case
         if node == CLIENT:
-            cfg = {"driver": case.driver, "servers": [case.fill(case.urls, n) for n in case.nodes],
+            cfg = {"driver": case.driver, "names": case.nodes, "servers": [case.fill(case.urls, n) for n in case.nodes],
                    "writers": case.writers, "every_ms": case.every_ms}
             files, command, memory = {"/blackout/load.json": json.dumps(cfg)}, [AGENT, "load", "/blackout/load.json"], 128
         else:
@@ -104,7 +116,8 @@ class Lab:
         return {"command": [AGENT], "args": ["run", "--", *command], "env": env, "memory": memory * virtax.MiB}
 
     async def boot(self) -> Running:
-        servers, client = await asyncio.gather(self.prepared(self.case.image), self.prepared(HELPER_IMAGE))
+        client = await self.prepared(HELPER_IMAGE)
+        servers = await self.prepared(self.case.image, {inside: file.read_bytes() for inside, file in self.case.add.items()})
         network = await self.network("source")
 
         async def one(node: str) -> tuple[str, virtax.Placed]:
@@ -116,8 +129,9 @@ class Lab:
         return source
 
     @staticmethod
-    def net(network) -> virtax.NetDevice:
-        return virtax.NetDevice(name="eth0", network=getattr(network, "id", network))
+    def net(network: virtax.Network) -> virtax.NetDevice:
+        """A machine reaches its own cluster and nothing else, so what a future does cannot leave it."""
+        return virtax.NetDevice(name="eth0", network=network.id, egress=False)
 
     async def connect(self, cluster: Running, blocked: dict[str, list[str]] | None = None) -> None:
         """Tells every machine where the others are now. Until then an overlay carries nothing."""
@@ -127,9 +141,14 @@ class Lab:
             where[self.case.inner(node)] = str(address)
 
         async def tell(node: str, m: virtax.Placed) -> None:
-            await self.ask(m, "overlay", "block", [self.case.inner(p) for p in (blocked or {}).get(node, [])])
-            await self.ask(m, "overlay", "peers", where)
+            await self.ask(m, "node", "block", [self.case.inner(p) for p in (blocked or {}).get(node, [])])
+            await self.ask(m, "node", "peers", where)
         await asyncio.gather(*(tell(n, m) for n, m in cluster.machines.items()))
+
+    async def ended(self, cluster: Running) -> dict[str, dict[str, Any]]:
+        """The servers that ended by themselves and were started again: how often, how, and their last words."""
+        states = await asyncio.gather(*(self.ask(cluster.machines[n], "node", "server") for n in self.case.nodes))
+        return {n: s for n, s in zip(self.case.nodes, states) if s["ended"]}
 
     async def network(self, what: str) -> virtax.Network:
         """A network with a block of addresses of its own, never one another cluster of the run had. A fork wakes up with
@@ -193,14 +212,14 @@ class Lab:
     async def crossings(self, cluster: Running, remember: list[str]) -> tuple[list[dict[str, Any]], int]:
         """Checks the cut among the machines that kept their memory: every packet one had received must be one the
         other had sent. Returns those that are not, and how many directions were checked."""
-        seen = dict(zip(remember, await asyncio.gather(*(self.ask(cluster.machines[n], "overlay", "seen") for n in remember))))
+        seen = dict(zip(remember, await asyncio.gather(*(self.ask(cluster.machines[n], "node", "seen") for n in remember))))
         name = {self.case.inner(n): n for n in remember}
         asked: dict[str, dict[str, int]] = {n: {} for n in remember}
         for receiver, peers in seen.items():
             for address, got in peers.items():
                 if address in name and got["number"]:
                     asked[name[address]][self.case.inner(receiver)] = got["number"]
-        answers = dict(zip(remember, await asyncio.gather(*(self.ask(cluster.machines[n], "overlay", "sent", asked[n]) for n in remember))))
+        answers = dict(zip(remember, await asyncio.gather(*(self.ask(cluster.machines[n], "node", "sent", asked[n]) for n in remember))))
         wrong, checked = [], 0
         for sender, answer in answers.items():
             for address, sent in answer.items():
@@ -223,11 +242,12 @@ class Lab:
         await sweep(self.v, self.run, self.say)
 
 
-async def sweep(v: virtax.AsyncClient, run: str | None, say) -> int:
+async def sweep(v: virtax.AsyncClient, run: str | None, say, images: bool = False) -> int:
     """Removes everything a run made, whatever state a failure left it in; with no run named, what any run made. The
-    prepared images carry another label and stay."""
+    prepared images carry another label and stay for the next run, unless they are to go as well."""
     def ours(things):
-        return [t for t in things if t.labels.get("blackout") and run in (None, t.labels["blackout"])]
+        return [t for t in things if t.labels.get("blackout") and run in (None, t.labels["blackout"])
+                or images and t.labels.get("blackout-image")]
 
     async def quiet(work) -> None:
         try:

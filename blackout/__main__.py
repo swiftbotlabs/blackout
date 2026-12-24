@@ -23,11 +23,14 @@ def say(text: str) -> None:
 async def warm(lab: Lab, case: Case, source) -> dict:
     """Waits until the cluster acknowledges writes, then lets it run for the case's time."""
     client = source.machines[CLIENT]
-    for _ in range(240):
+    for _ in range(120):
         state = await lab.ask(client, "load", "state")
         if state["acked"] >= 20:
             break
-        await asyncio.sleep(0.5)
+        for name, end in (await lab.ended(source)).items():
+            if end["ended"] > 2:
+                raise LabError(f"{name} does not stay up ({end['how']}). Its last words:\n{end.get('last_words', '').strip()}")
+        await asyncio.sleep(1)
     else:
         raise LabError(f"the cluster acknowledged nothing: {state}")
     say(f"the cluster takes writes; letting it run {case.warm_seconds:g} s")
@@ -51,10 +54,11 @@ async def live(lab: Lab, case: Case, points, word: str, keep: bool) -> dict:
     await lab.connect(cluster)
     verdict = await lab.ask(cluster.machines[CLIENT], "load", "check",
                             {"seconds": case.answer_within, "settle": case.settle_seconds})
+    ended = await lab.ended(cluster)
     if not keep:
         await lab.drop(cluster)
-    result = {"future": word, **verdict, "unknown_at_cut": at_cut["unknown"], "started_seconds": round(started, 2),
-              "orphans": wrong, "directions_checked": checked}
+    result = {"future": word, **verdict, "ended": ended, "unknown_at_cut": at_cut["unknown"],
+              "started_seconds": round(started, 2), "orphans": wrong, "directions_checked": checked}
     say(report.line(result))
     return result
 
@@ -99,9 +103,9 @@ async def run(args) -> int:
     return report.exit_code(done)
 
 
-async def clean() -> None:
+async def clean(images: bool) -> None:
     async with virtax.AsyncClient() as client:
-        say(f"removed {await sweep(client, None, say)} things that earlier runs left")
+        say(f"removed {await sweep(client, None, say, images)} things that earlier runs left")
 
 
 def main() -> None:
@@ -116,12 +120,13 @@ def main() -> None:
     r.add_argument("--keep", action="store_true", help="leave the futures running, to look inside")
     r.add_argument("--out", help="where to write the result as JSON")
     r.add_argument("--agent", default=str(HERE / "build" / "blackout-agent"))
-    sub.add_parser("clean", help="remove what earlier runs left in the cluster")
+    c = sub.add_parser("clean", help="remove what earlier runs left in the cluster")
+    c.add_argument("--images", action="store_true", help="the prepared images too; the next run makes them again")
     s = sub.add_parser("show", help="print the table of a result")
     s.add_argument("result")
     args = top.parse_args()
     if args.what == "clean":
-        asyncio.run(clean())
+        asyncio.run(clean(args.images))
         return
     if args.what == "show":
         print(report.table(json.loads(Path(args.result).read_text())))

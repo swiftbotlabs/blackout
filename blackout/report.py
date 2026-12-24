@@ -1,19 +1,48 @@
 """Words and tables for people."""
 from __future__ import annotations
 
-from .case import smallest_losing
+from .case import smallest
+
+
+def faults(r: dict) -> list[str]:
+    """What is wrong in a future beside lost writes: the cluster has to work again, and so does every server."""
+    found = []
+    if r["verdict"] in ("kept", "lost") and not r["takes_writes"]:
+        found.append(f"takes no writes any more: {r['why'][:100]}")
+    for name, own in r.get("copies", {}).items():
+        if own.get("why"):
+            found.append(f"{name} does not answer by itself: {own['why'][:100]}")
+        elif own["lacks"]:
+            found.append(f"{name} stays behind by {own['lacks']}")
+        elif own["more"]:
+            found.append(f"{name} holds {own['more']} that the cluster does not")
+    for name, end in r.get("ended", {}).items():
+        last = end.get("last_words", "").strip().splitlines()
+        found.append(f"{name} ended by itself {end['ended']} times ({end['how']})" + (f": {last[-1][:160]}" if last else ""))
+    return found
+
+
+def outcome(r: dict) -> str:
+    """lost, then broken, then kept; unknown when the future was not judged."""
+    if r["verdict"] == "lost":
+        return "lost"
+    if r["verdict"] == "no-answer" or r["verdict"] == "kept" and faults(r):
+        return "broken"
+    return "kept" if r["verdict"] == "kept" else "unknown"
 
 
 def told(r: dict) -> str:
     match r["verdict"]:
         case "kept":
-            return f"kept all {r['acked']}"
+            words = f"kept all {r['acked']}"
         case "lost":
             holes = ", with later writes kept" if r["holes"] else ""
-            return f"LOST {r['lost']} of {r['acked']} acknowledged writes, back to {r['lost_span_seconds']:.1f} s before the cut{holes}"
+            words = f"LOST {r['lost']} of {r['acked']} acknowledged writes, back to {r['lost_span_seconds']:.1f} s before the cut{holes}"
         case "no-answer":
-            return f"no answer: {r['why'][:120]}"
-    return f"not judged: {r.get('why', '')[:160]}"
+            words = f"NO ANSWER any more: {r['why'][:120]}"
+        case _:
+            return f"not judged: {r.get('why', '')[:160]}"
+    return "; BUT ".join([words, *faults(r)]) if r["verdict"] == "kept" else "; ".join([words, *faults(r)])
 
 
 def servers(word: str) -> str:
@@ -37,17 +66,20 @@ def by_future(run: dict) -> dict[str, list[dict]]:
 
 
 def together(results: list[dict]) -> str:
-    """One line for every time a future was lived through: the worst that happened, and how often."""
+    """One line for every time a future was lived through: how often each thing happened, the worst of it in full."""
     if len(results) == 1:
         return told(results[0])
-    lost = [r for r in results if r["verdict"] == "lost"]
-    other = [r for r in results if r["verdict"] not in ("kept", "lost")]
     parts = []
-    if lost:
-        parts.append(f"{len(lost)} of {len(results)} times {told(max(lost, key=lambda r: r['lost']))}")
-    if other:
-        parts.append(f"{len(other)} of {len(results)} times {told(other[0])}")
-    return "; ".join(parts) or f"{len(results)} of {len(results)} times {told(results[0])}"
+    for what in ("lost", "broken", "unknown", "kept"):
+        those = [r for r in results if outcome(r) == what]
+        if those and (what != "kept" or not parts):
+            parts.append(f"{len(those)} of {len(results)} times {told(max(those, key=lambda r: r.get('lost', 0)))}")
+    return "; ".join(parts)
+
+
+def worst(results: list[dict]) -> str:
+    found = {outcome(r) for r in results}
+    return next(what for what in ("lost", "broken", "unknown", "kept") if what in found)
 
 
 def table(run: dict) -> str:
@@ -57,18 +89,18 @@ def table(run: dict) -> str:
     out += [f"  {w}  {servers(w):<{width}}  {together(rs)}" for w, rs in groups.items()]
     wrong, checked = crossed(run)
     out.append(f"  one instant: {checked} directions checked, {wrong} received something its sender had not sent" + ("  <- NOT CONSISTENT" if wrong else ""))
-    worst = {w: "lost" if any(r["verdict"] == "lost" for r in rs) else "kept" if all(r["verdict"] == "kept" for r in rs) else "unknown"
-             for w, rs in groups.items()}
-    if small := smallest_losing(worst):
-        out.append("  smallest cuts that lose data: " + "; ".join(servers(w).removeprefix("power cut at ") for w in small))
-    elif all(v == "kept" for v in worst.values()):
-        out.append("  no cut lost an acknowledged write")
+    ends = {w: worst(rs) for w, rs in groups.items()}
+    for what, words in (("lost", "smallest cuts that lose data"), ("broken", "smallest cuts it does not recover from")):
+        if those := smallest([w for w, end in ends.items() if end == what]):
+            out.append(f"  {words}: " + "; ".join(servers(w).removeprefix("power cut at ") for w in those))
+    if exit_code(run) == 0:
+        out.append("  no cut lost an acknowledged write, and the cluster recovered from each")
     return "\n".join(out)
 
 
 def exit_code(run: dict) -> int:
-    """0 nothing lost, 1 something lost, 2 not judged in full."""
-    verdicts = {r["verdict"] for r in run["results"]}
-    if verdicts - {"kept", "lost"} or crossed(run)[0]:
+    """0 all well, 1 something was lost or did not recover, 2 not judged in full."""
+    ends = {outcome(r) for r in run["results"]}
+    if "unknown" in ends or crossed(run)[0]:
         return 2
-    return 1 if "lost" in verdicts else 0
+    return 0 if ends == {"kept"} else 1

@@ -1,8 +1,9 @@
+import tempfile
 import unittest
 from pathlib import Path
 
 from blackout import report
-from blackout.case import futures, load, smallest_losing
+from blackout.case import futures, load, smallest
 
 CASES = Path(__file__).parent.parent / "cases"
 
@@ -16,37 +17,72 @@ class Cases(unittest.TestCase):
                 self.assertNotIn(left, text, path.name)
             self.assertIn("10.200.0.3", text, path.name)
 
+    def test_a_file_to_add_is_found_beside_the_case(self):
+        with tempfile.TemporaryDirectory() as at:
+            case = Path(at) / "c.toml"
+            text = (CASES / "etcd-default.toml").read_text().replace("[client]", '[database.add]\n"/bin/mine" = "mine"\n\n[client]')
+            case.write_text(text)
+            with self.assertRaisesRegex(ValueError, "no such file to add"):
+                load(case)
+            (Path(at) / "mine").write_text("x")
+            self.assertEqual(load(case).add["/bin/mine"].read_text(), "x")
+
     def test_futures_are_all_and_smallest_first(self):
         f = futures(3)
         self.assertEqual(f, ["KKK", "XKK", "KXK", "KKX", "XXK", "XKX", "KXX", "XXX"])
         self.assertEqual(len(set(futures(5))), 32)
 
-    def test_smallest_losing(self):
-        v = dict.fromkeys(futures(3), "kept") | {"XXK": "lost", "XXX": "lost"}
-        self.assertEqual(smallest_losing(v), ["XXK"])
+    def test_smallest(self):
+        self.assertEqual(smallest(["XXK", "XXX"]), ["XXK"])
+        self.assertEqual(smallest(["KKX", "XXK", "KXX"]), ["KKX", "XXK"])
+
+
+SAME = {"lacks": 0, "more": 0}
+
+
+def result(future="K", verdict="kept", **more):
+    return {"future": future, "verdict": verdict, "acked": 5, "lost": 2 if verdict == "lost" else 0, "lost_span_seconds": 1.0,
+            "holes": False, "why": "", "takes_writes": verdict != "no-answer", "copies": {"n1": SAME}, "ended": {},
+            "orphans": [], "directions_checked": 2} | more
+
+
+def run_of(*results):
+    return {"case": "c", "servers": 1, "image": "i", "results": list(results)}
 
 
 class Report(unittest.TestCase):
-    def run_of(self, *verdicts, orphans=()):
-        return {"case": "c", "servers": 1, "image": "i", "results": [
-            {"future": w, "verdict": v, "acked": 5, "lost": 2, "lost_span_seconds": 1.0, "holes": False, "why": "", "orphans": list(orphans), "directions_checked": 2}
-            for w, v in zip(futures(1), verdicts)]}
-
     def test_exit_codes(self):
-        self.assertEqual(report.exit_code(self.run_of("kept", "kept")), 0)
-        self.assertEqual(report.exit_code(self.run_of("kept", "lost")), 1)
-        self.assertEqual(report.exit_code(self.run_of("kept", "no-answer")), 2)
-        self.assertEqual(report.exit_code(self.run_of("kept", "kept", orphans=[{}])), 2)
+        for code, second in [
+            (0, result("X")),
+            (1, result("X", "lost")),
+            (1, result("X", "no-answer")),
+            (1, result("X", takes_writes=False)),
+            (1, result("X", copies={"n1": SAME | {"lacks": 3}})),
+            (1, result("X", ended={"n1": {"ended": 4, "how": "exit status 2"}})),
+            (2, result("X", "failed")),
+            (2, result("X", orphans=[{}])),
+        ]:
+            with self.subTest(second):
+                run = run_of(result(), second)
+                self.assertEqual(report.exit_code(run), code)
+                self.assertEqual("no cut lost" in report.table(run), code == 0)
 
-    def test_table_never_calls_a_partial_run_clean(self):
-        self.assertNotIn("no cut lost", report.table(self.run_of("kept", "no-answer")))
-        self.assertIn("NOT CONSISTENT", report.table(self.run_of("kept", "kept", orphans=[{}])))
+    def test_an_inconsistent_cut_is_told(self):
+        self.assertIn("NOT CONSISTENT", report.table(run_of(result(), result("X", orphans=[{}]))))
+
+    def test_a_server_that_looks_well_and_is_not_is_told(self):
+        table = report.table(run_of(result(), result("X", copies={"n1": {"lacks": 3, "more": 0}})))
+        self.assertIn("kept all 5; BUT n1 stays behind by 3", table)
+        self.assertIn("smallest cuts it does not recover from: n1", table)
+
+    def test_a_server_that_ends_again_and_again_is_told_with_its_last_words(self):
+        ended = {"n1": {"ended": 4, "how": "exit status 2", "last_words": "starting\npanic: the log is broken\n"}}
+        self.assertIn("n1 ended by itself 4 times (exit status 2): panic: the log is broken", report.line(result("X", ended=ended)))
 
     def test_a_loss_in_one_of_many_tries_is_told(self):
-        run = self.run_of("kept", "kept")
-        run["results"].append(run["results"][1] | {"verdict": "lost"})
-        self.assertIn("1 of 2 times LOST", report.table(run))
-        self.assertIn("smallest cuts that lose data: n1", report.table(run))
+        table = report.table(run_of(result(), result("X"), result("X"), result("X", "lost")))
+        self.assertIn("1 of 3 times LOST 2 of 5", table)
+        self.assertIn("smallest cuts that lose data: n1", table)
 
 
 if __name__ == "__main__":

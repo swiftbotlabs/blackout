@@ -10,27 +10,46 @@ import (
 	"time"
 )
 
-// A driver writes one numbered record to the database and reads all of them back.
+// A driver knows one database: how to write a record, and how to read all of them back. A record is a short name.
 type driver interface {
+	// setup makes what the records go into, such as a stream or a table.
 	setup(ctx context.Context) error
 	// write returns nil only when the database acknowledged the record.
-	write(ctx context.Context, writer, n int) error
-	// readAll returns every record the cluster says it holds, in the database's strongest read.
-	readAll(ctx context.Context) (map[string]int, error)
-	where() string
+	write(ctx context.Context, record string) error
+	// read returns every record and how often it is there, asked for the way that promises the most.
+	read(ctx context.Context) (map[string]int, error)
+	// copyOf returns every record that one server holds, without asking the others.
+	copyOf(ctx context.Context, server int) (map[string]int, error)
 }
 
 type loadConfig struct {
 	Driver  string   `json:"driver"`
-	Servers []string `json:"servers"`
+	Names   []string `json:"names"`   // the servers' names
+	Servers []string `json:"servers"` // where each serves clients, in the same order
 	Writers int      `json:"writers"`
 	Every   int      `json:"every_ms"` // each writer starts a write this often
 }
 
-func key(writer, n int) string { return fmt.Sprintf("w%d-%07d", writer, n) }
+func newDriver(cfg loadConfig) driver {
+	switch cfg.Driver {
+	case "nats":
+		return &natsDriver{names: cfg.Names, servers: cfg.Servers}
+	case "etcd":
+		return &etcdDriver{servers: cfg.Servers}
+	}
+	fail("no such driver: " + cfg.Driver)
+	return nil
+}
 
-// The ledger is what the client knows. It is in memory only: the client is forked with its memory in every universe,
-// so each universe is judged by what the client knew at the instant of the cut.
+func seconds(s float64) time.Duration { return time.Duration(s * float64(time.Second)) }
+
+func record(writer, n int) string { return fmt.Sprintf("w%d-%07d", writer, n) }
+
+// late names a record written after the cut, to see that the cluster takes writes again.
+func late(n int) string { return fmt.Sprintf("late-%d", n) }
+
+// The ledger is what the client knows. It is in memory only: the client is forked with its memory in every future, so
+// each future is judged by what the client knew at the instant of the cut.
 type ledger struct {
 	mu      sync.Mutex
 	acked   map[string]time.Time
@@ -40,40 +59,22 @@ type ledger struct {
 	why     string // the last refusal
 }
 
+func newLedger() *ledger { return &ledger{acked: map[string]time.Time{}, unknown: map[string]bool{}} }
+
 func load(path string) {
 	var cfg loadConfig
 	raw, err := os.ReadFile(path)
 	must(err)
 	must(json.Unmarshal(raw, &cfg))
-	var d driver
-	switch cfg.Driver {
-	case "nats":
-		d = &natsDriver{servers: cfg.Servers}
-	case "etcd":
-		d = &etcdDriver{servers: cfg.Servers}
-	default:
-		fail("no such driver: " + cfg.Driver)
-	}
-	l := &ledger{acked: map[string]time.Time{}, unknown: map[string]bool{}}
+	d, l := newDriver(cfg), newLedger()
 	serveControl("load", map[string]func(json.RawMessage) (any, error){
-		"state": func(json.RawMessage) (any, error) { return l.state(), nil },
-		"stop":  func(json.RawMessage) (any, error) { l.stop(); return l.state(), nil },
-		"check": func(arg json.RawMessage) (any, error) {
-			var within struct{ Seconds, Settle int }
-			if err := json.Unmarshal(arg, &within); err != nil {
-				return nil, err
-			}
-			return l.check(d, time.Duration(within.Seconds)*time.Second, time.Duration(within.Settle)*time.Second), nil
-		},
+		"state": with(func(struct{}) any { return l.state() }),
+		"stop":  with(func(struct{}) any { l.stop(); return l.state() }),
+		"check": with(func(within struct{ Seconds, Settle float64 }) any {
+			return l.check(d, cfg.Names, seconds(within.Seconds), seconds(within.Settle))
+		}),
 	})
-	for {
-		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-		err := d.setup(ctx)
-		cancel()
-		if err == nil {
-			break
-		}
-		l.refused(err)
+	for !try(5*time.Second, d.setup, l.refused) {
 		time.Sleep(200 * time.Millisecond)
 	}
 	for w := range cfg.Writers {
@@ -81,30 +82,42 @@ func load(path string) {
 			tick := time.NewTicker(time.Duration(cfg.Every) * time.Millisecond)
 			for n := 1; ; n++ {
 				<-tick.C
-				if !l.begin(key(w, n)) {
+				r := record(w, n)
+				if !l.begin(r) {
 					return
 				}
 				ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-				err := d.write(ctx, w, n)
+				err := d.write(ctx, r)
 				cancel()
-				l.end(key(w, n), err)
+				l.end(r, err)
 			}
 		}()
 	}
 	select {}
 }
 
-func (l *ledger) begin(k string) bool {
+// try does one thing within a time, and passes on why it did not work.
+func try(within time.Duration, do func(context.Context) error, refused func(error)) bool {
+	ctx, cancel := context.WithTimeout(context.Background(), within)
+	defer cancel()
+	err := do(ctx)
+	if err != nil {
+		refused(err)
+	}
+	return err == nil
+}
+
+func (l *ledger) begin(r string) bool {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	if l.stopped {
 		return false
 	}
-	l.unknown[k] = true
+	l.unknown[r] = true
 	return true
 }
 
-func (l *ledger) end(k string, err error) {
+func (l *ledger) end(r string, err error) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	if err != nil {
@@ -114,9 +127,9 @@ func (l *ledger) end(k string, err error) {
 	if l.stopped { // answered after the ledger was closed: stays unknown
 		return
 	}
-	delete(l.unknown, k)
+	delete(l.unknown, r)
 	l.last = time.Now()
-	l.acked[k] = l.last
+	l.acked[r] = l.last
 }
 
 func (l *ledger) refused(err error) { l.mu.Lock(); l.why = err.Error(); l.mu.Unlock() }
@@ -140,75 +153,135 @@ func (l *ledger) state() ledgerState {
 }
 
 type verdict struct {
-	Verdict   string   `json:"verdict"` // kept, lost, or no-answer
-	Acked     int      `json:"acked"`
-	Lost      int      `json:"lost"`
-	LostSpan  float64  `json:"lost_span_seconds"` // from the oldest lost acknowledgement to the newest acknowledgement
-	Holes     bool     `json:"holes"`             // a lost record older than one that was kept
-	Extra     int      `json:"unacknowledged_but_there"`
-	Twice     int      `json:"twice"`
-	FirstLost string   `json:"first_lost,omitempty"`
-	Seconds   float64  `json:"answered_after_seconds"`
-	Reads     int      `json:"reads"`
-	Where     string   `json:"where,omitempty"`
-	Why       string   `json:"why,omitempty"`
-	Sample    []string `json:"sample,omitempty"`
+	Verdict  string         `json:"verdict"` // kept, lost, or no-answer
+	Acked    int            `json:"acked"`
+	Lost     int            `json:"lost"`
+	LostSpan float64        `json:"lost_span_seconds"` // from the oldest lost acknowledgement to the newest acknowledgement
+	Holes    bool           `json:"holes"`             // a lost record older than one that was kept
+	Extra    int            `json:"unacknowledged_but_there"`
+	Twice    int            `json:"twice"`
+	Sample   []string       `json:"sample,omitempty"`
+	Answered float64        `json:"answered_after_seconds"`
+	Reads    int            `json:"reads"`
+	Writes   bool           `json:"takes_writes"`
+	Copies   map[string]own `json:"copies,omitempty"`
+	Why      string         `json:"why,omitempty"`
 }
 
-// check waits until the cluster answers a full read, then compares it with the ledger. A record is only called lost
-// when it is missing from every read of a settling time: a server that is still catching up is not a loss.
-func (l *ledger) check(d driver, within, settle time.Duration) verdict {
+// own says how the copy of one server compares with what the cluster as a whole answered.
+type own struct {
+	Lacks int    `json:"lacks"`
+	More  int    `json:"more"`
+	Why   string `json:"why,omitempty"` // it could not be read
+}
+
+func (o own) same() bool { return o == own{} }
+
+// check asks four things of the cluster, in this order: that it answers, that every acknowledged record is there, that
+// it takes a new record, and that every server by itself comes to hold what the cluster does.
+//
+// A record is called lost only when it is missing from every read of a settling time, and a server is called apart only
+// when it is so for as long as the cluster had to answer: catching up is not a fault.
+func (l *ledger) check(d driver, names []string, within, settle time.Duration) verdict {
 	l.stop()
-	start := time.Now()
-	v := verdict{Verdict: "no-answer"}
 	l.mu.Lock()
 	acked, unknown := l.acked, l.unknown
 	l.mu.Unlock()
-	v.Acked = len(acked)
-	var firstAnswer time.Time
-	for time.Since(start) < within {
-		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-		there, err := d.readAll(ctx)
-		cancel()
-		if err != nil {
-			v.Why = err.Error()
+	v := verdict{Verdict: "no-answer", Acked: len(acked)}
+	why := func(err error) { v.Why = err.Error() }
+
+	var there map[string]int
+	var first time.Time
+	for start := time.Now(); time.Since(start) < within; {
+		if !try(10*time.Second, func(ctx context.Context) (err error) { there, err = d.read(ctx); return }, why) {
 			time.Sleep(250 * time.Millisecond)
 			continue
 		}
 		v.Reads++
-		if firstAnswer.IsZero() {
-			firstAnswer = time.Now()
-			v.Seconds = firstAnswer.Sub(start).Seconds()
+		if first.IsZero() {
+			first = time.Now()
+			v.Answered = first.Sub(start).Seconds()
 		}
 		compare(&v, acked, unknown, there)
-		v.Where, v.Why = d.where(), ""
-		if v.Lost == 0 || time.Since(firstAnswer) > settle {
+		if v.Lost == 0 || time.Since(first) > settle {
 			break
 		}
 		time.Sleep(500 * time.Millisecond)
 	}
-	return v
+	if first.IsZero() {
+		return v
+	}
+	v.Why = ""
+
+	for start, n := time.Now(), 1; !v.Writes && time.Since(start) < within; n++ {
+		v.Writes = try(5*time.Second, func(ctx context.Context) error { return d.write(ctx, late(n)) }, why)
+		if !v.Writes {
+			time.Sleep(250 * time.Millisecond)
+		}
+	}
+	if v.Writes {
+		v.Why = ""
+	}
+
+	v.Copies = map[string]own{}
+	for start := time.Now(); ; time.Sleep(500 * time.Millisecond) {
+		all := true
+		// The cluster's answer is read again each time: what was in doubt at the cut may be settled only now.
+		if !try(10*time.Second, func(ctx context.Context) (err error) { there, err = d.read(ctx); return }, why) {
+			all = false
+		}
+		for i, name := range names {
+			if have, seen := v.Copies[name]; seen && have.same() {
+				continue
+			}
+			var mine map[string]int
+			var o own
+			if try(10*time.Second, func(ctx context.Context) (err error) { mine, err = d.copyOf(ctx, i); return },
+				func(err error) { o.Why = err.Error() }) {
+				o = apart(mine, there)
+			}
+			v.Copies[name] = o
+			all = all && o.same()
+		}
+		if all || time.Since(start) > within {
+			return v
+		}
+	}
+}
+
+func apart(mine, there map[string]int) (o own) {
+	for r := range there {
+		if mine[r] == 0 {
+			o.Lacks++
+		}
+	}
+	for r := range mine {
+		if there[r] == 0 {
+			o.More++
+		}
+	}
+	return o
 }
 
 func compare(v *verdict, acked map[string]time.Time, unknown map[string]bool, there map[string]int) {
 	var lost []string
 	var oldestLost, newest, newestKept time.Time
-	for k, at := range acked {
+	for r, at := range acked {
 		if at.After(newest) {
 			newest = at
 		}
-		if there[k] == 0 {
-			lost = append(lost, k)
+		if there[r] == 0 {
+			lost = append(lost, r)
 			if oldestLost.IsZero() || at.Before(oldestLost) {
-				oldestLost, v.FirstLost = at, k
+				oldestLost = at
 			}
 		} else if at.After(newestKept) {
 			newestKept = at
 		}
 	}
-	v.Lost, v.Extra, v.Twice, v.Verdict, v.Holes, v.LostSpan = len(lost), 0, 0, "kept", false, 0
-	for k, times := range there {
-		if unknown[k] {
+	v.Lost, v.Extra, v.Twice, v.Verdict, v.Holes, v.LostSpan, v.Sample = len(lost), 0, 0, "kept", false, 0, nil
+	for r, times := range there {
+		if unknown[r] {
 			v.Extra++
 		}
 		if times > 1 {
