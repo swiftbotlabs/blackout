@@ -1,0 +1,947 @@
+{
+ "run": "kafka-1224-132407-b855",
+ "case": "kafka",
+ "image": "docker.io/apache/kafka:4.4.0",
+ "servers": 3,
+ "at": "2026-12-24T13:24:07Z",
+ "virtax": {
+  "build": "f4b34be023851dd2",
+  "sdk": "0.1.19"
+ },
+ "behind": [],
+ "added": {},
+ "careless_ms": null,
+ "disks_back_seconds": null,
+ "no_writeback": false,
+ "added_after_a_cut": {},
+ "then_seconds": null,
+ "instants": [
+  {
+   "moment": 1,
+   "after": "",
+   "stalled": [],
+   "all_paused_after_ms": 32.2,
+   "all_captured_after_ms": 9.2,
+   "all_ready_after_ms": 10612.0,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "moment": 2,
+   "after": "",
+   "stalled": [],
+   "all_paused_after_ms": 30.1,
+   "all_captured_after_ms": 8.7,
+   "all_ready_after_ms": 3366.4,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "moment": 3,
+   "after": "",
+   "stalled": [],
+   "all_paused_after_ms": 43.6,
+   "all_captured_after_ms": 7.2,
+   "all_ready_after_ms": 3765.5,
+   "directions_checked": 12,
+   "orphans": []
+  }
+ ],
+ "planned": 24,
+ "results": [
+  {
+   "future": "KKK",
+   "moment": 1,
+   "acked": 4641,
+   "answered_after_seconds": 25.03516595,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 2,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 2,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "apart_ms": 3197,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 0,
+    "n3": 0
+   }
+  },
+  {
+   "future": "KKK",
+   "moment": 2,
+   "acked": 6128,
+   "answered_after_seconds": 24.243286173,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 2,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 6,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 16,
+   "apart_ms": 1308,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 0,
+    "n3": 0
+   }
+  },
+  {
+   "future": "KKK",
+   "moment": 3,
+   "acked": 7521,
+   "answered_after_seconds": 31.387756563,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 2,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 12,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 28,
+   "apart_ms": 9115,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 0,
+    "n3": 0
+   }
+  },
+  {
+   "future": "XKK",
+   "moment": 1,
+   "acked": 4641,
+   "answered_after_seconds": 8.454945545,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 81,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 2,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "apart_ms": 2363,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 0,
+    "n3": 0
+   }
+  },
+  {
+   "future": "XKK",
+   "moment": 2,
+   "acked": 6128,
+   "answered_after_seconds": 6.035146408,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 81,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 6,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 16,
+   "apart_ms": 1370,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 0,
+    "n3": 0
+   }
+  },
+  {
+   "future": "XKK",
+   "moment": 3,
+   "acked": 7521,
+   "answered_after_seconds": 4.186189464,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 79,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 12,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 28,
+   "apart_ms": 361,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 101,
+    "n3": 0
+   }
+  },
+  {
+   "future": "KXK",
+   "moment": 1,
+   "acked": 4641,
+   "answered_after_seconds": 12.495985756,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 57,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 1,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "apart_ms": 676,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 0,
+    "n3": 0
+   }
+  },
+  {
+   "future": "KXK",
+   "moment": 2,
+   "acked": 6128,
+   "answered_after_seconds": 23.343177259,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 43,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 5,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 16,
+   "apart_ms": 387,
+   "disk_waited_ms": {
+    "n1": 23,
+    "n2": 0,
+    "n3": 0
+   }
+  },
+  {
+   "future": "KXK",
+   "moment": 3,
+   "acked": 7521,
+   "answered_after_seconds": 19.428679167,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 67,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 11,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 28,
+   "apart_ms": 7391,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 0,
+    "n3": 2
+   }
+  },
+  {
+   "future": "KKX",
+   "moment": 1,
+   "acked": 4641,
+   "answered_after_seconds": 6.63806096,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 67,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 2,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "apart_ms": 1490,
+   "disk_waited_ms": {
+    "n1": 1,
+    "n2": 0,
+    "n3": 0
+   }
+  },
+  {
+   "future": "KKX",
+   "moment": 2,
+   "acked": 6128,
+   "answered_after_seconds": 5.055421348,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 73,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 6,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 16,
+   "apart_ms": 242,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 2,
+    "n3": 0
+   }
+  },
+  {
+   "future": "KKX",
+   "moment": 3,
+   "acked": 7521,
+   "answered_after_seconds": 6.520790661,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 75,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 12,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 28,
+   "apart_ms": 5294,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 0,
+    "n3": 0
+   }
+  },
+  {
+   "future": "XXK",
+   "moment": 1,
+   "acked": 4641,
+   "answered_after_seconds": 55.521565171,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 3,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 1,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "apart_ms": null,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 0,
+    "n3": 0
+   }
+  },
+  {
+   "future": "XXK",
+   "moment": 2,
+   "acked": 6128,
+   "answered_after_seconds": 57.766596394,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 3,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 5,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 16,
+   "apart_ms": null,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 0,
+    "n3": 0
+   }
+  },
+  {
+   "future": "XXK",
+   "moment": 3,
+   "acked": 7521,
+   "answered_after_seconds": 60.763120449,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 3,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 11,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 28,
+   "apart_ms": null,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 0,
+    "n3": 0
+   }
+  },
+  {
+   "future": "XKX",
+   "moment": 1,
+   "acked": 4641,
+   "answered_after_seconds": 4.513239279,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 4,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 2,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "apart_ms": null,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 0,
+    "n3": 1
+   }
+  },
+  {
+   "future": "XKX",
+   "moment": 2,
+   "acked": 6128,
+   "answered_after_seconds": 4.07434778,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 3,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 6,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 16,
+   "apart_ms": null,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 0,
+    "n3": 0
+   }
+  },
+  {
+   "future": "XKX",
+   "moment": 3,
+   "acked": 7521,
+   "answered_after_seconds": 4.740091079,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 4,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 12,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 28,
+   "apart_ms": null,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 0,
+    "n3": 0
+   }
+  },
+  {
+   "future": "KXX",
+   "moment": 1,
+   "acked": 4641,
+   "answered_after_seconds": 59.676063577,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 4,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 1,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "apart_ms": null,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 99,
+    "n3": 0
+   }
+  },
+  {
+   "future": "KXX",
+   "moment": 2,
+   "acked": 6128,
+   "answered_after_seconds": 64.493878079,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 3,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 5,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 16,
+   "apart_ms": null,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 0,
+    "n3": 0
+   }
+  },
+  {
+   "future": "KXX",
+   "moment": 3,
+   "acked": 7521,
+   "answered_after_seconds": 65.372214045,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 2,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 11,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 28,
+   "apart_ms": null,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 0,
+    "n3": 0
+   }
+  },
+  {
+   "future": "XXX",
+   "moment": 1,
+   "acked": 4641,
+   "answered_after_seconds": 87.298074324,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 2221,
+   "lost_span_seconds": 27.748578209,
+   "reads": 21,
+   "sample": [
+    "w0-0000606",
+    "w0-0000607",
+    "w0-0000608"
+   ],
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 0,
+   "verdict": "lost",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "apart_ms": null,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 1,
+    "n3": 0
+   },
+   "servers_said": {
+    "n1": ".class = null\n\tsasl.enabled.mechanisms = [GSSAPI]\n\tsasl.jaas.config = null\n\tsasl.kerberos.kinit.cmd = /usr/bin/kinit\n\tsasl.kerberos.min.time.before.relogin = 60000\n\tsasl.kerberos.principal.to.local.rules = [DEFAULT]\n\tsasl.kerberos.service.name = null\n\tsasl.kerberos.ticket.renew.jitter = 0.05\n\tsasl.kerberos.ticket.renew.window.factor = 0.8\n\tsasl.login.callback.handler.class = null\n\tsasl.login.class = null\n\tsasl.login.connect.timeout.ms = null\n\tsasl.login.read.timeout.ms = null\n\tsasl.login.refresh.buffer.seconds = 300\n\tsasl.login.refresh.min.period.seconds = 60\n\tsasl.login.refresh.window.factor = 0.8\n\tsasl.login.refresh.window.jitter = 0.05\n\tsasl.login.retry.backoff.max.ms = 10000\n\tsasl.login.retry.backoff.ms = 100\n\tsasl.mechanism.controller.protocol = GSSAPI\n\tsasl.mechanism.inter.broker.protocol = GSSAPI\n\tsasl.oauthbearer.allow.unverified.audience = false\n\tsasl.oauthbearer.allow.unverified.issuer = false\n\tsasl.oauthbearer.assertion.algorithm = RS256\n\tsasl.oauthbearer.assertion.claim.aud = null\n\tsasl.oauthbearer.assertion.claim.exp.seconds = 300\n\tsasl.oauthbearer.assertion.claim.iss = null\n\tsasl.oauthbearer.assertion.claim.jti.include = false\n\tsasl.oauthbearer.assertion.claim.nbf.seconds = 60\n\tsasl.oauthbearer.assertion.claim.sub = null\n\tsasl.oauthbearer.assertion.file = null\n\tsasl.oauthbearer.assertion.private.key.file = null\n\tsasl.oauthbearer.assertion.private.key.passphrase = null\n\tsasl.oauthbearer.assertion.template.file = null\n\tsasl.oauthbearer.client.credentials.client.id = null\n\tsasl.oauthbearer.client.credentials.client.secret = null\n\tsasl.oauthbearer.clock.skew.seconds = 30\n\tsasl.oauthbearer.expected.audience = []\n\tsasl.oauthbearer.expected.issuer = null\n\tsasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000\n\tsasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000\n\tsasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100\n\tsasl.oauthbearer.jwks.endpoint.url = null\n\tsasl.oauthbearer.jwt.retriever.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtRetriever\n\tsasl.oauthbearer.jwt.validator.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtValidator\n\tsasl.oauthbearer.scope = null\n\tsasl.oauthbearer.scope.claim.name = scope\n\tsasl.oauthbearer.sub.claim.name = sub\n\tsasl.oauthbearer.token.endpoint.url = null\n\tsasl.server.callback.handler.class = null\n\tsasl.server.max.receive.size = 524288\n\tsecurity.inter.broker.protocol = PLAINTEXT\n\tsecurity.providers = null\n\tserver.max.startup.time.ms = 9223372036854775807\n\tshare.coordinator.append.linger.ms = -1\n\tshare.coordinator.cached.buffer.max.bytes = 1048588\n\tshare.coordinator.cold.partition.snapshot.interval.ms = 300000\n\tshare.coordinator.load.buffer.size = 5242880\n\tshare.coordinator.snapshot.update.records.per.snapshot = 500\n\tshare.coordinator.state.topic.compression.codec = 0\n\tshare.coordinator.state.topic.min.isr = 2\n\tshare.coordinator.state.topic.num.partitions = 50\n\tshare.coordinator.state.topic.prune.interval.ms = 300000\n\tshare.coordinator.state.topic.replication.factor = 3\n\tshare.coordinator.state.topic.segment.bytes = 104857600\n\tshare.coordinator.threads = 1\n\tshare.coordinator.write.timeout.ms = 5000\n\tshare.fetch.purgatory.purge.interval.requests = 1000\n\tsocket.connection.setup.timeout.max.ms = 30000\n\tsocket.connection.setup.timeout.ms = 10000\n\tsocket.listen.backlog.size = 50\n\tsocket.receive.buffer.bytes = 102400\n\tsocket.request.max.bytes = 104857600\n\tsocket.send.buffer.bytes = 102400\n\tssl.allow.dn.changes = false\n\tssl.allow.san.changes = false\n\tssl.cipher.suites = []\n\tssl.client.auth = none\n\tssl.enabled.protocols = [TLSv1.2, TLSv1.3]\n\tssl.endpoint.identification.algorithm = https\n\tssl.engine.factory.class = null\n\tssl.key.password = null\n\tssl.keymanager.algorithm = SunX509\n\tssl.keystore.certificate.chain = null\n\tssl.keystore.key = null\n\tssl.keystore.location = null\n\tssl.keystore.password = null\n\tssl.keystore.type = JKS\n\tssl.principal.mapping.rules = DEFAULT\n\tssl.protocol = TLSv1.3\n\tssl.provider = null\n\tssl.secure.random.implementation = null\n\tssl.trustmanager.algorithm = PKIX\n\tssl.truststore.certificates = null\n\tssl.truststore.location = null\n\tssl.truststore.password = null\n\tssl.truststore.type = JKS\n\ttelemetry.max.bytes = 1048576\n\ttransaction.abort.timed.out.transaction.cleanup.interval.ms = 10000\n\ttransaction.max.timeout.ms = 900000\n\ttransaction.partition.verification.enable = true\n\ttransaction.remove.expired.transaction.cleanup.interval.ms = 3600000\n\ttransaction.state.log.load.buffer.size = 5242880\n\ttransaction.state.log.min.isr = 2\n\ttransaction.state.log.num.partitions = 50\n\ttransaction.state.log.replication.factor = 3\n\ttransaction.state.log.segment.bytes = 104857600\n\ttransaction.two.phase.commit.enable = false\n\ttransactional.id.expiration.ms = 604800000\n\tunclean.leader.election.enable = false\n\tunclean.leader.election.interval.ms = 300000\n\tunstable.api.versions.enable = false\n\tunstable.feature.versions.enable = false\n (org.apache.kafka.common.config.AbstractConfig)\n[2026-12-24 13:44:55,397] INFO [BrokerServer id=1] Waiting for the broker to be unfenced (kafka.server.BrokerServer)\n[2026-12-24 13:44:55,442] INFO [BrokerLifecycleManager id=1] The broker is in RECOVERY. (org.apache.kafka.server.BrokerLifecycleManager)\n[2026-12-24 13:44:55,518] INFO [BrokerLifecycleManager id=1] The broker has been unfenced. Transitioning from RECOVERY to RUNNING. (org.apache.kafka.server.BrokerLifecycleManager)\n[2026-12-24 13:44:55,523] INFO [BrokerServer id=1] Finished waiting for the broker to be unfenced (kafka.server.BrokerServer)\n[2026-12-24 13:44:55,533] INFO authorizerStart completed for endpoint PLAINTEXT. Endpoint is now READY. (org.apache.kafka.server.network.EndpointReadyFutures)\n[2026-12-24 13:44:55,536] INFO [SocketServer listenerType=BROKER, nodeId=1] Enabling request processing. (kafka.network.SocketServer)\n[2026-12-24 13:44:55,540] INFO Awaiting socket connections on 10.200.0.1:9092. (kafka.network.DataPlaneAcceptor)\n[2026-12-24 13:44:55,546] INFO [ReplicaFetcherManager on broker 1] Removed fetcher for partitions Set(ledger-0) (kafka.server.ReplicaFetcherManager)\n[2026-12-24 13:44:55,563] INFO [BrokerServer id=1] Waiting for all of the authorizer futures to be completed (kafka.server.BrokerServer)\n[2026-12-24 13:44:55,564] INFO [BrokerServer id=1] Finished waiting for all of the authorizer futures to be completed (kafka.server.BrokerServer)\n[2026-12-24 13:44:55,565] INFO [BrokerServer id=1] Waiting for all of the SocketServer Acceptors to be started (kafka.server.BrokerServer)\n[2026-12-24 13:44:55,569] INFO [BrokerServer id=1] Finished waiting for all of the SocketServer Acceptors to be started (kafka.server.BrokerServer)\n[2026-12-24 13:44:55,576] INFO [BrokerServer id=1] Transition from STARTING to STARTED (kafka.server.BrokerServer)\n[2026-12-24 13:44:55,583] INFO Kafka version: 4.4.0 (org.apache.kafka.common.utils.internals.AppInfoParser)\n[2026-12-24 13:44:55,583] INFO Kafka commitId: 1156b2752aaa28ea (org.apache.kafka.common.utils.internals.AppInfoParser)\n[2026-12-24 13:44:55,583] INFO Kafka startTimeMs: 1798119895576 (org.apache.kafka.common.utils.internals.AppInfoParser)\n[2026-12-24 13:44:55,632] INFO [KafkaRaftServer nodeId=1] Kafka Server started (kafka.server.KafkaRaftServer)\n[2026-12-24 13:44:58,539] INFO [NodeToControllerChannelManager id=1 name=alter-partition] Client requested disconnect from node 2 (org.apache.kafka.clients.NetworkClient)\n[2026-12-24 13:44:58,543] INFO Recorded new KRaft controller, from now on will use node 10.200.0.3:9093 (id: 3 rack: null isFenced: false) (org.apache.kafka.server.NodeToControllerRequestThread)\n[2026-12-24 13:44:58,677] INFO [ReplicaFetcherManager on broker 1] Removed fetcher for partitions Set(ledger-0) (kafka.server.ReplicaFetcherManager)\n[2026-12-24 13:44:59,161] INFO [ReplicaFetcherManager on broker 1] Removed fetcher for partitions Set(ledger-0) (kafka.server.ReplicaFetcherManager)\n[2026-12-24 13:44:59,165] INFO [Partition ledger-0 broker=1] ISR updated to 1,2,3  and version updated to 9 (kafka.cluster.Partition)\n",
+    "n2": "m.aud = null\n\tsasl.oauthbearer.assertion.claim.exp.seconds = 300\n\tsasl.oauthbearer.assertion.claim.iss = null\n\tsasl.oauthbearer.assertion.claim.jti.include = false\n\tsasl.oauthbearer.assertion.claim.nbf.seconds = 60\n\tsasl.oauthbearer.assertion.claim.sub = null\n\tsasl.oauthbearer.assertion.file = null\n\tsasl.oauthbearer.assertion.private.key.file = null\n\tsasl.oauthbearer.assertion.private.key.passphrase = null\n\tsasl.oauthbearer.assertion.template.file = null\n\tsasl.oauthbearer.client.credentials.client.id = null\n\tsasl.oauthbearer.client.credentials.client.secret = null\n\tsasl.oauthbearer.clock.skew.seconds = 30\n\tsasl.oauthbearer.expected.audience = []\n\tsasl.oauthbearer.expected.issuer = null\n\tsasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000\n\tsasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000\n\tsasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100\n\tsasl.oauthbearer.jwks.endpoint.url = null\n\tsasl.oauthbearer.jwt.retriever.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtRetriever\n\tsasl.oauthbearer.jwt.validator.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtValidator\n\tsasl.oauthbearer.scope = null\n\tsasl.oauthbearer.scope.claim.name = scope\n\tsasl.oauthbearer.sub.claim.name = sub\n\tsasl.oauthbearer.token.endpoint.url = null\n\tsasl.server.callback.handler.class = null\n\tsasl.server.max.receive.size = 524288\n\tsecurity.inter.broker.protocol = PLAINTEXT\n\tsecurity.providers = null\n\tserver.max.startup.time.ms = 9223372036854775807\n\tshare.coordinator.append.linger.ms = -1\n\tshare.coordinator.cached.buffer.max.bytes = 1048588\n\tshare.coordinator.cold.partition.snapshot.interval.ms = 300000\n\tshare.coordinator.load.buffer.size = 5242880\n\tshare.coordinator.snapshot.update.records.per.snapshot = 500\n\tshare.coordinator.state.topic.compression.codec = 0\n\tshare.coordinator.state.topic.min.isr = 2\n\tshare.coordinator.state.topic.num.partitions = 50\n\tshare.coordinator.state.topic.prune.interval.ms = 300000\n\tshare.coordinator.state.topic.replication.factor = 3\n\tshare.coordinator.state.topic.segment.bytes = 104857600\n\tshare.coordinator.threads = 1\n\tshare.coordinator.write.timeout.ms = 5000\n\tshare.fetch.purgatory.purge.interval.requests = 1000\n\tsocket.connection.setup.timeout.max.ms = 30000\n\tsocket.connection.setup.timeout.ms = 10000\n\tsocket.listen.backlog.size = 50\n\tsocket.receive.buffer.bytes = 102400\n\tsocket.request.max.bytes = 104857600\n\tsocket.send.buffer.bytes = 102400\n\tssl.allow.dn.changes = false\n\tssl.allow.san.changes = false\n\tssl.cipher.suites = []\n\tssl.client.auth = none\n\tssl.enabled.protocols = [TLSv1.2, TLSv1.3]\n\tssl.endpoint.identification.algorithm = https\n\tssl.engine.factory.class = null\n\tssl.key.password = null\n\tssl.keymanager.algorithm = SunX509\n\tssl.keystore.certificate.chain = null\n\tssl.keystore.key = null\n\tssl.keystore.location = null\n\tssl.keystore.password = null\n\tssl.keystore.type = JKS\n\tssl.principal.mapping.rules = DEFAULT\n\tssl.protocol = TLSv1.3\n\tssl.provider = null\n\tssl.secure.random.implementation = null\n\tssl.trustmanager.algorithm = PKIX\n\tssl.truststore.certificates = null\n\tssl.truststore.location = null\n\tssl.truststore.password = null\n\tssl.truststore.type = JKS\n\ttelemetry.max.bytes = 1048576\n\ttransaction.abort.timed.out.transaction.cleanup.interval.ms = 10000\n\ttransaction.max.timeout.ms = 900000\n\ttransaction.partition.verification.enable = true\n\ttransaction.remove.expired.transaction.cleanup.interval.ms = 3600000\n\ttransaction.state.log.load.buffer.size = 5242880\n\ttransaction.state.log.min.isr = 2\n\ttransaction.state.log.num.partitions = 50\n\ttransaction.state.log.replication.factor = 3\n\ttransaction.state.log.segment.bytes = 104857600\n\ttransaction.two.phase.commit.enable = false\n\ttransactional.id.expiration.ms = 604800000\n\tunclean.leader.election.enable = false\n\tunclean.leader.election.interval.ms = 300000\n\tunstable.api.versions.enable = false\n\tunstable.feature.versions.enable = false\n (org.apache.kafka.common.config.AbstractConfig)\n[2026-12-24 13:44:55,591] INFO [BrokerServer id=2] Waiting for the broker to be unfenced (kafka.server.BrokerServer)\n[2026-12-24 13:44:55,648] INFO [BrokerLifecycleManager id=2] The broker is in RECOVERY. (org.apache.kafka.server.BrokerLifecycleManager)\n[2026-12-24 13:44:55,712] INFO [BrokerLifecycleManager id=2] The broker has been unfenced. Transitioning from RECOVERY to RUNNING. (org.apache.kafka.server.BrokerLifecycleManager)\n[2026-12-24 13:44:55,713] INFO [BrokerServer id=2] Finished waiting for the broker to be unfenced (kafka.server.BrokerServer)\n[2026-12-24 13:44:55,714] INFO authorizerStart completed for endpoint PLAINTEXT. Endpoint is now READY. (org.apache.kafka.server.network.EndpointReadyFutures)\n[2026-12-24 13:44:55,714] INFO [SocketServer listenerType=BROKER, nodeId=2] Enabling request processing. (kafka.network.SocketServer)\n[2026-12-24 13:44:55,717] INFO Awaiting socket connections on 10.200.0.2:9092. (kafka.network.DataPlaneAcceptor)\n[2026-12-24 13:44:55,736] INFO [BrokerServer id=2] Waiting for all of the authorizer futures to be completed (kafka.server.BrokerServer)\n[2026-12-24 13:44:55,736] INFO [BrokerServer id=2] Finished waiting for all of the authorizer futures to be completed (kafka.server.BrokerServer)\n[2026-12-24 13:44:55,736] INFO [BrokerServer id=2] Waiting for all of the SocketServer Acceptors to be started (kafka.server.BrokerServer)\n[2026-12-24 13:44:55,736] INFO [BrokerServer id=2] Finished waiting for all of the SocketServer Acceptors to be started (kafka.server.BrokerServer)\n[2026-12-24 13:44:55,742] INFO [BrokerServer id=2] Transition from STARTING to STARTED (kafka.server.BrokerServer)\n[2026-12-24 13:44:55,753] INFO Kafka version: 4.4.0 (org.apache.kafka.common.utils.internals.AppInfoParser)\n[2026-12-24 13:44:55,756] INFO Kafka commitId: 1156b2752aaa28ea (org.apache.kafka.common.utils.internals.AppInfoParser)\n[2026-12-24 13:44:55,756] INFO Kafka startTimeMs: 1798119895749 (org.apache.kafka.common.utils.internals.AppInfoParser)\n[2026-12-24 13:44:55,776] INFO [KafkaRaftServer nodeId=2] Kafka Server started (kafka.server.KafkaRaftServer)\n[2026-12-24 13:44:57,370] INFO [ReplicaFetcher replicaId=2, leaderId=1, fetcherId=0] Truncating partition ledger-0 with TruncationState(offset=2420, completed=true) due to leader epoch and offset EpochEndOffset(errorCode=0, partition=0, leaderEpoch=0, endOffset=2420) (kafka.server.ReplicaFetcherThread)\n[2026-12-24 13:44:57,372] WARN [UnifiedLog partition=ledger-0, dir=/var/lib/kafka/data] Truncating ledger-0 to offset 2420 below high watermark 4528 (org.apache.kafka.storage.internals.log.UnifiedLog)\n[2026-12-24 13:44:57,372] INFO [UnifiedLog partition=ledger-0, dir=/var/lib/kafka/data] Truncating to offset 2420 (org.apache.kafka.storage.internals.log.UnifiedLog)\n[2026-12-24 13:44:57,467] INFO [UnifiedLog partition=ledger-0, dir=/var/lib/kafka/data] Loading producer state till offset 2420 (org.apache.kafka.storage.internals.log.UnifiedLog)\n[2026-12-24 13:44:57,467] INFO [UnifiedLog partition=ledger-0, dir=/var/lib/kafka/data] Reloading from producer snapshot and rebuilding producer state from offset 2420 (org.apache.kafka.storage.internals.log.UnifiedLog)\n[2026-12-24 13:44:57,468] INFO Deleted producer state snapshot /var/lib/kafka/data/ledger-0/00000000000000004528.snapshot (org.apache.kafka.storage.internals.log.SnapshotFile)\n[2026-12-24 13:44:57,474] INFO [ProducerStateManager partition=ledger-0] Wrote producer snapshot at offset 2420 with 0 producer ids in 6 ms. (org.apache.kafka.storage.internals.log.ProducerStateManager)\n[2026-12-24 13:44:57,474] INFO [UnifiedLog partition=ledger-0, dir=/var/lib/kafka/data] Producer state recovery took 1ms for snapshot load and 6ms for segment recovery from offset 2420 (org.apache.kafka.storage.internals.log.UnifiedLog)\n[2026-12-24 13:44:57,483] WARN [UnifiedLog partition=ledger-0, dir=/var/lib/kafka/data] Non-monotonic update of high watermark from (offset=4528, segment=[0:347700]) to (offset=2420, segment=[0:186448]) (org.apache.kafka.storage.internals.log.UnifiedLog)\n",
+    "n3": "m.aud = null\n\tsasl.oauthbearer.assertion.claim.exp.seconds = 300\n\tsasl.oauthbearer.assertion.claim.iss = null\n\tsasl.oauthbearer.assertion.claim.jti.include = false\n\tsasl.oauthbearer.assertion.claim.nbf.seconds = 60\n\tsasl.oauthbearer.assertion.claim.sub = null\n\tsasl.oauthbearer.assertion.file = null\n\tsasl.oauthbearer.assertion.private.key.file = null\n\tsasl.oauthbearer.assertion.private.key.passphrase = null\n\tsasl.oauthbearer.assertion.template.file = null\n\tsasl.oauthbearer.client.credentials.client.id = null\n\tsasl.oauthbearer.client.credentials.client.secret = null\n\tsasl.oauthbearer.clock.skew.seconds = 30\n\tsasl.oauthbearer.expected.audience = []\n\tsasl.oauthbearer.expected.issuer = null\n\tsasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000\n\tsasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000\n\tsasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100\n\tsasl.oauthbearer.jwks.endpoint.url = null\n\tsasl.oauthbearer.jwt.retriever.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtRetriever\n\tsasl.oauthbearer.jwt.validator.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtValidator\n\tsasl.oauthbearer.scope = null\n\tsasl.oauthbearer.scope.claim.name = scope\n\tsasl.oauthbearer.sub.claim.name = sub\n\tsasl.oauthbearer.token.endpoint.url = null\n\tsasl.server.callback.handler.class = null\n\tsasl.server.max.receive.size = 524288\n\tsecurity.inter.broker.protocol = PLAINTEXT\n\tsecurity.providers = null\n\tserver.max.startup.time.ms = 9223372036854775807\n\tshare.coordinator.append.linger.ms = -1\n\tshare.coordinator.cached.buffer.max.bytes = 1048588\n\tshare.coordinator.cold.partition.snapshot.interval.ms = 300000\n\tshare.coordinator.load.buffer.size = 5242880\n\tshare.coordinator.snapshot.update.records.per.snapshot = 500\n\tshare.coordinator.state.topic.compression.codec = 0\n\tshare.coordinator.state.topic.min.isr = 2\n\tshare.coordinator.state.topic.num.partitions = 50\n\tshare.coordinator.state.topic.prune.interval.ms = 300000\n\tshare.coordinator.state.topic.replication.factor = 3\n\tshare.coordinator.state.topic.segment.bytes = 104857600\n\tshare.coordinator.threads = 1\n\tshare.coordinator.write.timeout.ms = 5000\n\tshare.fetch.purgatory.purge.interval.requests = 1000\n\tsocket.connection.setup.timeout.max.ms = 30000\n\tsocket.connection.setup.timeout.ms = 10000\n\tsocket.listen.backlog.size = 50\n\tsocket.receive.buffer.bytes = 102400\n\tsocket.request.max.bytes = 104857600\n\tsocket.send.buffer.bytes = 102400\n\tssl.allow.dn.changes = false\n\tssl.allow.san.changes = false\n\tssl.cipher.suites = []\n\tssl.client.auth = none\n\tssl.enabled.protocols = [TLSv1.2, TLSv1.3]\n\tssl.endpoint.identification.algorithm = https\n\tssl.engine.factory.class = null\n\tssl.key.password = null\n\tssl.keymanager.algorithm = SunX509\n\tssl.keystore.certificate.chain = null\n\tssl.keystore.key = null\n\tssl.keystore.location = null\n\tssl.keystore.password = null\n\tssl.keystore.type = JKS\n\tssl.principal.mapping.rules = DEFAULT\n\tssl.protocol = TLSv1.3\n\tssl.provider = null\n\tssl.secure.random.implementation = null\n\tssl.trustmanager.algorithm = PKIX\n\tssl.truststore.certificates = null\n\tssl.truststore.location = null\n\tssl.truststore.password = null\n\tssl.truststore.type = JKS\n\ttelemetry.max.bytes = 1048576\n\ttransaction.abort.timed.out.transaction.cleanup.interval.ms = 10000\n\ttransaction.max.timeout.ms = 900000\n\ttransaction.partition.verification.enable = true\n\ttransaction.remove.expired.transaction.cleanup.interval.ms = 3600000\n\ttransaction.state.log.load.buffer.size = 5242880\n\ttransaction.state.log.min.isr = 2\n\ttransaction.state.log.num.partitions = 50\n\ttransaction.state.log.replication.factor = 3\n\ttransaction.state.log.segment.bytes = 104857600\n\ttransaction.two.phase.commit.enable = false\n\ttransactional.id.expiration.ms = 604800000\n\tunclean.leader.election.enable = false\n\tunclean.leader.election.interval.ms = 300000\n\tunstable.api.versions.enable = false\n\tunstable.feature.versions.enable = false\n (org.apache.kafka.common.config.AbstractConfig)\n[2026-12-24 13:44:56,285] INFO [BrokerServer id=3] Waiting for the broker to be unfenced (kafka.server.BrokerServer)\n[2026-12-24 13:44:56,329] INFO [BrokerLifecycleManager id=3] The broker is in RECOVERY. (org.apache.kafka.server.BrokerLifecycleManager)\n[2026-12-24 13:44:56,376] INFO [BrokerLifecycleManager id=3] The broker has been unfenced. Transitioning from RECOVERY to RUNNING. (org.apache.kafka.server.BrokerLifecycleManager)\n[2026-12-24 13:44:56,376] INFO [BrokerServer id=3] Finished waiting for the broker to be unfenced (kafka.server.BrokerServer)\n[2026-12-24 13:44:56,378] INFO authorizerStart completed for endpoint PLAINTEXT. Endpoint is now READY. (org.apache.kafka.server.network.EndpointReadyFutures)\n[2026-12-24 13:44:56,378] INFO [SocketServer listenerType=BROKER, nodeId=3] Enabling request processing. (kafka.network.SocketServer)\n[2026-12-24 13:44:56,379] INFO Awaiting socket connections on 10.200.0.3:9092. (kafka.network.DataPlaneAcceptor)\n[2026-12-24 13:44:56,396] INFO [BrokerServer id=3] Waiting for all of the authorizer futures to be completed (kafka.server.BrokerServer)\n[2026-12-24 13:44:56,396] INFO [BrokerServer id=3] Finished waiting for all of the authorizer futures to be completed (kafka.server.BrokerServer)\n[2026-12-24 13:44:56,397] INFO [BrokerServer id=3] Waiting for all of the SocketServer Acceptors to be started (kafka.server.BrokerServer)\n[2026-12-24 13:44:56,397] INFO [BrokerServer id=3] Finished waiting for all of the SocketServer Acceptors to be started (kafka.server.BrokerServer)\n[2026-12-24 13:44:56,398] INFO [BrokerServer id=3] Transition from STARTING to STARTED (kafka.server.BrokerServer)\n[2026-12-24 13:44:56,399] INFO Kafka version: 4.4.0 (org.apache.kafka.common.utils.internals.AppInfoParser)\n[2026-12-24 13:44:56,400] INFO Kafka commitId: 1156b2752aaa28ea (org.apache.kafka.common.utils.internals.AppInfoParser)\n[2026-12-24 13:44:56,400] INFO Kafka startTimeMs: 1798119896399 (org.apache.kafka.common.utils.internals.AppInfoParser)\n[2026-12-24 13:44:56,415] INFO [KafkaRaftServer nodeId=3] Kafka Server started (kafka.server.KafkaRaftServer)\n[2026-12-24 13:44:57,326] INFO [ReplicaFetcher replicaId=3, leaderId=1, fetcherId=0] Truncating partition ledger-0 with TruncationState(offset=2420, completed=true) due to leader epoch and offset EpochEndOffset(errorCode=0, partition=0, leaderEpoch=0, endOffset=2420) (kafka.server.ReplicaFetcherThread)\n[2026-12-24 13:44:57,328] WARN [UnifiedLog partition=ledger-0, dir=/var/lib/kafka/data] Truncating ledger-0 to offset 2420 below high watermark 2492 (org.apache.kafka.storage.internals.log.UnifiedLog)\n[2026-12-24 13:44:57,329] INFO [UnifiedLog partition=ledger-0, dir=/var/lib/kafka/data] Truncating to offset 2420 (org.apache.kafka.storage.internals.log.UnifiedLog)\n[2026-12-24 13:44:57,335] INFO [UnifiedLog partition=ledger-0, dir=/var/lib/kafka/data] Loading producer state till offset 2420 (org.apache.kafka.storage.internals.log.UnifiedLog)\n[2026-12-24 13:44:57,335] INFO [UnifiedLog partition=ledger-0, dir=/var/lib/kafka/data] Reloading from producer snapshot and rebuilding producer state from offset 2420 (org.apache.kafka.storage.internals.log.UnifiedLog)\n[2026-12-24 13:44:57,335] INFO Deleted producer state snapshot /var/lib/kafka/data/ledger-0/00000000000000002492.snapshot (org.apache.kafka.storage.internals.log.SnapshotFile)\n[2026-12-24 13:44:57,341] INFO [ProducerStateManager partition=ledger-0] Wrote producer snapshot at offset 2420 with 0 producer ids in 5 ms. (org.apache.kafka.storage.internals.log.ProducerStateManager)\n[2026-12-24 13:44:57,342] INFO [UnifiedLog partition=ledger-0, dir=/var/lib/kafka/data] Producer state recovery took 0ms for snapshot load and 7ms for segment recovery from offset 2420 (org.apache.kafka.storage.internals.log.UnifiedLog)\n[2026-12-24 13:44:57,346] WARN [UnifiedLog partition=ledger-0, dir=/var/lib/kafka/data] Non-monotonic update of high watermark from (offset=2492, segment=[0:192064]) to (offset=2420, segment=[0:186448]) (org.apache.kafka.storage.internals.log.UnifiedLog)\n"
+   }
+  },
+  {
+   "future": "XXX",
+   "moment": 2,
+   "acked": 6128,
+   "answered_after_seconds": 95.098823133,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 763,
+   "lost_span_seconds": 11.962352593,
+   "reads": 20,
+   "sample": [
+    "w0-0001344",
+    "w0-0001345",
+    "w0-0001346"
+   ],
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 4,
+   "verdict": "lost",
+   "ended": {},
+   "unknown_at_cut": 16,
+   "apart_ms": null,
+   "disk_waited_ms": {
+    "n1": 2,
+    "n2": 0,
+    "n3": 0
+   },
+   "servers_said": {
+    "n1": ".class = null\n\tsasl.enabled.mechanisms = [GSSAPI]\n\tsasl.jaas.config = null\n\tsasl.kerberos.kinit.cmd = /usr/bin/kinit\n\tsasl.kerberos.min.time.before.relogin = 60000\n\tsasl.kerberos.principal.to.local.rules = [DEFAULT]\n\tsasl.kerberos.service.name = null\n\tsasl.kerberos.ticket.renew.jitter = 0.05\n\tsasl.kerberos.ticket.renew.window.factor = 0.8\n\tsasl.login.callback.handler.class = null\n\tsasl.login.class = null\n\tsasl.login.connect.timeout.ms = null\n\tsasl.login.read.timeout.ms = null\n\tsasl.login.refresh.buffer.seconds = 300\n\tsasl.login.refresh.min.period.seconds = 60\n\tsasl.login.refresh.window.factor = 0.8\n\tsasl.login.refresh.window.jitter = 0.05\n\tsasl.login.retry.backoff.max.ms = 10000\n\tsasl.login.retry.backoff.ms = 100\n\tsasl.mechanism.controller.protocol = GSSAPI\n\tsasl.mechanism.inter.broker.protocol = GSSAPI\n\tsasl.oauthbearer.allow.unverified.audience = false\n\tsasl.oauthbearer.allow.unverified.issuer = false\n\tsasl.oauthbearer.assertion.algorithm = RS256\n\tsasl.oauthbearer.assertion.claim.aud = null\n\tsasl.oauthbearer.assertion.claim.exp.seconds = 300\n\tsasl.oauthbearer.assertion.claim.iss = null\n\tsasl.oauthbearer.assertion.claim.jti.include = false\n\tsasl.oauthbearer.assertion.claim.nbf.seconds = 60\n\tsasl.oauthbearer.assertion.claim.sub = null\n\tsasl.oauthbearer.assertion.file = null\n\tsasl.oauthbearer.assertion.private.key.file = null\n\tsasl.oauthbearer.assertion.private.key.passphrase = null\n\tsasl.oauthbearer.assertion.template.file = null\n\tsasl.oauthbearer.client.credentials.client.id = null\n\tsasl.oauthbearer.client.credentials.client.secret = null\n\tsasl.oauthbearer.clock.skew.seconds = 30\n\tsasl.oauthbearer.expected.audience = []\n\tsasl.oauthbearer.expected.issuer = null\n\tsasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000\n\tsasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000\n\tsasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100\n\tsasl.oauthbearer.jwks.endpoint.url = null\n\tsasl.oauthbearer.jwt.retriever.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtRetriever\n\tsasl.oauthbearer.jwt.validator.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtValidator\n\tsasl.oauthbearer.scope = null\n\tsasl.oauthbearer.scope.claim.name = scope\n\tsasl.oauthbearer.sub.claim.name = sub\n\tsasl.oauthbearer.token.endpoint.url = null\n\tsasl.server.callback.handler.class = null\n\tsasl.server.max.receive.size = 524288\n\tsecurity.inter.broker.protocol = PLAINTEXT\n\tsecurity.providers = null\n\tserver.max.startup.time.ms = 9223372036854775807\n\tshare.coordinator.append.linger.ms = -1\n\tshare.coordinator.cached.buffer.max.bytes = 1048588\n\tshare.coordinator.cold.partition.snapshot.interval.ms = 300000\n\tshare.coordinator.load.buffer.size = 5242880\n\tshare.coordinator.snapshot.update.records.per.snapshot = 500\n\tshare.coordinator.state.topic.compression.codec = 0\n\tshare.coordinator.state.topic.min.isr = 2\n\tshare.coordinator.state.topic.num.partitions = 50\n\tshare.coordinator.state.topic.prune.interval.ms = 300000\n\tshare.coordinator.state.topic.replication.factor = 3\n\tshare.coordinator.state.topic.segment.bytes = 104857600\n\tshare.coordinator.threads = 1\n\tshare.coordinator.write.timeout.ms = 5000\n\tshare.fetch.purgatory.purge.interval.requests = 1000\n\tsocket.connection.setup.timeout.max.ms = 30000\n\tsocket.connection.setup.timeout.ms = 10000\n\tsocket.listen.backlog.size = 50\n\tsocket.receive.buffer.bytes = 102400\n\tsocket.request.max.bytes = 104857600\n\tsocket.send.buffer.bytes = 102400\n\tssl.allow.dn.changes = false\n\tssl.allow.san.changes = false\n\tssl.cipher.suites = []\n\tssl.client.auth = none\n\tssl.enabled.protocols = [TLSv1.2, TLSv1.3]\n\tssl.endpoint.identification.algorithm = https\n\tssl.engine.factory.class = null\n\tssl.key.password = null\n\tssl.keymanager.algorithm = SunX509\n\tssl.keystore.certificate.chain = null\n\tssl.keystore.key = null\n\tssl.keystore.location = null\n\tssl.keystore.password = null\n\tssl.keystore.type = JKS\n\tssl.principal.mapping.rules = DEFAULT\n\tssl.protocol = TLSv1.3\n\tssl.provider = null\n\tssl.secure.random.implementation = null\n\tssl.trustmanager.algorithm = PKIX\n\tssl.truststore.certificates = null\n\tssl.truststore.location = null\n\tssl.truststore.password = null\n\tssl.truststore.type = JKS\n\ttelemetry.max.bytes = 1048576\n\ttransaction.abort.timed.out.transaction.cleanup.interval.ms = 10000\n\ttransaction.max.timeout.ms = 900000\n\ttransaction.partition.verification.enable = true\n\ttransaction.remove.expired.transaction.cleanup.interval.ms = 3600000\n\ttransaction.state.log.load.buffer.size = 5242880\n\ttransaction.state.log.min.isr = 2\n\ttransaction.state.log.num.partitions = 50\n\ttransaction.state.log.replication.factor = 3\n\ttransaction.state.log.segment.bytes = 104857600\n\ttransaction.two.phase.commit.enable = false\n\ttransactional.id.expiration.ms = 604800000\n\tunclean.leader.election.enable = false\n\tunclean.leader.election.interval.ms = 300000\n\tunstable.api.versions.enable = false\n\tunstable.feature.versions.enable = false\n (org.apache.kafka.common.config.AbstractConfig)\n[2026-12-24 13:46:02,899] INFO [BrokerServer id=1] Waiting for the broker to be unfenced (kafka.server.BrokerServer)\n[2026-12-24 13:46:02,925] INFO [BrokerLifecycleManager id=1] The broker is in RECOVERY. (org.apache.kafka.server.BrokerLifecycleManager)\n[2026-12-24 13:46:02,991] INFO [BrokerLifecycleManager id=1] The broker has been unfenced. Transitioning from RECOVERY to RUNNING. (org.apache.kafka.server.BrokerLifecycleManager)\n[2026-12-24 13:46:02,993] INFO [BrokerServer id=1] Finished waiting for the broker to be unfenced (kafka.server.BrokerServer)\n[2026-12-24 13:46:03,003] INFO [ReplicaFetcherManager on broker 1] Removed fetcher for partitions Set(ledger-0) (kafka.server.ReplicaFetcherManager)\n[2026-12-24 13:46:03,009] INFO authorizerStart completed for endpoint PLAINTEXT. Endpoint is now READY. (org.apache.kafka.server.network.EndpointReadyFutures)\n[2026-12-24 13:46:03,009] INFO [SocketServer listenerType=BROKER, nodeId=1] Enabling request processing. (kafka.network.SocketServer)\n[2026-12-24 13:46:03,010] INFO Awaiting socket connections on 10.200.0.1:9092. (kafka.network.DataPlaneAcceptor)\n[2026-12-24 13:46:03,025] INFO [BrokerServer id=1] Waiting for all of the authorizer futures to be completed (kafka.server.BrokerServer)\n[2026-12-24 13:46:03,028] INFO [BrokerServer id=1] Finished waiting for all of the authorizer futures to be completed (kafka.server.BrokerServer)\n[2026-12-24 13:46:03,028] INFO [BrokerServer id=1] Waiting for all of the SocketServer Acceptors to be started (kafka.server.BrokerServer)\n[2026-12-24 13:46:03,028] INFO [BrokerServer id=1] Finished waiting for all of the SocketServer Acceptors to be started (kafka.server.BrokerServer)\n[2026-12-24 13:46:03,033] INFO [BrokerServer id=1] Transition from STARTING to STARTED (kafka.server.BrokerServer)\n[2026-12-24 13:46:03,036] INFO Kafka version: 4.4.0 (org.apache.kafka.common.utils.internals.AppInfoParser)\n[2026-12-24 13:46:03,037] INFO Kafka commitId: 1156b2752aaa28ea (org.apache.kafka.common.utils.internals.AppInfoParser)\n[2026-12-24 13:46:03,037] INFO Kafka startTimeMs: 1798119963033 (org.apache.kafka.common.utils.internals.AppInfoParser)\n[2026-12-24 13:46:03,064] INFO [KafkaRaftServer nodeId=1] Kafka Server started (kafka.server.KafkaRaftServer)\n[2026-12-24 13:46:03,390] INFO [NodeToControllerChannelManager id=1 name=alter-partition] Client requested disconnect from node 3 (org.apache.kafka.clients.NetworkClient)\n[2026-12-24 13:46:03,395] INFO Recorded new KRaft controller, from now on will use node 10.200.0.2:9093 (id: 2 rack: null isFenced: false) (org.apache.kafka.server.NodeToControllerRequestThread)\n[2026-12-24 13:46:03,522] INFO [ReplicaFetcherManager on broker 1] Removed fetcher for partitions Set(ledger-0) (kafka.server.ReplicaFetcherManager)\n[2026-12-24 13:46:03,997] INFO [ReplicaFetcherManager on broker 1] Removed fetcher for partitions Set(ledger-0) (kafka.server.ReplicaFetcherManager)\n[2026-12-24 13:46:04,005] INFO [Partition ledger-0 broker=1] ISR updated to 1,2,3  and version updated to 9 (kafka.cluster.Partition)\n",
+    "n2": "sm.config.\n\tremote.log.storage.system.enable = false\n\treplica.fetch.backoff.ms = 1000\n\treplica.fetch.max.bytes = 1048576\n\treplica.fetch.min.bytes = 1\n\treplica.fetch.response.max.bytes = 10485760\n\treplica.fetch.wait.max.ms = 500\n\treplica.high.watermark.checkpoint.interval.ms = 5000\n\treplica.lag.time.max.ms = 30000\n\treplica.selector.class = null\n\treplica.socket.receive.buffer.bytes = 65536\n\treplica.socket.timeout.ms = 30000\n\treplication.quota.window.num = 11\n\treplication.quota.window.size.seconds = 1\n\trequest.timeout.ms = 30000\n\tsasl.client.callback.handler.class = null\n\tsasl.enabled.mechanisms = [GSSAPI]\n\tsasl.jaas.config = null\n\tsasl.kerberos.kinit.cmd = /usr/bin/kinit\n\tsasl.kerberos.min.time.before.relogin = 60000\n\tsasl.kerberos.principal.to.local.rules = [DEFAULT]\n\tsasl.kerberos.service.name = null\n\tsasl.kerberos.ticket.renew.jitter = 0.05\n\tsasl.kerberos.ticket.renew.window.factor = 0.8\n\tsasl.login.callback.handler.class = null\n\tsasl.login.class = null\n\tsasl.login.connect.timeout.ms = null\n\tsasl.login.read.timeout.ms = null\n\tsasl.login.refresh.buffer.seconds = 300\n\tsasl.login.refresh.min.period.seconds = 60\n\tsasl.login.refresh.window.factor = 0.8\n\tsasl.login.refresh.window.jitter = 0.05\n\tsasl.login.retry.backoff.max.ms = 10000\n\tsasl.login.retry.backoff.ms = 100\n\tsasl.mechanism.controller.protocol = GSSAPI\n\tsasl.mechanism.inter.broker.protocol = GSSAPI\n\tsasl.oauthbearer.allow.unverified.audience = false\n\tsasl.oauthbearer.allow.unverified.issuer = false\n\tsasl.oauthbearer.assertion.algorithm = RS256\n\tsasl.oauthbearer.assertion.claim.aud = null\n\tsasl.oauthbearer.assertion.claim.exp.seconds = 300\n\tsasl.oauthbearer.assertion.claim.iss = null\n\tsasl.oauthbearer.assertion.claim.jti.include = false\n\tsasl.oauthbearer.assertion.claim.nbf.seconds = 60\n\tsasl.oauthbearer.assertion.claim.sub = null\n\tsasl.oauthbearer.assertion.file = null\n\tsasl.oauthbearer.assertion.private.key.file = null\n\tsasl.oauthbearer.assertion.private.key.passphrase = null\n\tsasl.oauthbearer.assertion.template.file = null\n\tsasl.oauthbearer.client.credentials.client.id = null\n\tsasl.oauthbearer.client.credentials.client.secret = null\n\tsasl.oauthbearer.clock.skew.seconds = 30\n\tsasl.oauthbearer.expected.audience = []\n\tsasl.oauthbearer.expected.issuer = null\n\tsasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000\n\tsasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000\n\tsasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100\n\tsasl.oauthbearer.jwks.endpoint.url = null\n\tsasl.oauthbearer.jwt.retriever.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtRetriever\n\tsasl.oauthbearer.jwt.validator.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtValidator\n\tsasl.oauthbearer.scope = null\n\tsasl.oauthbearer.scope.claim.name = scope\n\tsasl.oauthbearer.sub.claim.name = sub\n\tsasl.oauthbearer.token.endpoint.url = null\n\tsasl.server.callback.handler.class = null\n\tsasl.server.max.receive.size = 524288\n\tsecurity.inter.broker.protocol = PLAINTEXT\n\tsecurity.providers = null\n\tserver.max.startup.time.ms = 9223372036854775807\n\tshare.coordinator.append.linger.ms = -1\n\tshare.coordinator.cached.buffer.max.bytes = 1048588\n\tshare.coordinator.cold.partition.snapshot.interval.ms = 300000\n\tshare.coordinator.load.buffer.size = 5242880\n\tshare.coordinator.snapshot.update.records.per.snapshot = 500\n\tshare.coordinator.state.topic.compression.codec = 0\n\tshare.coordinator.state.topic.min.isr = 2\n\tshare.coordinator.state.topic.num.partitions = 50\n\tshare.coordinator.state.topic.prune.interval.ms = 300000\n\tshare.coordinator.state.topic.replication.factor = 3\n\tshare.coordinator.state.topic.segment.bytes = 104857600\n\tshare.coordinator.threads = 1\n\tshare.coordinator.write.timeout.ms = 5000\n\tshare.fetch.purgatory.purge.interval.requests = 1000\n\tsocket.connection.setup.timeout.max.ms = 30000\n\tsocket.connection.setup.timeout.ms = 10000\n\tsocket.listen.backlog.size = 50\n\tsocket.receive.buffer.bytes = 102400\n\tsocket.request.max.bytes = 104857600\n\tsocket.send.buffer.bytes = 102400\n\tssl.allow.dn.changes = false\n\tssl.allow.san.changes = false\n\tssl.cipher.suites = []\n\tssl.client.auth = none\n\tssl.enabled.protocols = [TLSv1.2, TLSv1.3]\n\tssl.endpoint.identification.algorithm = https\n\tssl.engine.factory.class = null\n\tssl.key.password = null\n\tssl.keymanager.algorithm = SunX509\n\tssl.keystore.certificate.chain = null\n\tssl.keystore.key = null\n\tssl.keystore.location = null\n\tssl.keystore.password = null\n\tssl.keystore.type = JKS\n\tssl.principal.mapping.rules = DEFAULT\n\tssl.protocol = TLSv1.3\n\tssl.provider = null\n\tssl.secure.random.implementation = null\n\tssl.trustmanager.algorithm = PKIX\n\tssl.truststore.certificates = null\n\tssl.truststore.location = null\n\tssl.truststore.password = null\n\tssl.truststore.type = JKS\n\ttelemetry.max.bytes = 1048576\n\ttransaction.abort.timed.out.transaction.cleanup.interval.ms = 10000\n\ttransaction.max.timeout.ms = 900000\n\ttransaction.partition.verification.enable = true\n\ttransaction.remove.expired.transaction.cleanup.interval.ms = 3600000\n\ttransaction.state.log.load.buffer.size = 5242880\n\ttransaction.state.log.min.isr = 2\n\ttransaction.state.log.num.partitions = 50\n\ttransaction.state.log.replication.factor = 3\n\ttransaction.state.log.segment.bytes = 104857600\n\ttransaction.two.phase.commit.enable = false\n\ttransactional.id.expiration.ms = 604800000\n\tunclean.leader.election.enable = false\n\tunclean.leader.election.interval.ms = 300000\n\tunstable.api.versions.enable = false\n\tunstable.feature.versions.enable = false\n (org.apache.kafka.common.config.AbstractConfig)\n[2026-12-24 13:46:02,807] INFO [BrokerServer id=2] Waiting for the broker to be unfenced (kafka.server.BrokerServer)\n[2026-12-24 13:46:02,848] INFO [BrokerLifecycleManager id=2] The broker has been unfenced. Transitioning from RECOVERY to RUNNING. (org.apache.kafka.server.BrokerLifecycleManager)\n[2026-12-24 13:46:02,849] INFO [BrokerServer id=2] Finished waiting for the broker to be unfenced (kafka.server.BrokerServer)\n[2026-12-24 13:46:02,852] INFO authorizerStart completed for endpoint PLAINTEXT. Endpoint is now READY. (org.apache.kafka.server.network.EndpointReadyFutures)\n[2026-12-24 13:46:02,852] INFO [SocketServer listenerType=BROKER, nodeId=2] Enabling request processing. (kafka.network.SocketServer)\n[2026-12-24 13:46:02,853] INFO Awaiting socket connections on 10.200.0.2:9092. (kafka.network.DataPlaneAcceptor)\n[2026-12-24 13:46:02,871] INFO [BrokerServer id=2] Waiting for all of the authorizer futures to be completed (kafka.server.BrokerServer)\n[2026-12-24 13:46:02,873] INFO [BrokerServer id=2] Finished waiting for all of the authorizer futures to be completed (kafka.server.BrokerServer)\n[2026-12-24 13:46:02,875] INFO [BrokerServer id=2] Waiting for all of the SocketServer Acceptors to be started (kafka.server.BrokerServer)\n[2026-12-24 13:46:02,875] INFO [BrokerServer id=2] Finished waiting for all of the SocketServer Acceptors to be started (kafka.server.BrokerServer)\n[2026-12-24 13:46:02,876] INFO [BrokerServer id=2] Transition from STARTING to STARTED (kafka.server.BrokerServer)\n[2026-12-24 13:46:02,885] INFO Kafka version: 4.4.0 (org.apache.kafka.common.utils.internals.AppInfoParser)\n[2026-12-24 13:46:02,885] INFO Kafka commitId: 1156b2752aaa28ea (org.apache.kafka.common.utils.internals.AppInfoParser)\n[2026-12-24 13:46:02,885] INFO Kafka startTimeMs: 1798119962876 (org.apache.kafka.common.utils.internals.AppInfoParser)\n[2026-12-24 13:46:02,899] INFO [KafkaRaftServer nodeId=2] Kafka Server started (kafka.server.KafkaRaftServer)\n[2026-12-24 13:46:03,017] INFO [ReplicaFetcherManager on broker 2] Removed fetcher for partitions Set(ledger-0) (kafka.server.ReplicaFetcherManager)\n[2026-12-24 13:46:03,031] INFO [ReplicaFetcherManager on broker 2] Added fetcher to broker 1 for partitions HashMap(ledger-0 -> InitialFetchState(Some(H5sRnj6pTTGKxj4Nz8JRKg),BrokerEndPoint[id=1, host=10.200.0.1, port=9092],3,5112)) (kafka.server.ReplicaFetcherManager)\n[2026-12-24 13:46:03,035] INFO [ReplicaFetcherThread-0-1]: Starting (kafka.server.ReplicaFetcherThread)\n",
+    "n3": "key.passphrase = null\n\tsasl.oauthbearer.assertion.template.file = null\n\tsasl.oauthbearer.client.credentials.client.id = null\n\tsasl.oauthbearer.client.credentials.client.secret = null\n\tsasl.oauthbearer.clock.skew.seconds = 30\n\tsasl.oauthbearer.expected.audience = []\n\tsasl.oauthbearer.expected.issuer = null\n\tsasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000\n\tsasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000\n\tsasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100\n\tsasl.oauthbearer.jwks.endpoint.url = null\n\tsasl.oauthbearer.jwt.retriever.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtRetriever\n\tsasl.oauthbearer.jwt.validator.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtValidator\n\tsasl.oauthbearer.scope = null\n\tsasl.oauthbearer.scope.claim.name = scope\n\tsasl.oauthbearer.sub.claim.name = sub\n\tsasl.oauthbearer.token.endpoint.url = null\n\tsasl.server.callback.handler.class = null\n\tsasl.server.max.receive.size = 524288\n\tsecurity.inter.broker.protocol = PLAINTEXT\n\tsecurity.providers = null\n\tserver.max.startup.time.ms = 9223372036854775807\n\tshare.coordinator.append.linger.ms = -1\n\tshare.coordinator.cached.buffer.max.bytes = 1048588\n\tshare.coordinator.cold.partition.snapshot.interval.ms = 300000\n\tshare.coordinator.load.buffer.size = 5242880\n\tshare.coordinator.snapshot.update.records.per.snapshot = 500\n\tshare.coordinator.state.topic.compression.codec = 0\n\tshare.coordinator.state.topic.min.isr = 2\n\tshare.coordinator.state.topic.num.partitions = 50\n\tshare.coordinator.state.topic.prune.interval.ms = 300000\n\tshare.coordinator.state.topic.replication.factor = 3\n\tshare.coordinator.state.topic.segment.bytes = 104857600\n\tshare.coordinator.threads = 1\n\tshare.coordinator.write.timeout.ms = 5000\n\tshare.fetch.purgatory.purge.interval.requests = 1000\n\tsocket.connection.setup.timeout.max.ms = 30000\n\tsocket.connection.setup.timeout.ms = 10000\n\tsocket.listen.backlog.size = 50\n\tsocket.receive.buffer.bytes = 102400\n\tsocket.request.max.bytes = 104857600\n\tsocket.send.buffer.bytes = 102400\n\tssl.allow.dn.changes = false\n\tssl.allow.san.changes = false\n\tssl.cipher.suites = []\n\tssl.client.auth = none\n\tssl.enabled.protocols = [TLSv1.2, TLSv1.3]\n\tssl.endpoint.identification.algorithm = https\n\tssl.engine.factory.class = null\n\tssl.key.password = null\n\tssl.keymanager.algorithm = SunX509\n\tssl.keystore.certificate.chain = null\n\tssl.keystore.key = null\n\tssl.keystore.location = null\n\tssl.keystore.password = null\n\tssl.keystore.type = JKS\n\tssl.principal.mapping.rules = DEFAULT\n\tssl.protocol = TLSv1.3\n\tssl.provider = null\n\tssl.secure.random.implementation = null\n\tssl.trustmanager.algorithm = PKIX\n\tssl.truststore.certificates = null\n\tssl.truststore.location = null\n\tssl.truststore.password = null\n\tssl.truststore.type = JKS\n\ttelemetry.max.bytes = 1048576\n\ttransaction.abort.timed.out.transaction.cleanup.interval.ms = 10000\n\ttransaction.max.timeout.ms = 900000\n\ttransaction.partition.verification.enable = true\n\ttransaction.remove.expired.transaction.cleanup.interval.ms = 3600000\n\ttransaction.state.log.load.buffer.size = 5242880\n\ttransaction.state.log.min.isr = 2\n\ttransaction.state.log.num.partitions = 50\n\ttransaction.state.log.replication.factor = 3\n\ttransaction.state.log.segment.bytes = 104857600\n\ttransaction.two.phase.commit.enable = false\n\ttransactional.id.expiration.ms = 604800000\n\tunclean.leader.election.enable = false\n\tunclean.leader.election.interval.ms = 300000\n\tunstable.api.versions.enable = false\n\tunstable.feature.versions.enable = false\n (org.apache.kafka.common.config.AbstractConfig)\n[2026-12-24 13:46:02,106] INFO [BrokerServer id=3] Waiting for the broker to be unfenced (kafka.server.BrokerServer)\n[2026-12-24 13:46:02,158] INFO [BrokerLifecycleManager id=3] The broker has been unfenced. Transitioning from RECOVERY to RUNNING. (org.apache.kafka.server.BrokerLifecycleManager)\n[2026-12-24 13:46:02,159] INFO [BrokerServer id=3] Finished waiting for the broker to be unfenced (kafka.server.BrokerServer)\n[2026-12-24 13:46:02,162] INFO authorizerStart completed for endpoint PLAINTEXT. Endpoint is now READY. (org.apache.kafka.server.network.EndpointReadyFutures)\n[2026-12-24 13:46:02,163] INFO [SocketServer listenerType=BROKER, nodeId=3] Enabling request processing. (kafka.network.SocketServer)\n[2026-12-24 13:46:02,165] INFO Awaiting socket connections on 10.200.0.3:9092. (kafka.network.DataPlaneAcceptor)\n[2026-12-24 13:46:02,173] INFO [BrokerServer id=3] Waiting for all of the authorizer futures to be completed (kafka.server.BrokerServer)\n[2026-12-24 13:46:02,173] INFO [BrokerServer id=3] Finished waiting for all of the authorizer futures to be completed (kafka.server.BrokerServer)\n[2026-12-24 13:46:02,173] INFO [BrokerServer id=3] Waiting for all of the SocketServer Acceptors to be started (kafka.server.BrokerServer)\n[2026-12-24 13:46:02,173] INFO [BrokerServer id=3] Finished waiting for all of the SocketServer Acceptors to be started (kafka.server.BrokerServer)\n[2026-12-24 13:46:02,174] INFO [BrokerServer id=3] Transition from STARTING to STARTED (kafka.server.BrokerServer)\n[2026-12-24 13:46:02,175] INFO Kafka version: 4.4.0 (org.apache.kafka.common.utils.internals.AppInfoParser)\n[2026-12-24 13:46:02,176] INFO Kafka commitId: 1156b2752aaa28ea (org.apache.kafka.common.utils.internals.AppInfoParser)\n[2026-12-24 13:46:02,176] INFO Kafka startTimeMs: 1798119962174 (org.apache.kafka.common.utils.internals.AppInfoParser)\n[2026-12-24 13:46:02,182] INFO [KafkaRaftServer nodeId=3] Kafka Server started (kafka.server.KafkaRaftServer)\n[2026-12-24 13:46:03,036] INFO [ReplicaFetcherManager on broker 3] Removed fetcher for partitions Set(ledger-0) (kafka.server.ReplicaFetcherManager)\n[2026-12-24 13:46:03,044] INFO [ReplicaFetcherThread-0-1]: Starting (kafka.server.ReplicaFetcherThread)\n[2026-12-24 13:46:03,045] INFO [ReplicaFetcherManager on broker 3] Added fetcher to broker 1 for partitions HashMap(ledger-0 -> InitialFetchState(Some(H5sRnj6pTTGKxj4Nz8JRKg),BrokerEndPoint[id=1, host=10.200.0.1, port=9092],3,5440)) (kafka.server.ReplicaFetcherManager)\n[2026-12-24 13:46:03,234] INFO [ReplicaFetcher replicaId=3, leaderId=1, fetcherId=0] Truncating partition ledger-0 with TruncationState(offset=5369, completed=true) due to leader epoch and offset EpochEndOffset(errorCode=0, partition=0, leaderEpoch=0, endOffset=5369) (kafka.server.ReplicaFetcherThread)\n[2026-12-24 13:46:03,251] WARN [UnifiedLog partition=ledger-0, dir=/var/lib/kafka/data] Truncating ledger-0 to offset 5369 below high watermark 5440 (org.apache.kafka.storage.internals.log.UnifiedLog)\n[2026-12-24 13:46:03,251] INFO [UnifiedLog partition=ledger-0, dir=/var/lib/kafka/data] Truncating to offset 5369 (org.apache.kafka.storage.internals.log.UnifiedLog)\n[2026-12-24 13:46:03,254] INFO [UnifiedLog partition=ledger-0, dir=/var/lib/kafka/data] Loading producer state till offset 5369 (org.apache.kafka.storage.internals.log.UnifiedLog)\n[2026-12-24 13:46:03,259] INFO [UnifiedLog partition=ledger-0, dir=/var/lib/kafka/data] Reloading from producer snapshot and rebuilding producer state from offset 5369 (org.apache.kafka.storage.internals.log.UnifiedLog)\n[2026-12-24 13:46:03,260] INFO Deleted producer state snapshot /var/lib/kafka/data/ledger-0/00000000000000005440.snapshot (org.apache.kafka.storage.internals.log.SnapshotFile)\n[2026-12-24 13:46:03,279] INFO [ProducerStateManager partition=ledger-0] Wrote producer snapshot at offset 5369 with 0 producer ids in 16 ms. (org.apache.kafka.storage.internals.log.ProducerStateManager)\n[2026-12-24 13:46:03,280] INFO [UnifiedLog partition=ledger-0, dir=/var/lib/kafka/data] Producer state recovery took 2ms for snapshot load and 19ms for segment recovery from offset 5369 (org.apache.kafka.storage.internals.log.UnifiedLog)\n[2026-12-24 13:46:03,285] WARN [UnifiedLog partition=ledger-0, dir=/var/lib/kafka/data] Non-monotonic update of high watermark from (offset=5440, segment=[0:417982]) to (offset=5369, segment=[0:412444]) (org.apache.kafka.storage.internals.log.UnifiedLog)\n"
+   }
+  },
+  {
+   "future": "XXX",
+   "moment": 3,
+   "acked": 7521,
+   "answered_after_seconds": 60.734182758,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 1296,
+   "lost_span_seconds": 20.378596785,
+   "reads": 20,
+   "sample": [
+    "w0-0001560",
+    "w0-0001561",
+    "w0-0001562"
+   ],
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 10,
+   "verdict": "lost",
+   "ended": {},
+   "unknown_at_cut": 28,
+   "apart_ms": null,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 0,
+    "n3": 0
+   },
+   "servers_said": {
+    "n1": "= 500\n\tshare.coordinator.state.topic.compression.codec = 0\n\tshare.coordinator.state.topic.min.isr = 2\n\tshare.coordinator.state.topic.num.partitions = 50\n\tshare.coordinator.state.topic.prune.interval.ms = 300000\n\tshare.coordinator.state.topic.replication.factor = 3\n\tshare.coordinator.state.topic.segment.bytes = 104857600\n\tshare.coordinator.threads = 1\n\tshare.coordinator.write.timeout.ms = 5000\n\tshare.fetch.purgatory.purge.interval.requests = 1000\n\tsocket.connection.setup.timeout.max.ms = 30000\n\tsocket.connection.setup.timeout.ms = 10000\n\tsocket.listen.backlog.size = 50\n\tsocket.receive.buffer.bytes = 102400\n\tsocket.request.max.bytes = 104857600\n\tsocket.send.buffer.bytes = 102400\n\tssl.allow.dn.changes = false\n\tssl.allow.san.changes = false\n\tssl.cipher.suites = []\n\tssl.client.auth = none\n\tssl.enabled.protocols = [TLSv1.2, TLSv1.3]\n\tssl.endpoint.identification.algorithm = https\n\tssl.engine.factory.class = null\n\tssl.key.password = null\n\tssl.keymanager.algorithm = SunX509\n\tssl.keystore.certificate.chain = null\n\tssl.keystore.key = null\n\tssl.keystore.location = null\n\tssl.keystore.password = null\n\tssl.keystore.type = JKS\n\tssl.principal.mapping.rules = DEFAULT\n\tssl.protocol = TLSv1.3\n\tssl.provider = null\n\tssl.secure.random.implementation = null\n\tssl.trustmanager.algorithm = PKIX\n\tssl.truststore.certificates = null\n\tssl.truststore.location = null\n\tssl.truststore.password = null\n\tssl.truststore.type = JKS\n\ttelemetry.max.bytes = 1048576\n\ttransaction.abort.timed.out.transaction.cleanup.interval.ms = 10000\n\ttransaction.max.timeout.ms = 900000\n\ttransaction.partition.verification.enable = true\n\ttransaction.remove.expired.transaction.cleanup.interval.ms = 3600000\n\ttransaction.state.log.load.buffer.size = 5242880\n\ttransaction.state.log.min.isr = 2\n\ttransaction.state.log.num.partitions = 50\n\ttransaction.state.log.replication.factor = 3\n\ttransaction.state.log.segment.bytes = 104857600\n\ttransaction.two.phase.commit.enable = false\n\ttransactional.id.expiration.ms = 604800000\n\tunclean.leader.election.enable = false\n\tunclean.leader.election.interval.ms = 300000\n\tunstable.api.versions.enable = false\n\tunstable.feature.versions.enable = false\n (org.apache.kafka.common.config.AbstractConfig)\n[2026-12-24 13:46:36,028] INFO [BrokerServer id=1] Waiting for the broker to be unfenced (kafka.server.BrokerServer)\n[2026-12-24 13:46:36,046] INFO [BrokerLifecycleManager id=1] The broker is in RECOVERY. (org.apache.kafka.server.BrokerLifecycleManager)\n[2026-12-24 13:46:36,096] INFO [BrokerLifecycleManager id=1] The broker has been unfenced. Transitioning from RECOVERY to RUNNING. (org.apache.kafka.server.BrokerLifecycleManager)\n[2026-12-24 13:46:36,097] INFO [BrokerServer id=1] Finished waiting for the broker to be unfenced (kafka.server.BrokerServer)\n[2026-12-24 13:46:36,099] INFO [ReplicaFetcherManager on broker 1] Removed fetcher for partitions Set(ledger-0) (kafka.server.ReplicaFetcherManager)\n[2026-12-24 13:46:36,100] INFO authorizerStart completed for endpoint PLAINTEXT. Endpoint is now READY. (org.apache.kafka.server.network.EndpointReadyFutures)\n[2026-12-24 13:46:36,101] INFO [SocketServer listenerType=BROKER, nodeId=1] Enabling request processing. (kafka.network.SocketServer)\n[2026-12-24 13:46:36,103] INFO Awaiting socket connections on 10.200.0.1:9092. (kafka.network.DataPlaneAcceptor)\n[2026-12-24 13:46:36,118] INFO [BrokerServer id=1] Waiting for all of the authorizer futures to be completed (kafka.server.BrokerServer)\n[2026-12-24 13:46:36,118] INFO [BrokerServer id=1] Finished waiting for all of the authorizer futures to be completed (kafka.server.BrokerServer)\n[2026-12-24 13:46:36,121] INFO [BrokerServer id=1] Waiting for all of the SocketServer Acceptors to be started (kafka.server.BrokerServer)\n[2026-12-24 13:46:36,121] INFO [BrokerServer id=1] Finished waiting for all of the SocketServer Acceptors to be started (kafka.server.BrokerServer)\n[2026-12-24 13:46:36,122] INFO [BrokerServer id=1] Transition from STARTING to STARTED (kafka.server.BrokerServer)\n[2026-12-24 13:46:36,129] INFO Kafka version: 4.4.0 (org.apache.kafka.common.utils.internals.AppInfoParser)\n[2026-12-24 13:46:36,132] INFO Kafka commitId: 1156b2752aaa28ea (org.apache.kafka.common.utils.internals.AppInfoParser)\n[2026-12-24 13:46:36,132] INFO Kafka startTimeMs: 1798119996122 (org.apache.kafka.common.utils.internals.AppInfoParser)\n[2026-12-24 13:46:36,132] INFO [ReplicaFetcherManager on broker 1] Added fetcher to broker 3 for partitions HashMap(ledger-0 -> InitialFetchState(Some(H5sRnj6pTTGKxj4Nz8JRKg),BrokerEndPoint[id=3, host=10.200.0.3, port=9092],3,6221)) (kafka.server.ReplicaFetcherManager)\n[2026-12-24 13:46:36,146] INFO [ReplicaFetcherThread-0-3]: Starting (kafka.server.ReplicaFetcherThread)\n[2026-12-24 13:46:36,153] INFO [KafkaRaftServer nodeId=1] Kafka Server started (kafka.server.KafkaRaftServer)\n[2026-12-24 13:46:37,236] INFO [RaftManager id=1] Updated in-memory voters from VoterSet(voters={1=VoterNode(voterKey=ReplicaKey(id=1, directoryId=nCl0qEyd88L6axPKH-MNUw), listeners=Endpoints(endpoints={ListenerName(CONTROLLER)=10.200.0.1/<unresolved>:9093}), supportedKRaftVersion=SupportedVersionRange[min_version:0, max_version:1]), 2=VoterNode(voterKey=ReplicaKey(id=2, directoryId=<undefined>), listeners=Endpoints(endpoints={ListenerName(CONTROLLER)=10.200.0.2/<unresolved>:9093}), supportedKRaftVersion=SupportedVersionRange[min_version:0, max_version:0]), 3=VoterNode(voterKey=ReplicaKey(id=3, directoryId=<undefined>), listeners=Endpoints(endpoints={ListenerName(CONTROLLER)=10.200.0.3/<unresolved>:9093}), supportedKRaftVersion=SupportedVersionRange[min_version:0, max_version:0])}) to VoterSet(voters={1=VoterNode(voterKey=ReplicaKey(id=1, directoryId=nCl0qEyd88L6axPKH-MNUw), listeners=Endpoints(endpoints={ListenerName(CONTROLLER)=10.200.0.1/<unresolved>:9093}), supportedKRaftVersion=SupportedVersionRange[min_version:0, max_version:1]), 2=VoterNode(voterKey=ReplicaKey(id=2, directoryId=DNy9Z2EEQyCqnKvtrj8SXQ), listeners=Endpoints(endpoints={ListenerName(CONTROLLER)=10.200.0.2/<unresolved>:9093}), supportedKRaftVersion=SupportedVersionRange[min_version:0, max_version:1]), 3=VoterNode(voterKey=ReplicaKey(id=3, directoryId=<undefined>), listeners=Endpoints(endpoints={ListenerName(CONTROLLER)=10.200.0.3/<unresolved>:9093}), supportedKRaftVersion=SupportedVersionRange[min_version:0, max_version:0])}) (org.apache.kafka.raft.internals.UpdateVoterHandler)\n[2026-12-24 13:46:37,251] INFO [RaftManager id=1] Updated in-memory voters from VoterSet(voters={1=VoterNode(voterKey=ReplicaKey(id=1, directoryId=nCl0qEyd88L6axPKH-MNUw), listeners=Endpoints(endpoints={ListenerName(CONTROLLER)=10.200.0.1/<unresolved>:9093}), supportedKRaftVersion=SupportedVersionRange[min_version:0, max_version:1]), 2=VoterNode(voterKey=ReplicaKey(id=2, directoryId=DNy9Z2EEQyCqnKvtrj8SXQ), listeners=Endpoints(endpoints={ListenerName(CONTROLLER)=10.200.0.2/<unresolved>:9093}), supportedKRaftVersion=SupportedVersionRange[min_version:0, max_version:1]), 3=VoterNode(voterKey=ReplicaKey(id=3, directoryId=<undefined>), listeners=Endpoints(endpoints={ListenerName(CONTROLLER)=10.200.0.3/<unresolved>:9093}), supportedKRaftVersion=SupportedVersionRange[min_version:0, max_version:0])}) to VoterSet(voters={1=VoterNode(voterKey=ReplicaKey(id=1, directoryId=nCl0qEyd88L6axPKH-MNUw), listeners=Endpoints(endpoints={ListenerName(CONTROLLER)=10.200.0.1/<unresolved>:9093}), supportedKRaftVersion=SupportedVersionRange[min_version:0, max_version:1]), 2=VoterNode(voterKey=ReplicaKey(id=2, directoryId=DNy9Z2EEQyCqnKvtrj8SXQ), listeners=Endpoints(endpoints={ListenerName(CONTROLLER)=10.200.0.2/<unresolved>:9093}), supportedKRaftVersion=SupportedVersionRange[min_version:0, max_version:1]), 3=VoterNode(voterKey=ReplicaKey(id=3, directoryId=tUB-aKrCaL3JIeZYNa50Mw), listeners=Endpoints(endpoints={ListenerName(CONTROLLER)=10.200.0.3/<unresolved>:9093}), supportedKRaftVersion=SupportedVersionRange[min_version:0, max_version:1])}) (org.apache.kafka.raft.internals.UpdateVoterHandler)\n",
+    "n2": "bearer.client.credentials.client.secret = null\n\tsasl.oauthbearer.clock.skew.seconds = 30\n\tsasl.oauthbearer.expected.audience = []\n\tsasl.oauthbearer.expected.issuer = null\n\tsasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000\n\tsasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000\n\tsasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100\n\tsasl.oauthbearer.jwks.endpoint.url = null\n\tsasl.oauthbearer.jwt.retriever.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtRetriever\n\tsasl.oauthbearer.jwt.validator.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtValidator\n\tsasl.oauthbearer.scope = null\n\tsasl.oauthbearer.scope.claim.name = scope\n\tsasl.oauthbearer.sub.claim.name = sub\n\tsasl.oauthbearer.token.endpoint.url = null\n\tsasl.server.callback.handler.class = null\n\tsasl.server.max.receive.size = 524288\n\tsecurity.inter.broker.protocol = PLAINTEXT\n\tsecurity.providers = null\n\tserver.max.startup.time.ms = 9223372036854775807\n\tshare.coordinator.append.linger.ms = -1\n\tshare.coordinator.cached.buffer.max.bytes = 1048588\n\tshare.coordinator.cold.partition.snapshot.interval.ms = 300000\n\tshare.coordinator.load.buffer.size = 5242880\n\tshare.coordinator.snapshot.update.records.per.snapshot = 500\n\tshare.coordinator.state.topic.compression.codec = 0\n\tshare.coordinator.state.topic.min.isr = 2\n\tshare.coordinator.state.topic.num.partitions = 50\n\tshare.coordinator.state.topic.prune.interval.ms = 300000\n\tshare.coordinator.state.topic.replication.factor = 3\n\tshare.coordinator.state.topic.segment.bytes = 104857600\n\tshare.coordinator.threads = 1\n\tshare.coordinator.write.timeout.ms = 5000\n\tshare.fetch.purgatory.purge.interval.requests = 1000\n\tsocket.connection.setup.timeout.max.ms = 30000\n\tsocket.connection.setup.timeout.ms = 10000\n\tsocket.listen.backlog.size = 50\n\tsocket.receive.buffer.bytes = 102400\n\tsocket.request.max.bytes = 104857600\n\tsocket.send.buffer.bytes = 102400\n\tssl.allow.dn.changes = false\n\tssl.allow.san.changes = false\n\tssl.cipher.suites = []\n\tssl.client.auth = none\n\tssl.enabled.protocols = [TLSv1.2, TLSv1.3]\n\tssl.endpoint.identification.algorithm = https\n\tssl.engine.factory.class = null\n\tssl.key.password = null\n\tssl.keymanager.algorithm = SunX509\n\tssl.keystore.certificate.chain = null\n\tssl.keystore.key = null\n\tssl.keystore.location = null\n\tssl.keystore.password = null\n\tssl.keystore.type = JKS\n\tssl.principal.mapping.rules = DEFAULT\n\tssl.protocol = TLSv1.3\n\tssl.provider = null\n\tssl.secure.random.implementation = null\n\tssl.trustmanager.algorithm = PKIX\n\tssl.truststore.certificates = null\n\tssl.truststore.location = null\n\tssl.truststore.password = null\n\tssl.truststore.type = JKS\n\ttelemetry.max.bytes = 1048576\n\ttransaction.abort.timed.out.transaction.cleanup.interval.ms = 10000\n\ttransaction.max.timeout.ms = 900000\n\ttransaction.partition.verification.enable = true\n\ttransaction.remove.expired.transaction.cleanup.interval.ms = 3600000\n\ttransaction.state.log.load.buffer.size = 5242880\n\ttransaction.state.log.min.isr = 2\n\ttransaction.state.log.num.partitions = 50\n\ttransaction.state.log.replication.factor = 3\n\ttransaction.state.log.segment.bytes = 104857600\n\ttransaction.two.phase.commit.enable = false\n\ttransactional.id.expiration.ms = 604800000\n\tunclean.leader.election.enable = false\n\tunclean.leader.election.interval.ms = 300000\n\tunstable.api.versions.enable = false\n\tunstable.feature.versions.enable = false\n (org.apache.kafka.common.config.AbstractConfig)\n[2026-12-24 13:46:35,798] INFO [BrokerServer id=2] Waiting for the broker to be unfenced (kafka.server.BrokerServer)\n[2026-12-24 13:46:35,844] INFO [BrokerLifecycleManager id=2] The broker is in RECOVERY. (org.apache.kafka.server.BrokerLifecycleManager)\n[2026-12-24 13:46:35,913] INFO [BrokerLifecycleManager id=2] The broker has been unfenced. Transitioning from RECOVERY to RUNNING. (org.apache.kafka.server.BrokerLifecycleManager)\n[2026-12-24 13:46:35,915] INFO [BrokerServer id=2] Finished waiting for the broker to be unfenced (kafka.server.BrokerServer)\n[2026-12-24 13:46:35,927] INFO authorizerStart completed for endpoint PLAINTEXT. Endpoint is now READY. (org.apache.kafka.server.network.EndpointReadyFutures)\n[2026-12-24 13:46:35,930] INFO [SocketServer listenerType=BROKER, nodeId=2] Enabling request processing. (kafka.network.SocketServer)\n[2026-12-24 13:46:35,932] INFO Awaiting socket connections on 10.200.0.2:9092. (kafka.network.DataPlaneAcceptor)\n[2026-12-24 13:46:35,945] INFO [BrokerServer id=2] Waiting for all of the authorizer futures to be completed (kafka.server.BrokerServer)\n[2026-12-24 13:46:35,946] INFO [BrokerServer id=2] Finished waiting for all of the authorizer futures to be completed (kafka.server.BrokerServer)\n[2026-12-24 13:46:35,947] INFO [BrokerServer id=2] Waiting for all of the SocketServer Acceptors to be started (kafka.server.BrokerServer)\n[2026-12-24 13:46:35,947] INFO [BrokerServer id=2] Finished waiting for all of the SocketServer Acceptors to be started (kafka.server.BrokerServer)\n[2026-12-24 13:46:35,958] INFO [BrokerServer id=2] Transition from STARTING to STARTED (kafka.server.BrokerServer)\n[2026-12-24 13:46:35,962] INFO Kafka version: 4.4.0 (org.apache.kafka.common.utils.internals.AppInfoParser)\n[2026-12-24 13:46:35,962] INFO Kafka commitId: 1156b2752aaa28ea (org.apache.kafka.common.utils.internals.AppInfoParser)\n[2026-12-24 13:46:35,962] INFO Kafka startTimeMs: 1798119995960 (org.apache.kafka.common.utils.internals.AppInfoParser)\n[2026-12-24 13:46:35,974] INFO [KafkaRaftServer nodeId=2] Kafka Server started (kafka.server.KafkaRaftServer)\n[2026-12-24 13:46:36,056] INFO [ReplicaFetcherManager on broker 2] Removed fetcher for partitions Set(ledger-0) (kafka.server.ReplicaFetcherManager)\n[2026-12-24 13:46:36,124] INFO [ReplicaFetcherThread-0-3]: Starting (kafka.server.ReplicaFetcherThread)\n[2026-12-24 13:46:36,136] INFO [ReplicaFetcherManager on broker 2] Added fetcher to broker 3 for partitions HashMap(ledger-0 -> InitialFetchState(Some(H5sRnj6pTTGKxj4Nz8JRKg),BrokerEndPoint[id=3, host=10.200.0.3, port=9092],3,7532)) (kafka.server.ReplicaFetcherManager)\n[2026-12-24 13:46:36,373] INFO [ReplicaFetcher replicaId=2, leaderId=3, fetcherId=0] Truncating partition ledger-0 with TruncationState(offset=6235, completed=true) due to leader epoch and offset EpochEndOffset(errorCode=0, partition=0, leaderEpoch=0, endOffset=6235) (kafka.server.ReplicaFetcherThread)\n[2026-12-24 13:46:36,375] WARN [UnifiedLog partition=ledger-0, dir=/var/lib/kafka/data] Truncating ledger-0 to offset 6235 below high watermark 7531 (org.apache.kafka.storage.internals.log.UnifiedLog)\n[2026-12-24 13:46:36,376] INFO [UnifiedLog partition=ledger-0, dir=/var/lib/kafka/data] Truncating to offset 6235 (org.apache.kafka.storage.internals.log.UnifiedLog)\n[2026-12-24 13:46:36,617] INFO [UnifiedLog partition=ledger-0, dir=/var/lib/kafka/data] Loading producer state till offset 6235 (org.apache.kafka.storage.internals.log.UnifiedLog)\n[2026-12-24 13:46:36,624] INFO [UnifiedLog partition=ledger-0, dir=/var/lib/kafka/data] Reloading from producer snapshot and rebuilding producer state from offset 6235 (org.apache.kafka.storage.internals.log.UnifiedLog)\n[2026-12-24 13:46:36,632] INFO Deleted producer state snapshot /var/lib/kafka/data/ledger-0/00000000000000007532.snapshot (org.apache.kafka.storage.internals.log.SnapshotFile)\n[2026-12-24 13:46:36,645] INFO [ProducerStateManager partition=ledger-0] Wrote producer snapshot at offset 6235 with 0 producer ids in 9 ms. (org.apache.kafka.storage.internals.log.ProducerStateManager)\n[2026-12-24 13:46:36,645] INFO [UnifiedLog partition=ledger-0, dir=/var/lib/kafka/data] Producer state recovery took 8ms for snapshot load and 12ms for segment recovery from offset 6235 (org.apache.kafka.storage.internals.log.UnifiedLog)\n[2026-12-24 13:46:36,660] WARN [UnifiedLog partition=ledger-0, dir=/var/lib/kafka/data] Non-monotonic update of high watermark from (offset=7531, segment=[0:578274]) to (offset=6235, segment=[0:479321]) (org.apache.kafka.storage.internals.log.UnifiedLog)\n",
+    "n3": ".class = null\n\tsasl.enabled.mechanisms = [GSSAPI]\n\tsasl.jaas.config = null\n\tsasl.kerberos.kinit.cmd = /usr/bin/kinit\n\tsasl.kerberos.min.time.before.relogin = 60000\n\tsasl.kerberos.principal.to.local.rules = [DEFAULT]\n\tsasl.kerberos.service.name = null\n\tsasl.kerberos.ticket.renew.jitter = 0.05\n\tsasl.kerberos.ticket.renew.window.factor = 0.8\n\tsasl.login.callback.handler.class = null\n\tsasl.login.class = null\n\tsasl.login.connect.timeout.ms = null\n\tsasl.login.read.timeout.ms = null\n\tsasl.login.refresh.buffer.seconds = 300\n\tsasl.login.refresh.min.period.seconds = 60\n\tsasl.login.refresh.window.factor = 0.8\n\tsasl.login.refresh.window.jitter = 0.05\n\tsasl.login.retry.backoff.max.ms = 10000\n\tsasl.login.retry.backoff.ms = 100\n\tsasl.mechanism.controller.protocol = GSSAPI\n\tsasl.mechanism.inter.broker.protocol = GSSAPI\n\tsasl.oauthbearer.allow.unverified.audience = false\n\tsasl.oauthbearer.allow.unverified.issuer = false\n\tsasl.oauthbearer.assertion.algorithm = RS256\n\tsasl.oauthbearer.assertion.claim.aud = null\n\tsasl.oauthbearer.assertion.claim.exp.seconds = 300\n\tsasl.oauthbearer.assertion.claim.iss = null\n\tsasl.oauthbearer.assertion.claim.jti.include = false\n\tsasl.oauthbearer.assertion.claim.nbf.seconds = 60\n\tsasl.oauthbearer.assertion.claim.sub = null\n\tsasl.oauthbearer.assertion.file = null\n\tsasl.oauthbearer.assertion.private.key.file = null\n\tsasl.oauthbearer.assertion.private.key.passphrase = null\n\tsasl.oauthbearer.assertion.template.file = null\n\tsasl.oauthbearer.client.credentials.client.id = null\n\tsasl.oauthbearer.client.credentials.client.secret = null\n\tsasl.oauthbearer.clock.skew.seconds = 30\n\tsasl.oauthbearer.expected.audience = []\n\tsasl.oauthbearer.expected.issuer = null\n\tsasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000\n\tsasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000\n\tsasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100\n\tsasl.oauthbearer.jwks.endpoint.url = null\n\tsasl.oauthbearer.jwt.retriever.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtRetriever\n\tsasl.oauthbearer.jwt.validator.class = class org.apache.kafka.common.security.oauthbearer.DefaultJwtValidator\n\tsasl.oauthbearer.scope = null\n\tsasl.oauthbearer.scope.claim.name = scope\n\tsasl.oauthbearer.sub.claim.name = sub\n\tsasl.oauthbearer.token.endpoint.url = null\n\tsasl.server.callback.handler.class = null\n\tsasl.server.max.receive.size = 524288\n\tsecurity.inter.broker.protocol = PLAINTEXT\n\tsecurity.providers = null\n\tserver.max.startup.time.ms = 9223372036854775807\n\tshare.coordinator.append.linger.ms = -1\n\tshare.coordinator.cached.buffer.max.bytes = 1048588\n\tshare.coordinator.cold.partition.snapshot.interval.ms = 300000\n\tshare.coordinator.load.buffer.size = 5242880\n\tshare.coordinator.snapshot.update.records.per.snapshot = 500\n\tshare.coordinator.state.topic.compression.codec = 0\n\tshare.coordinator.state.topic.min.isr = 2\n\tshare.coordinator.state.topic.num.partitions = 50\n\tshare.coordinator.state.topic.prune.interval.ms = 300000\n\tshare.coordinator.state.topic.replication.factor = 3\n\tshare.coordinator.state.topic.segment.bytes = 104857600\n\tshare.coordinator.threads = 1\n\tshare.coordinator.write.timeout.ms = 5000\n\tshare.fetch.purgatory.purge.interval.requests = 1000\n\tsocket.connection.setup.timeout.max.ms = 30000\n\tsocket.connection.setup.timeout.ms = 10000\n\tsocket.listen.backlog.size = 50\n\tsocket.receive.buffer.bytes = 102400\n\tsocket.request.max.bytes = 104857600\n\tsocket.send.buffer.bytes = 102400\n\tssl.allow.dn.changes = false\n\tssl.allow.san.changes = false\n\tssl.cipher.suites = []\n\tssl.client.auth = none\n\tssl.enabled.protocols = [TLSv1.2, TLSv1.3]\n\tssl.endpoint.identification.algorithm = https\n\tssl.engine.factory.class = null\n\tssl.key.password = null\n\tssl.keymanager.algorithm = SunX509\n\tssl.keystore.certificate.chain = null\n\tssl.keystore.key = null\n\tssl.keystore.location = null\n\tssl.keystore.password = null\n\tssl.keystore.type = JKS\n\tssl.principal.mapping.rules = DEFAULT\n\tssl.protocol = TLSv1.3\n\tssl.provider = null\n\tssl.secure.random.implementation = null\n\tssl.trustmanager.algorithm = PKIX\n\tssl.truststore.certificates = null\n\tssl.truststore.location = null\n\tssl.truststore.password = null\n\tssl.truststore.type = JKS\n\ttelemetry.max.bytes = 1048576\n\ttransaction.abort.timed.out.transaction.cleanup.interval.ms = 10000\n\ttransaction.max.timeout.ms = 900000\n\ttransaction.partition.verification.enable = true\n\ttransaction.remove.expired.transaction.cleanup.interval.ms = 3600000\n\ttransaction.state.log.load.buffer.size = 5242880\n\ttransaction.state.log.min.isr = 2\n\ttransaction.state.log.num.partitions = 50\n\ttransaction.state.log.replication.factor = 3\n\ttransaction.state.log.segment.bytes = 104857600\n\ttransaction.two.phase.commit.enable = false\n\ttransactional.id.expiration.ms = 604800000\n\tunclean.leader.election.enable = false\n\tunclean.leader.election.interval.ms = 300000\n\tunstable.api.versions.enable = false\n\tunstable.feature.versions.enable = false\n (org.apache.kafka.common.config.AbstractConfig)\n[2026-12-24 13:46:35,948] INFO [BrokerServer id=3] Waiting for the broker to be unfenced (kafka.server.BrokerServer)\n[2026-12-24 13:46:35,980] INFO [BrokerLifecycleManager id=3] The broker is in RECOVERY. (org.apache.kafka.server.BrokerLifecycleManager)\n[2026-12-24 13:46:36,037] INFO [BrokerLifecycleManager id=3] The broker has been unfenced. Transitioning from RECOVERY to RUNNING. (org.apache.kafka.server.BrokerLifecycleManager)\n[2026-12-24 13:46:36,037] INFO [BrokerServer id=3] Finished waiting for the broker to be unfenced (kafka.server.BrokerServer)\n[2026-12-24 13:46:36,053] INFO authorizerStart completed for endpoint PLAINTEXT. Endpoint is now READY. (org.apache.kafka.server.network.EndpointReadyFutures)\n[2026-12-24 13:46:36,054] INFO [SocketServer listenerType=BROKER, nodeId=3] Enabling request processing. (kafka.network.SocketServer)\n[2026-12-24 13:46:36,058] INFO Awaiting socket connections on 10.200.0.3:9092. (kafka.network.DataPlaneAcceptor)\n[2026-12-24 13:46:36,073] INFO [ReplicaFetcherManager on broker 3] Removed fetcher for partitions Set(ledger-0) (kafka.server.ReplicaFetcherManager)\n[2026-12-24 13:46:36,086] INFO [BrokerServer id=3] Waiting for all of the authorizer futures to be completed (kafka.server.BrokerServer)\n[2026-12-24 13:46:36,088] INFO [BrokerServer id=3] Finished waiting for all of the authorizer futures to be completed (kafka.server.BrokerServer)\n[2026-12-24 13:46:36,091] INFO [BrokerServer id=3] Waiting for all of the SocketServer Acceptors to be started (kafka.server.BrokerServer)\n[2026-12-24 13:46:36,091] INFO [BrokerServer id=3] Finished waiting for all of the SocketServer Acceptors to be started (kafka.server.BrokerServer)\n[2026-12-24 13:46:36,094] INFO [BrokerServer id=3] Transition from STARTING to STARTED (kafka.server.BrokerServer)\n[2026-12-24 13:46:36,105] INFO Kafka version: 4.4.0 (org.apache.kafka.common.utils.internals.AppInfoParser)\n[2026-12-24 13:46:36,106] INFO Kafka commitId: 1156b2752aaa28ea (org.apache.kafka.common.utils.internals.AppInfoParser)\n[2026-12-24 13:46:36,108] INFO Kafka startTimeMs: 1798119996094 (org.apache.kafka.common.utils.internals.AppInfoParser)\n[2026-12-24 13:46:36,151] INFO [KafkaRaftServer nodeId=3] Kafka Server started (kafka.server.KafkaRaftServer)\n[2026-12-24 13:46:36,560] INFO [NodeToControllerChannelManager id=3 name=alter-partition] Client requested disconnect from node 3 (org.apache.kafka.clients.NetworkClient)\n[2026-12-24 13:46:36,562] INFO Recorded new KRaft controller, from now on will use node 10.200.0.1:9093 (id: 1 rack: null isFenced: false) (org.apache.kafka.server.NodeToControllerRequestThread)\n[2026-12-24 13:46:36,681] INFO [ReplicaFetcherManager on broker 3] Removed fetcher for partitions Set(ledger-0) (kafka.server.ReplicaFetcherManager)\n[2026-12-24 13:46:36,784] INFO [ReplicaFetcherManager on broker 3] Removed fetcher for partitions Set(ledger-0) (kafka.server.ReplicaFetcherManager)\n[2026-12-24 13:46:36,788] INFO [Partition ledger-0 broker=3] ISR updated to 2,1,3  and version updated to 9 (kafka.cluster.Partition)\n"
+   }
+  }
+ ]
+}
