@@ -1,0 +1,64 @@
+"""What each future is doing right now: redrawn in place on a terminal, plain lines anywhere else."""
+from __future__ import annotations
+
+import asyncio
+import os
+import shutil
+import sys
+import time
+
+from . import report
+
+COLOURS = {"lost": "31;1", "broken": "33;1", "unknown": "35", "kept": "32"}
+
+
+def say(text: str) -> None:
+    print(f"[{time.strftime('%H:%M:%S')}] {text}", file=sys.stderr, flush=True)
+
+
+class Board:
+    def __init__(self, words: list[str], out=sys.stderr) -> None:
+        self.rows: list[tuple[str, str, str]] = [(w, "", "waits for its turn") for w in words]
+        self.began: dict[int, float] = {}
+        self.out, self.drawn = out, 0
+        self.live = out.isatty() and os.environ.get("TERM") != "dumb" and len(words) < shutil.get_terminal_size().lines
+        self.colour = self.live and not os.environ.get("NO_COLOR")
+        self.width = max(len(report.servers(w)) for w in words)
+
+    def now(self, row: int, doing: str) -> None:
+        """A future is at another step."""
+        self.began.setdefault(row, time.monotonic())
+        self.rows[row] = (self.rows[row][0], "", doing)
+
+    def end(self, row: int, result: dict) -> None:
+        word = self.rows[row][0]
+        self.rows[row] = (word, report.outcome(result), report.told(result))
+        if not self.live:
+            say(report.line(result))
+
+    def line(self, row: int) -> str:
+        word, outcome, text = self.rows[row]
+        if not outcome and row in self.began:
+            text += f" ({time.monotonic() - self.began[row]:.0f} s)"
+        plain = f"  {word}  {report.servers(word):<{self.width}}  {text}"[: shutil.get_terminal_size().columns - 1]
+        code = COLOURS.get(outcome) or ("" if row in self.began else "2")
+        return f"\x1b[{code}m{plain}\x1b[0m" if self.colour and code else plain
+
+    def draw(self) -> None:
+        up = f"\x1b[{self.drawn}A" if self.drawn else ""
+        self.out.write(up + "".join(f"\x1b[2K{self.line(i)}\n" for i in range(len(self.rows))))
+        self.out.flush()
+        self.drawn = len(self.rows)
+
+    async def __aenter__(self) -> Board:
+        async def again() -> None:
+            while True:
+                self.draw()
+                await asyncio.sleep(0.2)
+        self.task = asyncio.create_task(again()) if self.live else None
+        return self
+
+    async def __aexit__(self, *_: object) -> None:
+        if self.task:
+            self.task.cancel()
+            self.draw()

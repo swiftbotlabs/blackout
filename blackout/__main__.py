@@ -10,14 +10,11 @@ from pathlib import Path
 import virtax
 
 from . import report
+from .board import Board, say
 from .case import CLIENT, FOLLOWER, Case, futures, load
 from .lab import Lab, LabError, sweep
 
 HERE = Path(__file__).resolve().parent.parent
-
-
-def say(text: str) -> None:
-    print(f"[{time.strftime('%H:%M:%S')}] {text}", file=sys.stderr, flush=True)
 
 
 async def warm(lab: Lab, case: Case, source) -> None:
@@ -50,17 +47,8 @@ async def warm(lab: Lab, case: Case, source) -> None:
         await asyncio.sleep(case.stalled_seconds)
 
 
-async def live(lab: Lab, case: Case, points, word: str, keep: bool) -> dict:
+async def live(lab: Lab, case: Case, points, word: str, network, now) -> dict:
     """Lives through one future and judges it by the ledger of its own client."""
-    network = await lab.network(word)
-    try:
-        return await lived(lab, case, points, word, network)
-    finally:
-        if not keep:
-            await lab.drop(network.id)
-
-
-async def lived(lab: Lab, case: Case, points, word: str, network) -> dict:
     t0 = time.monotonic()
     cluster, back = await lab.future(points, word, network)
     try:
@@ -70,11 +58,14 @@ async def lived(lab: Lab, case: Case, points, word: str, network) -> dict:
         at_cut = await lab.ask(cluster.machines[CLIENT], "load", "stop")
         await asyncio.gather(*(lab.ask(cluster.machines[n], "node", "stall", False) for n in lab.stalled if n in kept))
         await lab.connect(cluster)  # the servers that kept running go on together
+        if "K" * len(word) != word:
+            now("the servers that lost power boot")
         cluster.machines |= await back  # and those that lost power come back when they have booted
         away = time.monotonic() - t0
         await lab.connect(cluster)
     finally:
         back.cancel()
+    now("the client reads everything back")
     verdict = await lab.ask(cluster.machines[CLIENT], "load", "check",
                             {"seconds": case.answer_within, "settle": case.settle_seconds})
     servers = await lab.servers(cluster)
@@ -82,7 +73,6 @@ async def lived(lab: Lab, case: Case, points, word: str, network) -> dict:
               "forked_seconds": round(started, 2), "all_back_seconds": round(away, 2), "orphans": wrong, "directions_checked": checked}
     if report.outcome(result) != "kept":  # the first thing to ask is what the servers said
         result["servers_said"] = {n: s.get("says", "") for n, s in servers.items()}
-    say(report.line(result))
     return result
 
 
@@ -121,17 +111,24 @@ async def run(args) -> int:
                     "disks_back_seconds": args.disks_back, "freeze": {k: round(v, 1) for k, v in times.items()}, "results": []}
             out = Path(args.out or f"{name}.json")
             gate = asyncio.Semaphore(args.parallel)
+            tries = [w for w in words for _ in range(args.times)]
 
-            async def one(word: str) -> None:
+            async def one(row: int, word: str) -> None:
                 async with gate:
+                    board.now(row, "the machines are made")
+                    network = None
                     try:
-                        result = await live(lab, case, points, word, args.keep)
+                        network = await lab.network(word)
+                        result = await live(lab, case, points, word, network, lambda doing: board.now(row, doing))
                     except (LabError, virtax.VirtaxError) as error:
-                        say(f"{word}: failed: {error}")
                         result = {"future": word, "verdict": "failed", "why": str(error)}
+                    board.end(row, result)
                     done["results"].append(result)
                     out.write_text(json.dumps(done, indent=1) + "\n")  # after each, so a stopped run keeps what it knows
-            await asyncio.gather(*(one(w) for w in words for _ in range(args.times)))
+                    if network and not args.keep:
+                        await lab.drop(network.id)
+            async with Board(tries) as board:
+                await asyncio.gather(*(one(i, w) for i, w in enumerate(tries)))
         finally:
             if not args.keep:
                 await lab.sweep()

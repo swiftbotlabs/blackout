@@ -266,12 +266,16 @@ class Lab:
     # Cleaning up
 
     async def drop(self, network: virtax.NetworkId) -> None:
-        """Removes a network and every machine on it, also those of a future that broke off halfway."""
+        """Removes a network and every machine on it, also those of a future that broke off halfway. What does not go
+        now goes in the sweep at the end."""
         async def one(m: virtax.Placed) -> None:
             await self.v.machine.stop(m, force=True, wait=True)
             await self.v.machine.remove(m, disks="all")
-        await asyncio.gather(*(one(m) for m in await self.v.machine.list(network=network)))
-        await self.v.network.remove(network)
+        try:
+            await asyncio.gather(*(one(m) for m in await self.v.machine.list(network=network)))
+            await self.v.network.remove(network)
+        except virtax.VirtaxError as error:
+            self.say(f"left for the end: {error}")
 
     async def sweep(self) -> None:
         await sweep(self.v, self.run, self.say)

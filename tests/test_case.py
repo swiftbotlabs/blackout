@@ -1,9 +1,12 @@
+import asyncio
+import io
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
 from blackout import report
+from blackout.board import Board
 from blackout.case import futures, load, smallest
 
 CASES = Path(__file__).parent.parent / "cases"
@@ -86,6 +89,27 @@ class Report(unittest.TestCase):
         table = report.table(run_of(result(), result("X"), result("X"), result("X", "lost")))
         self.assertIn("1 of 3 times LOST 2 of 5", table)
         self.assertIn("smallest cuts that lose data: n1", table)
+
+
+class Terminal(io.StringIO):
+    def isatty(self):
+        return True
+
+
+class OnScreen(unittest.TestCase):
+    def test_a_terminal_shows_every_future_in_place(self):
+        async def some():
+            async with Board(["K", "X"], out) as board:
+                board.now(1, "boots")
+                await asyncio.sleep(0.3)
+                board.end(1, result("X", "lost"))
+        out = Terminal()
+        with mock.patch.dict("os.environ", {"TERM": "xterm", "COLUMNS": "200", "LINES": "50"}):
+            asyncio.run(some())
+        first, last = out.getvalue().split("\x1b[2A")[0], out.getvalue().split("\x1b[2A")[-1]
+        self.assertIn("waits for its turn", first)
+        self.assertIn("LOST 2 of 5", last)
+        self.assertEqual(last.count("\n"), 2)
 
 
 if __name__ == "__main__":
