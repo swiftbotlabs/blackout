@@ -41,6 +41,7 @@ blackout run cases/nats-default.toml
 | `--parallel 4` | more futures alive at the same time. They share the workers, so leave it at 1 for a fault that hangs on time-outs |
 | `--disks-back 5` | a server that loses power also finds its disk as it was 5 seconds before (**B** instead of X), see [below](#when-a-virtax-worker-fails) |
 | `--add /path/in/image=FILE` | tests another build of the database without another image |
+| `--then 3` | the power goes a second time, 3 seconds after it came back, see [below](#the-power-goes-twice) |
 | `--careless 1500` | freezes the machines one after another on purpose: the check has to object |
 | `--hold`, `--again` | keeps the frozen moments, and goes back to them, see [below](#go-back-to-a-moment) |
 | `--keep` | leaves the futures running, to look inside with `vx machine exec` |
@@ -48,6 +49,10 @@ blackout run cases/nats-default.toml
 It exits with 0 when every future is well, 1 when something was lost or did not recover, and 2 when it could not judge everything or could not check that the cut was one instant. A stopped run removes what it made. After a crash, `blackout clean` lists what runs left in the cluster and asks before it removes it.
 
 The two cases that test virtax itself need its control plane as a file, from a host where virtax is installed: `--add /usr/local/bin/virtax-control=/usr/local/bin/virtax-control`.
+
+### The power goes twice
+
+A cluster is weakest while it recovers: a server that came back is still catching up, and only the others hold what it lacks. `--then 3` freezes each future with a power cut once more, 3 seconds after the power came back and with the client writing on. Then it lives through every cut from there. For three servers that makes 56 futures. `XKK-KXX` is the one in which n1 loses power, and n2 and n3 lose it when n1 is back.
 
 ### Go back to a moment
 
@@ -94,6 +99,7 @@ copy = 'POST /v3/kv/range {"key": "AA==", "range_end": "AA==", "keys_only": true
 | point (memory and disk of one instant) | both futures of a server, from one capture, and a moment to go back to |
 | pause, then capture while paused | one instant for the whole cluster |
 | copy-on-write memory and disks | many futures of a cluster on a small server |
+| a fork can be captured like any machine | a second power cut, while the cluster recovers from the first |
 | networks, with `egress` off | no future can reach another, or anything else |
 | `exec` and `fs` inside machines | adding the agent to an image that has no shell |
 

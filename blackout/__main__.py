@@ -70,11 +70,13 @@ async def clean(runs: list[str], images: bool, yes: bool) -> int:
         if missing := set(runs) - set(there):
             raise ValueError(f"nothing is left of {', '.join(sorted(missing))}")
         going = {run: what for run, what in there.items() if (images if run == IMAGES else not runs or run in runs)}
+        if not images and (stay := there.get(IMAGES)):
+            say(f"{stay.total()} prepared images stay; --images removes them too")
         if not going:
             say("nothing is left of any run")
             return 0
         for run, what in going.items():
-            print(f"  {run}: " + ", ".join(f"{n} {kind}" for kind, n in what.items()))
+            print(f"  {run}: " + ", ".join(f"{n} {kind}" for kind, n in what.items()), flush=True)
         if not yes:
             if not sys.stdin.isatty():
                 raise ValueError("say --yes to remove this")
