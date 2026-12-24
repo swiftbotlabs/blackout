@@ -46,7 +46,7 @@ blackout run cases/nats-default.toml
 | `--hold`, `--again` | keeps the frozen moments, and goes back to them, see [below](#go-back-to-a-moment) |
 | `--keep` | leaves the futures running, to look inside with `vx machine exec` |
 
-It exits with 0 when every future is well, 1 when something was lost or did not recover, and 2 when it could not judge everything or could not check that the cut was one instant. A stopped run removes what it made. After a crash, `blackout clean` lists what runs left in the cluster and asks before it removes it.
+It exits with 0 when every future is well, 1 when something was lost or did not recover, and 2 when it could not judge every future or a frozen moment was not one instant. A stopped run removes what it made. After a crash, `blackout clean` lists what runs left in the cluster and asks before it removes it.
 
 The two cases that test virtax itself need its control plane as a file, from a host where virtax is installed: `--add /usr/local/bin/virtax-control=/usr/local/bin/virtax-control`.
 
@@ -81,7 +81,7 @@ copy = 'POST /v3/kv/range {"key": "AA==", "range_end": "AA==", "keys_only": true
 
 **One instant for the whole cluster.** The servers and the client that writes to them are separate machines. Capturing them one by one gives a picture that never existed: one machine remembers a message that the machine it came from has not sent yet. blackout pauses every machine, then captures every machine, then lets go. A paused machine sends nothing, so nobody can hold a message its sender's past does not contain. Messages on their way are lost, and TCP sends them again.
 
-**It checks that, in every run.** Every packet between machines carries a number, and a mark that no other packet has. In each future, blackout asks the machines that kept their memory for the last packet each got, and asks the sender whether its past holds that number with that mark. If not, the run says NOT ONE INSTANT and exits with 2. This matters: @@CARELESS@@
+**It checks that, for every moment.** Every packet between machines carries a number, and a mark that no other packet has. Before the first future of a moment begins, blackout wakes up a fork of every machine. It asks each for the last packet it had received from each other machine, and asks that one whether its past holds this number with this mark. If not, the run says NOT ONE INSTANT and exits with 2. This matters: @@CARELESS@@
 
 **Connections survive the fork.** Virtax gives every fork a new address, which would end every TCP connection the frozen programs hold. blackout puts a small overlay in each machine ([`agent/overlay.go`](agent/overlay.go), a TUN device over UDP). The programs keep the addresses they had, and only the map from overlay address to virtax address changes. The machines draw that map themselves: each says hello to its whole network, and a fork does so the moment it sees that it has a new address. On NATS we counted: all 26 sockets of the connections inside the cluster were still the same ones 8 seconds after the fork, and the client went on writing over them.
 
@@ -111,6 +111,7 @@ A flush inside a machine returns once the worker has the write, and [a worker th
 
 - **What a power cut means here:** memory is gone, and the disk holds what the machine had given it. A drive that loses writes it had confirmed is only modelled by `--disks-back`.
 - One moment is one moment. Another one can end in another way, so use `--moments` and `--times`.
+- When virtax runs out of room for disks, writes wait and the database waits with them. A future that goes wrong while a disk did nothing for more than 5 seconds counts as not judged, because that was not the database's fault.
 - Servers that kept running lose sight of each other while their forks wake up: @@APART@@ A database that elects a new leader faster than that will do so. Every run prints the longest such time. Forks wake up faster when little else goes on, so blackout starts the machines of one future at a time.
 - A fork's wall clock jumps to the present. A database that trusts the clock sees the pause.
 - The runs above were made on one worker inside a virtual machine. They say nothing about the speed of virtax or of the databases.

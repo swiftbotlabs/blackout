@@ -18,7 +18,7 @@ HERE = Path(__file__).parent
 if importlib.util.find_spec("virtax"):
     import virtax
 
-    from blackout import clean, report
+    from blackout import clean, lab, report
     from blackout.__main__ import show
     from blackout.case import load
     from blackout.clean import left, sweep
@@ -74,6 +74,8 @@ class Model:
         async def remove(thing, disks=None):
             if there is self.networks and any(m.network == thing.id for m in self.machines.values()):
                 raise virtax.VirtaxError("a model", "a machine is on it")
+            if there is self.machines and thing.wanted != "stopped":
+                raise virtax.VirtaxError("a model", "it cannot do this in the phase it is in")
             if disks:
                 self.disks.pop(thing.shape.devices[0].disk, None)
             del there[thing.id]
@@ -110,7 +112,7 @@ class Model:
         net = next((d for d in devices if isinstance(d, virtax.NetDevice)), None)
         shape = Thing(devices=[Thing(name="boot", disk=disk.id), virtax.NetDevice(name="eth0", network="", address=f"10.99.0.{len(self.machines)}")])
         return virtax.Arrived(machine=self.put(
-            self.machines, name=name, labels=labels, phase="running", shape=shape, memory=held, network=net and net.network, waiting=None,
+            self.machines, name=name, labels=labels, phase="running", wanted="running", shape=shape, memory=held, network=net and net.network, waiting=None,
             ledger=frozen.ledger if frozen else 0, life=frozen.life if frozen else f"life {next(self.ids)}", point=frozen and frozen.id))
 
     async def pause(self, machine, wait):
@@ -132,7 +134,7 @@ class Model:
     async def stop(self, machine, wait, force=False):
         if self.stuck and self.stuck in machine.name:
             await asyncio.Event().wait()
-        machine.phase = "stopped"
+        machine.phase = machine.wanted = "stopped"
 
     # What the agent in a machine says
 
@@ -325,6 +327,23 @@ class Runs(unittest.TestCase):
             code, result = self.go(model)
         self.assertEqual((code, len(result["results"])), (0, 8))
         self.assertEqual(self.left(model), {result["run"]: {"machines": 1, "disks": 1, "networks": 1}})
+
+    def test_a_step_that_takes_too_long_ends_with_what_virtax_says(self):
+        model = Model(unflushed=0)
+        create = model.machine.create
+
+        async def waits(start, name, **more):
+            arrived = await create(start, name=name, **more)
+            if name == "KXK-n2":
+                arrived.machine.phase, arrived.machine.waiting = "stopped", "its disk waits for room"
+                await asyncio.Event().wait()
+            return arrived
+        model.machine.create = waits
+        with mock.patch.object(lab, "STARTS", 0.3):
+            code, result = self.go(model, only="KXK,XXX")
+        self.assertEqual({r["future"]: r.get("why") for r in result["results"]},
+                         {"KXK": "it took longer than 0.005 minutes; KXK-n2: its disk waits for room", "XXX": None})
+        self.assertEqual((code, self.left(model)), (2, {}))
 
     def test_one_look_that_finds_nothing_is_not_enough(self):
         model, looks = Model(), []

@@ -8,7 +8,7 @@ import random
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any, Awaitable, Iterable, TypeVar
 
 import virtax
 
@@ -19,7 +19,11 @@ from .report import telling
 AGENT = "/blackout/agent"
 HELPER_IMAGE = "docker.io/library/busybox:1.37"
 BLOCK = 28  # leading bits of a cluster's addresses: 16 of them, and a case has at most 8 machines
-STARTS = 300  # seconds in which a machine has to be up; it takes two or three
+LONGEST = 10 * 60  # seconds that a step of a run gets
+STARTS = 3 * 60  # seconds in which a machine has to be up; it takes two or three, and others wait for their turn
+
+
+T = TypeVar("T")
 
 
 class LabError(Exception):
@@ -62,6 +66,15 @@ class Lab:
         self.calm = asyncio.Lock()  # held while machines start or go: forks that wake up in a crowd find each other late
         self.user = ""  # who the servers' image wants its program to run as
         self.fixed: dict[str, bytes] = {}  # files that servers find on their disks only after a power cut
+
+    async def in_time(self, work: Awaitable[T], seconds: float) -> T:
+        """Does a step of the run. For want of room, say, virtax fails nothing but waits; it knows what for, though."""
+        try:
+            async with asyncio.timeout(seconds):
+                return await work
+        except TimeoutError:
+            waits = sorted({f"{m.name}: {m.waiting}" for m in await self.v.machine.list(labels=self.labels) if m.waiting})
+            raise LabError(f"it took longer than {seconds / 60:g} minutes" + "".join(f"; {w}" for w in waits)) from None
 
     # Inside a machine
 
@@ -130,12 +143,7 @@ class Lab:
         await self.v.machine.remove(helper, disks="boot")
 
     async def machine(self, start, name: str, devices, **more) -> virtax.Placed:
-        try:
-            async with asyncio.timeout(STARTS):
-                arrival = await self.v.machine.create(start, name=name, devices=devices, labels=self.labels, wait=True, **more)
-        except TimeoutError:
-            why = [m.waiting for m in await self.v.machine.list(labels=self.labels) if m.name == name and m.waiting]
-            raise LabError(f"{name} did not start within {STARTS} s: {'; '.join(why) or 'virtax does not say why'}") from None
+        arrival = await self.in_time(self.v.machine.create(start, name=name, devices=devices, labels=self.labels, wait=True, **more), STARTS)
         if isinstance(arrival, virtax.Arrived):
             return arrival.machine
         raise LabError(f"{name} did not start: {arrival}")
@@ -393,10 +401,6 @@ class Lab:
     @staticmethod
     def waited(states: dict[str, dict[str, Any]]) -> dict[str, int]:
         return {n: s["disk_waited_ms"] for n, s in states.items()}
-
-    async def waiting(self, network: virtax.Network) -> str:
-        """What virtax says the machines on a network wait for."""
-        return "; ".join(sorted({m.waiting for m in await self.v.machine.list(network=network.id) if m.waiting}))
 
     # Cleaning up
 

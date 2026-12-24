@@ -15,10 +15,9 @@ import virtax
 from . import report
 from .board import Board, say
 from .case import CLIENT, FOLLOWER, Case, chosen, futures
-from .lab import Lab, LabError, Moment, Running
+from .lab import LONGEST, Lab, LabError, Moment, Running
 
 
-LONGEST = 15 * 60  # seconds that one future gets
 WAITED = 5000  # milliseconds; a disk that does no write for longer, although some wait, is out of room
 
 
@@ -58,7 +57,7 @@ async def freeze(lab: Lab, case: Case, source: Running, careless_ms: int | None,
         say(f"the servers' disks are kept as they are now, {disks_back:g} s before the freeze")
         await asyncio.sleep(disks_back)
     before = await lab.ask(source.machines[CLIENT], "load", "state")
-    moment = await lab.freeze(source, careless_ms)
+    moment = await lab.in_time(lab.freeze(source, careless_ms), LONGEST)
     moment.disks |= earlier
     moment.stalled = stalled
     say(f"frozen: all paused after {moment.times.get('all_paused_after_ms', 0):.0f} ms; {before['acked']} writes acknowledged just before")
@@ -72,7 +71,7 @@ async def freeze(lab: Lab, case: Case, source: Running, careless_ms: int | None,
 
 async def freeze_a_cluster(lab: Lab, case: Case, args) -> AsyncIterator[tuple[int, Moment]]:
     """Starts the cluster and freezes it as often as asked."""
-    source = await lab.boot()
+    source = await lab.in_time(lab.boot(), LONGEST)
     await until_it_writes(lab, source)
     say(f"the cluster takes writes; letting it run {case.warm_seconds:g} s")
     await asyncio.sleep(case.warm_seconds)
@@ -87,7 +86,7 @@ async def go_back(lab: Lab, held: list[dict], wanted: Iterable[int], add: dict[s
     """The moments that an earlier run held, those that are wanted."""
     for n in wanted:
         say(f"back to moment {n} of {len(held)}" + (f"; servers that lose power come back with another {' and '.join(add)}" if add else ""))
-        yield n, await lab.back_to(held[n - 1], {inside: file.read_bytes() for inside, file in add.items()})
+        yield n, await lab.in_time(lab.back_to(held[n - 1], {inside: file.read_bytes() for inside, file in add.items()}), LONGEST)
 
 
 async def live(lab: Lab, case: Case, moment: Moment, word: str, network: virtax.Network, now: Callable[[str], None]) -> dict:
@@ -110,7 +109,7 @@ async def live(lab: Lab, case: Case, moment: Moment, word: str, network: virtax.
     if report.outcome(result) != "kept":  # the first thing to ask is what the servers said
         result["servers_said"] = {n: s.get("says", "") for n, s in servers.items()}
         if slow := [n for n, ms in waited.items() if ms > WAITED]:  # it was not the database's fault then
-            result |= {"it_looked": report.told(result), "verdict": "failed", "virtax_said": await lab.waiting(network),
+            result |= {"it_looked": report.told(result), "verdict": "failed",
                        "why": f"the disk of {report.listed(slow)} did no write for {max(waited.values()) / 1000:.0f} s although some were waiting: "
                               "is there room left in the pool?"}
     return result
@@ -118,8 +117,6 @@ async def live(lab: Lab, case: Case, moment: Moment, word: str, network: virtax.
 
 def failed(error: Exception) -> dict:
     """The result of a future that broke off."""
-    if isinstance(error, TimeoutError):
-        return {"verdict": "failed", "why": f"it took longer than {LONGEST // 60} minutes"}
     expected = isinstance(error, (LabError, virtax.VirtaxError))
     return {"verdict": "failed", "why": str(error) if expected else f"{type(error).__name__}: {error}"}
 
@@ -188,7 +185,7 @@ async def run(case: Case, args) -> int:
                     done.setdefault("held", []).append(lab.held(moment))
                     write()
             for n in wanted:
-                await lab.check(moments[n])
+                await lab.in_time(lab.check(moments[n]), LONGEST)
                 done["instants"].append(about(moments[n], n))
                 write()
 
@@ -204,9 +201,8 @@ async def run(case: Case, args) -> int:
                     async with gate:
                         board.now(row, "the machines are made")
                         try:
-                            async with asyncio.timeout(LONGEST):
-                                network = await lab.network(word)
-                                result = await live(lab, case, moment, word, network, lambda doing: board.now(row, doing))
+                            network = await lab.network(word)
+                            result = await lab.in_time(live(lab, case, moment, word, network, lambda doing: board.now(row, doing)), LONGEST)
                             report.told(result)  # an answer that lacks something is found out here
                         except Exception as error:  # whatever it was, it is this future's alone; the others go on
                             result = failed(error)
@@ -218,8 +214,7 @@ async def run(case: Case, args) -> int:
                     """The futures in which the power goes a second time, after this first cut."""
                     say(f"moment {n}, {report.servers(first)}: {args.then:g} s after it came back, the power goes again")
                     try:
-                        async with asyncio.timeout(LONGEST):
-                            second = await lab.cut_again(moments[n], first, args.then, args.careless)
+                        second = await lab.in_time(lab.cut_again(moments[n], first, args.then, args.careless), LONGEST + args.then)
                     except Exception as error:
                         for row in rows:
                             over(row, failed(error))
