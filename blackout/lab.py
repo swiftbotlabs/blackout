@@ -47,6 +47,7 @@ class Lab:
         self.v, self.case, self.agent, self.run, self.say = client, case, agent.read_bytes(), run, say
         self.labels = {RUN: run}
         self.blocks: set[str] = set()
+        self.calm = asyncio.Lock()  # held while machines start or go: forks that wake up in a crowd find each other late
         self.user = ""  # who the servers' image wants its program to run as
 
     # Inside a machine
@@ -275,8 +276,10 @@ class Lab:
         points = [moment.points[n] for n in kept]
         # All disks before any machine, so that the machines wake up side by side.
         disks = await asyncio.gather(*(self.v.disk.copy(self.disk(p.disks), labels=self.labels, wait=True) for p in points))
-        machines = await asyncio.gather(*(self.machine(virtax.FromPoint(point=p.id, disk=d), f"{word}-{n}", [self.net(network)])
-                                          for n, p, d in zip(kept, points, disks)))
+        async with self.calm:
+            machines = await asyncio.gather(*(self.machine(virtax.FromPoint(point=p.id, disk=d), f"{word}-{n}", [self.net(network)])
+                                              for n, p, d in zip(kept, points, disks)))
+            await asyncio.sleep(1)  # they are awake; now they find each other
         return Running(network, dict(zip(kept, machines)))
 
     async def boot_again(self, moment: Moment, word: str, cluster: Running) -> None:
@@ -284,7 +287,8 @@ class Lab:
         async def one(node: str) -> tuple[str, virtax.Placed]:
             disk = await self.v.disk.copy(moment.disks[node], labels=self.labels, wait=True)
             return node, await self.machine(virtax.FromOci(disk=disk), f"{word}-{node}", [self.net(cluster.network)], **self.settings(node))
-        cluster.machines |= await asyncio.gather(*(one(n) for n, fate in zip(self.case.nodes, word) if fate != "K"))
+        async with self.calm:
+            cluster.machines |= await asyncio.gather(*(one(n) for n, fate in zip(self.case.nodes, word) if fate != "K"))
 
     @staticmethod
     def disk(devices) -> virtax.DiskId:
@@ -328,7 +332,8 @@ class Lab:
             await self.v.machine.stop(m, force=True, wait=True)
             await self.v.machine.remove(m, disks="boot")
         try:
-            await asyncio.gather(*(one(m) for m in await self.v.machine.list(network=network.id)))
+            async with self.calm:
+                await asyncio.gather(*(one(m) for m in await self.v.machine.list(network=network.id)))
             await self.v.network.remove(network)
         except virtax.VirtaxError as error:
             self.say(f"left for the end: {error}")
