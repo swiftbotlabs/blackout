@@ -1,6 +1,8 @@
 package main
 
 import (
+	"os"
+	"path/filepath"
 	"testing"
 	"time"
 )
@@ -31,4 +33,19 @@ func TestOnlyADiskThatDoesNothingWaits(t *testing.T) {
 	d.anew()
 	d.look("6", true)
 	waited(false, "a fork begins anew")
+}
+
+func TestWritesNothingUnasked(t *testing.T) {
+	at := t.TempDir()
+	if err := writeNothingUnasked(at); err != nil {
+		t.Fatal(err)
+	}
+	for name, want := range map[string]string{"dirty_writeback_centisecs": "0", "dirty_background_ratio": "80", "dirty_ratio": "90"} {
+		if got, err := os.ReadFile(filepath.Join(at, name)); err != nil || string(got) != want {
+			t.Errorf("%s is %q, %v", name, got, err)
+		}
+	}
+	if writeNothingUnasked(filepath.Join(at, "nowhere")) == nil {
+		t.Error("a kernel that cannot be told went unnoticed")
+	}
 }

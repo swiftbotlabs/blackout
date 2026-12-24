@@ -1,0 +1,24 @@
+# Three rqlite servers as they come. Its documentation says "the Raft subsystem calls fsync() after every write to its
+# log", and that SQLite itself runs with SYNCHRONOUS=OFF: after a crash a server starts from the last copy of the database
+# it had flushed, and brings that up to date from the log.
+# https://rqlite.io/docs/design/ and https://rqlite.io/docs/guides/performance/
+name = "rqlite"
+
+[database]
+image = "docker.io/rqlite/rqlite:10.10.2"
+servers = 3
+memory_mb = 256
+command = ["rqlited", "-node-id={name}", "-http-addr=0.0.0.0:4001", "-http-adv-addr={ip}:4001", "-raft-addr=0.0.0.0:4002",
+  "-raft-adv-addr={ip}:4002", "-bootstrap-expect=3", "-join={each:<ip>:4002}", "/rqlite/file/data"]
+
+[client]
+driver = "http"
+url = "http://{ip}:4001"
+setup = ['POST /db/execute ["CREATE TABLE IF NOT EXISTS ledger (record TEXT PRIMARY KEY)"]']
+write = '''POST /db/execute ["INSERT INTO ledger(record) VALUES('{record}')"]'''
+read = "GET /db/query?level=linearizable&q=SELECT%20record%20FROM%20ledger"
+copy = "GET /db/query?level=none&q=SELECT%20record%20FROM%20ledger"
+refused = '"error"'
+
+[freeze]
+after_seconds = 60

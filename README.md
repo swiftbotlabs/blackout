@@ -19,7 +19,24 @@ Three servers have eight combinations. blackout lives through all of them.
 
 ## What it found
 
+Bold means that confirmed writes were gone, or that the cluster did not become well again. Every row links to the file with everything its futures did, and [a test](tests/test_results.py) checks the numbers here against it.
+
+| What ran | Futures | What the power cuts did | |
+|---|---|---|---|
+| NATS 2.12.15 with JetStream, as it comes | 24, of 3 moments | **All three servers at once: 2,184 of 4,860, 591 of 5,567 and 1,185 of 6,161 writes gone**, the last 27, 8 and 17 seconds. Any one or two: nothing | [file](results/nats-default.json) |
+| The same with `sync_interval: always` | 24, of 3 moments | Nothing lost, all well again | [file](results/nats-sync-always.json) |
+| InfluxDB 3.12.4 Core, one server | 12, of 3 moments | **Every power cut: 1,384 of 2,432, 1,255 of 2,755 and 1,337 of 3,045 writes gone**, the last 33 to 36 seconds. After it the server ends itself at every new write, which is [a known fault](https://github.com/influxdata/influxdb/issues/26970) | [file](results/influxdb3.json) |
+| Three control nodes of virtax 0.1.19 | 48, of 6 moments | Nothing lost, all well again | [file](results/virtax-control.json) |
+
 @@CASES@@
+
+### In virtax itself
+
+On the way we found three faults in virtax 0.1.19. Each report has the steps to repeat it:
+
+- [#1982](https://github.com/boxd-sh/virtax/issues/1982): a machine ends at once and nothing says why when its image names a working folder that is in no layer, as the image of etcd does.
+- [#1991](https://github.com/boxd-sh/virtax/issues/1991): two writes that wait for room in the pool wake each other without a pause, until the storage server uses every CPU. The report has a small repair, with which virtax's own storage tests still pass, and a test that fails without it.
+- [#1992](https://github.com/boxd-sh/virtax/issues/1992): a machine whose writes wait for room in the pool does not stop, not even with `--force`.
 
 ## Run it
 
@@ -33,6 +50,8 @@ export VIRTAX_API=... VIRTAX_API_KEY=...
 blackout run cases/nats-default.toml
 ```
 
+The quickest one is `cases/influxdb3.toml`: one server, two futures, about four minutes.
+
 | Option | What it does |
 |---|---|
 | `--only XXK,XXX` | only these futures; `XXK@2` is that future of the second moment |
@@ -40,6 +59,7 @@ blackout run cases/nats-default.toml
 | `--times 3` | lives through each future more than once: the same cut can end in more than one way |
 | `--parallel 4` | more futures alive at the same time. They share the workers, so leave it at 1 for a fault that hangs on time-outs |
 | `--disks-back 5` | a server that loses power also finds its disk as it was 5 seconds before (**B** instead of X), see [below](#when-a-virtax-worker-fails) |
+| `--no-writeback` | the kernels of the servers write nothing to disk by themselves. Linux does so after half a minute, and saves by luck what a database forgot to flush. With this, one power cut shows every missing flush |
 | `--add /path/in/image=FILE` | tests another build of the database without another image |
 | `--then 3` | the power goes a second time, 3 seconds after it came back, see [below](#the-power-goes-twice) |
 | `--careless 1500` | freezes the machines one after another on purpose: the check has to object |
@@ -81,9 +101,9 @@ copy = 'POST /v3/kv/range {"key": "AA==", "range_end": "AA==", "keys_only": true
 
 **One instant for the whole cluster.** The servers and the client that writes to them are separate machines. Capturing them one by one gives a picture that never existed: one machine remembers a message that the machine it came from has not sent yet. blackout pauses every machine, then captures every machine, then lets go. A paused machine sends nothing, so nobody can hold a message its sender's past does not contain. Messages on their way are lost, and TCP sends them again.
 
-**It checks that, for every moment.** Every packet between machines carries a number, and a mark that no other packet has. Before the first future of a moment begins, blackout wakes up a fork of every machine. It asks each for the last packet it had received from each other machine, and asks that one whether its past holds this number with this mark. If not, the run says NOT ONE INSTANT and exits with 2. This matters: @@CARELESS@@
+**It checks that, for every moment.** Every packet between machines carries a number, and a mark that no other packet has. Before the first future of a moment begins, blackout wakes up a fork of every machine. It asks each for the last packet it had received from each other machine, and asks that one whether its past holds this number with this mark. If not, the run says NOT ONE INSTANT and exits with 2. This matters. With `--careless 1500` the machines are captured one after another, 1.5 seconds apart. A NATS cluster that loses nothing in any future then [seems to lose 101 of 5,185 confirmed writes](results/nats-careless.json) in every future with one or two power cuts. The check objects: in 4 of 12 directions a machine held a packet that its sender had not sent.
 
-**Connections survive the fork.** Virtax gives every fork a new address, which would end every TCP connection the frozen programs hold. blackout puts a small overlay in each machine ([`agent/overlay.go`](agent/overlay.go), a TUN device over UDP). The programs keep the addresses they had, and only the map from overlay address to virtax address changes. The machines draw that map themselves: each says hello to its whole network, and a fork does so the moment it sees that it has a new address. On NATS we counted: all 26 sockets of the connections inside the cluster were still the same ones 8 seconds after the fork, and the client went on writing over them.
+**Connections survive the fork.** Virtax gives every fork a new address, which would end every TCP connection the frozen programs hold. blackout puts a small overlay in each machine ([`agent/overlay.go`](agent/overlay.go), a TUN device over UDP). The programs keep the addresses they had, and only the map from overlay address to virtax address changes. The machines draw that map themselves: each says hello to its whole network, and a fork does so the moment it sees that it has a new address. On NATS we counted: all 26 sockets of the connections inside the cluster were still the same ones 8 seconds after the fork.
 
 **The client is part of the frozen moment.** It keeps the list of confirmed writes in memory and is forked with it, so each future is judged by exactly what the client knew at the cut. A write without an answer counts as unknown, never as lost.
 

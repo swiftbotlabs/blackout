@@ -7,6 +7,7 @@ import hashlib
 import json
 import secrets
 import time
+from dataclasses import replace
 from pathlib import Path
 from typing import AsyncIterator, Callable, Iterable
 
@@ -153,8 +154,9 @@ def held_by(file: str, case: Case) -> dict:
 
 
 async def run(case: Case, args) -> int:
-    new = {"added": files(case.add), "careless_ms": args.careless, "disks_back_seconds": args.disks_back}
+    new = {"added": files(case.add), "careless_ms": args.careless, "disks_back_seconds": args.disks_back, "no_writeback": args.no_writeback}
     before = held_by(args.again, case) if args.again else new
+    case = replace(case, lazy=bool(before.get("no_writeback")))  # a server that lost power gets the same kernel again
     twice = args.then is not None
     if twice and before["disks_back_seconds"]:
         raise ValueError("--then does not go with --disks-back")
@@ -168,7 +170,7 @@ async def run(case: Case, args) -> int:
         done = {"run": name, "case": case.name, "image": case.image, "servers": case.servers,
                 "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                 "virtax": {"build": (await client.cluster.version()).build, "sdk": virtax.__version__},
-                "behind": list(case.behind), **{k: before[k] for k in new}, "added_after_a_cut": files(dict(args.add)) if args.again else {},
+                "behind": list(case.behind), **{k: before.get(k) for k in new}, "added_after_a_cut": files(dict(args.add)) if args.again else {},
                 "then_seconds": args.then, "instants": [], "planned": len(tries), "results": []}
 
         def write() -> bool:

@@ -1,0 +1,22 @@
+# One SurrealDB server as it comes, on RocksDB. Its documentation says of the default: "every - (default) sync each
+# transaction to disk before it is confirmed (most durable)".
+# https://surrealdb.com/docs/reference/cli/surrealdb-cli/commands/start
+name = "surrealdb"
+
+[database]
+image = "docker.io/surrealdb/surrealdb:v4.1.5"
+servers = 1
+memory_mb = 512
+command = ["/surreal", "start", "--unauthenticated", "--bind", "0.0.0.0:8000", "rocksdb:/data/ledger.db"]
+
+[client]
+driver = "http"
+url = "http://{ip}:8000"
+setup = ["POST /sql USE NS test DB test; DEFINE TABLE IF NOT EXISTS ledger;"]
+write = "POST /sql USE NS test DB test; CREATE ledger:`{record}`;"
+read = "POST /sql USE NS test DB test; SELECT VALUE id FROM ledger;"
+copy = "POST /sql USE NS test DB test; SELECT VALUE id FROM ledger;"
+refused = '"ERR"'
+
+[freeze]
+after_seconds = 60

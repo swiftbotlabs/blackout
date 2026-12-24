@@ -160,7 +160,8 @@ class Lab:
         else:
             files = {p: case.fill(t, node) for p, t in case.files.items()}
             command, memory = [case.fill(c, node) for c in case.command], case.memory_mb
-        env = {"BLACKOUT_NODE": json.dumps({"inner": case.inner(node), "block": BLOCK, "files": files, "user": "" if node == CLIENT else self.user})}
+        env = {"BLACKOUT_NODE": json.dumps({"inner": case.inner(node), "block": BLOCK, "files": files, "user": "" if node == CLIENT else self.user,
+                                            "lazy": case.lazy and node != CLIENT})}
         return {"command": [AGENT], "args": ["run", *command], "user": "root", "env": env, "memory": memory * virtax.MiB}
 
     async def boot(self) -> Running:

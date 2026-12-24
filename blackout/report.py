@@ -141,6 +141,8 @@ def table(run: dict) -> str:
     else:
         out.append(f"  frozen after {listed([acked[m] for m in sorted(acked)] or ['?'])} acknowledged writes"
                    + (f", at {len(acked)} moments of one run" if len(acked) > 1 else ""))
+    if run.get("no_writeback"):
+        out.append("  the kernels wrote nothing to disk by themselves: what the database had not flushed is gone after a power cut")
     if back := run["disks_back_seconds"]:
         out.append(f"  a server that loses power also finds its disk {back:g} s back in time")
     rows = {w: rs for w, rs in groups.items() if len(groups) <= 16 or worst(rs) != "kept"}  # what went well can be many

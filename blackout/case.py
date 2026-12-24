@@ -33,6 +33,7 @@ class Case:
     stalled_seconds: float = 0
     add: dict[str, Path] = field(default_factory=dict)
     secret: tuple[str, ...] = field(default=())
+    lazy: bool = False  # the servers' kernels write nothing to disk by themselves; the run says so, not the case's file
     calls: dict[str, Any] = field(default_factory=dict)
 
     @property

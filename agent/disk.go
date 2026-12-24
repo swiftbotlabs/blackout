@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 	"strings"
 	"sync"
 	"time"
@@ -18,6 +19,26 @@ type disk struct {
 	done    string        // how many writes were done at the last look
 	since   time.Time     // since when writes have been on their way and none was done
 	longest time.Duration // the longest time that lasted
+}
+
+// flushedOnly makes the kernel keep in memory what no program asked it to flush. By itself it writes changed files out
+// after half a minute, and the file system's journal every five seconds. So a missing flush goes unnoticed, unless the
+// power goes in time.
+func flushedOnly() error {
+	if err := writeNothingUnasked("/proc/sys/vm"); err != nil {
+		return err
+	}
+	return unix.Mount("", "/", "", unix.MS_REMOUNT, "commit=86400")
+}
+
+func writeNothingUnasked(settings string) error {
+	for name, value := range map[string]string{"dirty_writeback_centisecs": "0", "dirty_expire_centisecs": "8640000",
+		"dirty_background_ratio": "80", "dirty_ratio": "90"} {
+		if err := os.WriteFile(filepath.Join(settings, name), []byte(value), 0o644); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func (d *disk) watch() {

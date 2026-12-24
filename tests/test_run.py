@@ -179,7 +179,7 @@ class Model:
 class Runs(unittest.TestCase):
     def go(self, model, case="nats-default", **args):
         """One run of a case with three servers, in no time. Returns its exit code and its result."""
-        args = {"only": None, "parallel": 2, "moments": 1, "between": 1, "times": 1, "add": [], "disks_back": None, "careless": None, "then": None,
+        args = {"only": None, "parallel": 2, "moments": 1, "between": 1, "times": 1, "add": [], "disks_back": None, "careless": None, "then": None, "no_writeback": False,
                 "hold": False, "again": None, "keep": False, "out": str(self.at / "out.json"), "agent": __file__} | args
         sleep = asyncio.sleep
         with (mock.patch("virtax.AsyncClient", lambda: model), mock.patch("asyncio.sleep", lambda _: sleep(0)),
@@ -412,6 +412,23 @@ class Runs(unittest.TestCase):
             (self.at / "other.json").write_text(text)
             with self.subTest(text), self.assertRaisesRegex(ValueError, "is not a result of blackout"):
                 report.read(str(self.at / "other.json"))
+
+    def test_a_server_that_comes_back_has_the_same_kernel_again(self):
+        model, found, lazy = Model(), str(self.at / "found.json"), []
+        create = model.machine.create
+
+        async def noted(start, name, env=None, **more):
+            if "BLACKOUT_NODE" in (env or {}):  # a fork has the kernel of its source, and is told nothing
+                lazy.append((name.split("-")[-1], json.loads(env["BLACKOUT_NODE"])["lazy"]))
+            return await create(start, name=name, env=env, **more)
+        model.machine.create = noted
+        _, first = self.go(model, hold=True, out=found, only="XKK", no_writeback=True)
+        self.assertEqual(sorted(lazy), [("client", False), ("n1", True), ("n1", True), ("n2", True), ("n3", True)])
+        _, again = self.go(model, again=found, only="KXK")
+        self.assertEqual(lazy[-1], ("n2", True))
+        for result in first, again:
+            self.assertIn("the kernels wrote nothing to disk by themselves", report.table(result))
+        self.assertNotIn("by themselves", report.table(self.go(model, only="KKK")[1]))
 
     def test_disks_from_before_the_freeze_lose_more(self):
         _, result = self.go(Model(), disks_back=5, only="BBB")

@@ -1,0 +1,946 @@
+{
+ "run": "nats-default-1224-081734-4f37",
+ "case": "nats-default",
+ "image": "docker.io/library/nats:2.12.15-alpine",
+ "servers": 3,
+ "at": "2026-12-24T08:17:34Z",
+ "virtax": {
+  "build": "f4b34be023851dd2",
+  "sdk": "0.1.19"
+ },
+ "behind": [],
+ "added": {},
+ "careless_ms": null,
+ "disks_back_seconds": null,
+ "added_after_a_cut": {},
+ "then_seconds": null,
+ "instants": [
+  {
+   "moment": 1,
+   "after": "",
+   "stalled": [],
+   "all_paused_after_ms": 29.1,
+   "all_captured_after_ms": 8.1,
+   "all_ready_after_ms": 2205.9,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "moment": 2,
+   "after": "",
+   "stalled": [],
+   "all_paused_after_ms": 33.9,
+   "all_captured_after_ms": 5.0,
+   "all_ready_after_ms": 447.7,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "moment": 3,
+   "after": "",
+   "stalled": [],
+   "all_paused_after_ms": 28.4,
+   "all_captured_after_ms": 9.3,
+   "all_ready_after_ms": 498.9,
+   "directions_checked": 12,
+   "orphans": []
+  }
+ ],
+ "planned": 24,
+ "results": [
+  {
+   "future": "KKK",
+   "moment": 1,
+   "acked": 4860,
+   "answered_after_seconds": 6.887967093,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 2,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 0,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "apart_ms": 4921,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 0,
+    "n3": 0
+   }
+  },
+  {
+   "future": "KKK",
+   "moment": 2,
+   "acked": 5567,
+   "answered_after_seconds": 15.750018439,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 2,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 0,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 5,
+   "apart_ms": 3596,
+   "disk_waited_ms": {
+    "n1": 1,
+    "n2": 1,
+    "n3": 0
+   }
+  },
+  {
+   "future": "KKK",
+   "moment": 3,
+   "acked": 6161,
+   "answered_after_seconds": 8.277332109,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 2,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 4,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "apart_ms": 6363,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 0,
+    "n3": 0
+   }
+  },
+  {
+   "future": "XKK",
+   "moment": 1,
+   "acked": 4860,
+   "answered_after_seconds": 9.995470491,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 3,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 0,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "apart_ms": 2555,
+   "disk_waited_ms": {
+    "n1": 3,
+    "n2": 3,
+    "n3": 0
+   }
+  },
+  {
+   "future": "XKK",
+   "moment": 2,
+   "acked": 5567,
+   "answered_after_seconds": 3.8612348340000002,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 4,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 0,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "apart_ms": 1486,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 0,
+    "n3": 0
+   }
+  },
+  {
+   "future": "XKK",
+   "moment": 3,
+   "acked": 6161,
+   "answered_after_seconds": 12.37339068,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 2,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 0,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "apart_ms": 1215,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 0,
+    "n3": 1
+   }
+  },
+  {
+   "future": "KXK",
+   "moment": 1,
+   "acked": 4860,
+   "answered_after_seconds": 2.654509073,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 2,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 4,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "apart_ms": 2142,
+   "disk_waited_ms": {
+    "n1": 1,
+    "n2": 0,
+    "n3": 0
+   }
+  },
+  {
+   "future": "KXK",
+   "moment": 2,
+   "acked": 5567,
+   "answered_after_seconds": 5.936340131,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 3,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 4,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "apart_ms": 569,
+   "disk_waited_ms": {
+    "n1": 2,
+    "n2": 1,
+    "n3": 0
+   }
+  },
+  {
+   "future": "KXK",
+   "moment": 3,
+   "acked": 6161,
+   "answered_after_seconds": 9.803629715,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 2,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 4,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "apart_ms": 1349,
+   "disk_waited_ms": {
+    "n1": 1,
+    "n2": 0,
+    "n3": 0
+   }
+  },
+  {
+   "future": "KKX",
+   "moment": 1,
+   "acked": 4860,
+   "answered_after_seconds": 5.782769658,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 2,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 4,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "apart_ms": 2403,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 0,
+    "n3": 0
+   }
+  },
+  {
+   "future": "KKX",
+   "moment": 2,
+   "acked": 5567,
+   "answered_after_seconds": 2.59019667,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 2,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 4,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "apart_ms": 513,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 1,
+    "n3": 0
+   }
+  },
+  {
+   "future": "KKX",
+   "moment": 3,
+   "acked": 6161,
+   "answered_after_seconds": 8.751435476,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 2,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 4,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "apart_ms": 1328,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 0,
+    "n3": 0
+   }
+  },
+  {
+   "future": "XXK",
+   "moment": 1,
+   "acked": 4860,
+   "answered_after_seconds": 11.877282897,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 2,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 0,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "apart_ms": null,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 0,
+    "n3": 0
+   }
+  },
+  {
+   "future": "XXK",
+   "moment": 2,
+   "acked": 5567,
+   "answered_after_seconds": 24.084686781,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 2,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 0,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "apart_ms": null,
+   "disk_waited_ms": {
+    "n1": 1,
+    "n2": 0,
+    "n3": 1
+   }
+  },
+  {
+   "future": "XXK",
+   "moment": 3,
+   "acked": 6161,
+   "answered_after_seconds": 21.321719462,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 2,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 0,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "apart_ms": null,
+   "disk_waited_ms": {
+    "n1": 2,
+    "n2": 1,
+    "n3": 0
+   }
+  },
+  {
+   "future": "XKX",
+   "moment": 1,
+   "acked": 4860,
+   "answered_after_seconds": 10.163820101,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 5,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 0,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "apart_ms": null,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 0,
+    "n3": 2
+   }
+  },
+  {
+   "future": "XKX",
+   "moment": 2,
+   "acked": 5567,
+   "answered_after_seconds": 23.880302287,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 2,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 0,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "apart_ms": null,
+   "disk_waited_ms": {
+    "n1": 2,
+    "n2": 0,
+    "n3": 1
+   }
+  },
+  {
+   "future": "XKX",
+   "moment": 3,
+   "acked": 6161,
+   "answered_after_seconds": 22.023301871,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 3,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 0,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "apart_ms": null,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 0,
+    "n3": 0
+   }
+  },
+  {
+   "future": "KXX",
+   "moment": 1,
+   "acked": 4860,
+   "answered_after_seconds": 19.892892082,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 4,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 4,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "apart_ms": null,
+   "disk_waited_ms": {
+    "n1": 3,
+    "n2": 0,
+    "n3": 108
+   }
+  },
+  {
+   "future": "KXX",
+   "moment": 2,
+   "acked": 5567,
+   "answered_after_seconds": 20.391063575,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 4,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 4,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "apart_ms": null,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 0,
+    "n3": 0
+   }
+  },
+  {
+   "future": "KXX",
+   "moment": 3,
+   "acked": 6161,
+   "answered_after_seconds": 19.256194465,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 3,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 4,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "apart_ms": null,
+   "disk_waited_ms": {
+    "n1": 12,
+    "n2": 0,
+    "n3": 0
+   }
+  },
+  {
+   "future": "XXX",
+   "moment": 1,
+   "acked": 4860,
+   "answered_after_seconds": 13.051440126,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 1,
+     "more": 72
+    }
+   },
+   "holes": false,
+   "lost": 2184,
+   "lost_span_seconds": 27.25202747,
+   "reads": 91,
+   "sample": [
+    "w0-0000670",
+    "w0-0000671",
+    "w0-0000672"
+   ],
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 0,
+   "verdict": "lost",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "apart_ms": null,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 2,
+    "n3": 0
+   },
+   "servers_said": {
+    "n1": "[8] 2026/12/24 08:25:24.501813 [INF] Starting nats-server\n[8] 2026/12/24 08:25:24.511017 [INF]   Version:  2.12.15\n[8] 2026/12/24 08:25:24.511023 [INF]   Git:      [8460a42]\n[8] 2026/12/24 08:25:24.511361 [INF]   Cluster:  c\n[8] 2026/12/24 08:25:24.511364 [INF]   Name:     n1\n[8] 2026/12/24 08:25:24.511368 [INF]   Node:     fjFyEjc1\n[8] 2026/12/24 08:25:24.511374 [INF]   ID:       NBQO6NQAY7EW2CZ5SDU5LGNGWTR7ZSPBRLBIFXB62YO5RM2Z3NKKUD6F\n[8] 2026/12/24 08:25:24.518271 [INF] Using configuration file: /blackout/nats.conf (sha256:acf31fc9c8ed94f76fa9dab0dc65e49c6f93a13d36acc7b1fd50573fe56e06ef)\n[8] 2026/12/24 08:25:24.636111 [INF] Starting JetStream\n[8] 2026/12/24 08:25:24.662761 [INF]     _ ___ _____ ___ _____ ___ ___   _   __  __\n[8] 2026/12/24 08:25:24.663024 [INF]  _ | | __|_   _/ __|_   _| _ \\ __| /_\\ |  \\/  |\n[8] 2026/12/24 08:25:24.664958 [INF] | || | _|  | | \\__ \\ | | |   / _| / _ \\| |\\/| |\n[8] 2026/12/24 08:25:24.665252 [INF]  \\__/|___| |_| |___/ |_| |_|_\\___/_/ \\_\\_|  |_|\n[8] 2026/12/24 08:25:24.665678 [INF] \n[8] 2026/12/24 08:25:24.665761 [INF]          https://docs.nats.io/jetstream\n[8] 2026/12/24 08:25:24.666338 [INF] \n[8] 2026/12/24 08:25:24.666783 [INF] ---------------- JETSTREAM ----------------\n[8] 2026/12/24 08:25:24.667735 [INF]   Strict:          true\n[8] 2026/12/24 08:25:24.670028 [INF]   Max Memory:      30.52 MB\n[8] 2026/12/24 08:25:24.670265 [INF]   Max Storage:     953.67 MB\n[8] 2026/12/24 08:25:24.670659 [INF]   Store Directory: \"/data/jetstream\"\n[8] 2026/12/24 08:25:24.670842 [INF]   API Level:       3\n[8] 2026/12/24 08:25:24.671287 [INF] -------------------------------------------\n[8] 2026/12/24 08:25:24.831063 [INF]   Starting restore for stream '$G > LEDGER'\n[8] 2026/12/24 08:25:25.098043 [INF]   Restored 2,676 messages for stream '$G > LEDGER' in 266ms\n[8] 2026/12/24 08:25:25.101713 [INF] Starting JetStream cluster\n[8] 2026/12/24 08:25:25.102084 [INF] Creating JetStream metadata controller\n[8] 2026/12/24 08:25:25.104337 [WRN] Filestore [_meta_] Stream state too short (0 bytes)\n[8] 2026/12/24 08:25:25.104736 [WRN] Filestore [_meta_] Recovering stream state from index errored: corrupt state file\n[8] 2026/12/24 08:25:25.123866 [INF] JetStream cluster recovering state\n[8] 2026/12/24 08:25:25.248055 [INF] Took 611.553ms to start JetStream\n[8] 2026/12/24 08:25:25.501312 [INF] Listening for client connections on 0.0.0.0:4222\n[8] 2026/12/24 08:25:25.529506 [INF] Server is ready\n[8] 2026/12/24 08:25:25.551502 [INF] Cluster name is c\n[8] 2026/12/24 08:25:25.551855 [INF] Listening for route connections on 0.0.0.0:6222\n[8] 2026/12/24 08:25:25.646884 [WRN] Waiting for routing to be established...\n[8] 2026/12/24 08:25:25.657783 [INF] 10.200.0.1:6222 - rid:11 - Route connection created\n[8] 2026/12/24 08:25:25.699163 [ERR] Error trying to connect to route (attempt 1): dial tcp 10.200.0.3:6222: connect: connection refused\n[8] 2026/12/24 08:25:25.703569 [ERR] Error trying to connect to route (attempt 1): dial tcp 10.200.0.3:6222: connect: connection refused\n[8] 2026/12/24 08:25:25.725289 [INF] 10.200.0.1:39400 - rid:12 - Route connection created\n[8] 2026/12/24 08:25:25.733978 [INF] 10.200.0.2:6222 - rid:13 - Route connection created\n[8] 2026/12/24 08:25:25.764541 [INF] 10.200.0.2:6222 - rid:14 - Route connection created\n[8] 2026/12/24 08:25:25.833328 [INF] 10.200.0.1:6222 - rid:11 - Router connection closed: Duplicate Route\n[8] 2026/12/24 08:25:25.840547 [INF] 10.200.0.1:39400 - rid:12 - Router connection closed: Client Closed\n[8] 2026/12/24 08:25:25.848836 [INF] 10.200.0.1:39398 - rid:15 - Route connection created\n[8] 2026/12/24 08:25:25.859788 [INF] 10.200.0.1:6222 - rid:16 - Route connection created\n[8] 2026/12/24 08:25:26.009749 [INF] 10.200.0.3:35264 - rid:17 - Route connection created\n[8] 2026/12/24 08:25:26.019046 [INF] 10.200.0.1:6222 - rid:16 - Router connection closed: Duplicate Route\n[8] 2026/12/24 08:25:26.021935 [INF] 10.200.0.1:39398 - rid:15 - Router connection closed: Client Closed\n[8] 2026/12/24 08:25:26.039902 [INF] 10.200.0.3:35268 - rid:18 - Route connection created\n[8] 2026/12/24 08:25:26.066987 [INF] 10.200.0.2:6222 - rid:19 - Route connection created\n[8] 2026/12/24 08:25:26.257881 [INF] 10.200.0.3:35270 - rid:20 - Route connection created\n[8] 2026/12/24 08:25:26.270769 [INF] 10.200.0.2:6222 - rid:21 - Route connection created\n[8] 2026/12/24 08:25:26.287323 [INF] 10.200.0.3:35286 - rid:22 - Route connection created\n[8] 2026/12/24 08:25:26.477351 [INF] 10.200.0.2:47124 - rid:24 - Route connection created\n[8] 2026/12/24 08:25:26.517955 [INF] 10.200.0.2:47108 - rid:25 - Route connection created\n[8] 2026/12/24 08:25:26.592367 [INF] 10.200.0.2:47108 - rid:25 - Router connection closed: Client Closed\n[8] 2026/12/24 08:25:26.624063 [INF] 10.200.0.2:47124 - rid:24 - Router connection closed: Client Closed\n[8] 2026/12/24 08:25:26.870916 [INF] 10.200.0.3:6222 - rid:26 - Route connection created\n[8] 2026/12/24 08:25:26.884840 [INF] 10.200.0.3:6222 - rid:27 - Route connection created\n[8] 2026/12/24 08:25:26.910823 [INF] 10.200.0.3:6222 - rid:27 - Router connection closed: Duplicate Route - Remote: n3\n[8] 2026/12/24 08:25:26.933781 [INF] 10.200.0.3:6222 - rid:26 - Router connection closed: Duplicate Route - Remote: n3\n[8] 2026/12/24 08:25:27.285799 [WRN] JetStream has not established contact with a meta leader\n[8] 2026/12/24 08:25:30.279175 [INF] JetStream cluster new metadata leader: n3/c\n[8] 2026/12/24 08:25:33.656944 [INF] JetStream cluster new stream leader for '$G > LEDGER'\n",
+    "n2": "[8] 2026/12/24 08:25:24.386066 [INF] Starting nats-server\n[8] 2026/12/24 08:25:24.392034 [INF]   Version:  2.12.15\n[8] 2026/12/24 08:25:24.392039 [INF]   Git:      [8460a42]\n[8] 2026/12/24 08:25:24.393062 [INF]   Cluster:  c\n[8] 2026/12/24 08:25:24.393364 [INF]   Name:     n2\n[8] 2026/12/24 08:25:24.393395 [INF]   Node:     44jzkV9D\n[8] 2026/12/24 08:25:24.393717 [INF]   ID:       NBP67MNRLNPQEHEAS452M2KDHGBDJ4TAGHS3PJCAYY2Q4BMDT3THRQOU\n[8] 2026/12/24 08:25:24.397021 [INF] Using configuration file: /blackout/nats.conf (sha256:f611f97e424c51c957f0ecb51a8f0d35777b1b7bc04338ad6dfca3675ce4a7f8)\n[8] 2026/12/24 08:25:24.517840 [INF] Starting JetStream\n[8] 2026/12/24 08:25:24.528399 [INF]     _ ___ _____ ___ _____ ___ ___   _   __  __\n[8] 2026/12/24 08:25:24.528950 [INF]  _ | | __|_   _/ __|_   _| _ \\ __| /_\\ |  \\/  |\n[8] 2026/12/24 08:25:24.529016 [INF] | || | _|  | | \\__ \\ | | |   / _| / _ \\| |\\/| |\n[8] 2026/12/24 08:25:24.529318 [INF]  \\__/|___| |_| |___/ |_| |_|_\\___/_/ \\_\\_|  |_|\n[8] 2026/12/24 08:25:24.529322 [INF] \n[8] 2026/12/24 08:25:24.529324 [INF]          https://docs.nats.io/jetstream\n[8] 2026/12/24 08:25:24.529326 [INF] \n[8] 2026/12/24 08:25:24.529327 [INF] ---------------- JETSTREAM ----------------\n[8] 2026/12/24 08:25:24.529329 [INF]   Strict:          true\n[8] 2026/12/24 08:25:24.530010 [INF]   Max Memory:      30.52 MB\n[8] 2026/12/24 08:25:24.530014 [INF]   Max Storage:     953.67 MB\n[8] 2026/12/24 08:25:24.530016 [INF]   Store Directory: \"/data/jetstream\"\n[8] 2026/12/24 08:25:24.530018 [INF]   API Level:       3\n[8] 2026/12/24 08:25:24.530033 [INF] -------------------------------------------\n[8] 2026/12/24 08:25:24.685099 [INF]   Starting restore for stream '$G > LEDGER'\n[8] 2026/12/24 08:25:24.893652 [INF]   Restored 2,656 messages for stream '$G > LEDGER' in 207ms\n[8] 2026/12/24 08:25:24.896391 [INF] Starting JetStream cluster\n[8] 2026/12/24 08:25:24.896738 [INF] Creating JetStream metadata controller\n[8] 2026/12/24 08:25:24.898631 [WRN] Filestore [_meta_] Stream state too short (0 bytes)\n[8] 2026/12/24 08:25:24.899071 [WRN] Filestore [_meta_] Recovering stream state from index errored: corrupt state file\n[8] 2026/12/24 08:25:24.918546 [INF] JetStream cluster recovering state\n[8] 2026/12/24 08:25:25.004731 [INF] Took 485.83321ms to start JetStream\n[8] 2026/12/24 08:25:25.177648 [WRN] Waiting for routing to be established...\n[8] 2026/12/24 08:25:25.211053 [INF] Listening for client connections on 0.0.0.0:4222\n[8] 2026/12/24 08:25:25.261413 [INF] Server is ready\n[8] 2026/12/24 08:25:25.272635 [INF] Cluster name is c\n[8] 2026/12/24 08:25:25.272685 [INF] Listening for route connections on 0.0.0.0:6222\n[8] 2026/12/24 08:25:25.384926 [INF] 10.200.0.2:6222 - rid:11 - Route connection created\n[8] 2026/12/24 08:25:25.420418 [ERR] Error trying to connect to route (attempt 1): dial tcp 10.200.0.1:6222: connect: connection refused\n[8] 2026/12/24 08:25:25.429636 [ERR] Error trying to connect to route (attempt 1): dial tcp 10.200.0.1:6222: connect: connection refused\n[8] 2026/12/24 08:25:25.429652 [ERR] Error trying to connect to route (attempt 1): dial tcp 10.200.0.3:6222: connect: connection refused\n[8] 2026/12/24 08:25:25.429669 [ERR] Error trying to connect to route (attempt 1): dial tcp 10.200.0.3:6222: connect: connection refused\n[8] 2026/12/24 08:25:25.459349 [INF] 10.200.0.2:59938 - rid:12 - Route connection created\n[8] 2026/12/24 08:25:25.473647 [INF] 10.200.0.2:6222 - rid:13 - Route connection created\n[8] 2026/12/24 08:25:25.482759 [INF] 10.200.0.2:59936 - rid:14 - Route connection created\n[8] 2026/12/24 08:25:25.526723 [INF] 10.200.0.2:6222 - rid:13 - Router connection closed: Duplicate Route\n[8] 2026/12/24 08:25:25.535905 [INF] 10.200.0.2:59936 - rid:14 - Router connection closed: Client Closed\n[8] 2026/12/24 08:25:25.536495 [INF] 10.200.0.2:6222 - rid:11 - Router connection closed: Duplicate Route\n[8] 2026/12/24 08:25:25.537424 [INF] 10.200.0.2:59938 - rid:12 - Router connection closed: Client Closed\n[8] 2026/12/24 08:25:25.692588 [INF] 10.200.0.1:46044 - rid:15 - Route connection created\n[8] 2026/12/24 08:25:25.696415 [INF] 10.200.0.1:46032 - rid:16 - Route connection created\n[8] 2026/12/24 08:25:25.840494 [INF] 10.200.0.3:49112 - rid:17 - Route connection created\n[8] 2026/12/24 08:25:25.858311 [INF] 10.200.0.3:49106 - rid:18 - Route connection created\n[8] 2026/12/24 08:25:26.034773 [INF] 10.200.0.1:46050 - rid:19 - Route connection created\n[8] 2026/12/24 08:25:26.056368 [INF] 10.200.0.3:49128 - rid:20 - Route connection created\n[8] 2026/12/24 08:25:26.184628 [INF] 10.200.0.3:49132 - rid:21 - Route connection created\n[8] 2026/12/24 08:25:26.231821 [INF] 10.200.0.1:46060 - rid:22 - Route connection created\n[8] 2026/12/24 08:25:26.493802 [INF] 10.200.0.1:6222 - rid:24 - Route connection created\n[8] 2026/12/24 08:25:26.598599 [INF] 10.200.0.1:6222 - rid:24 - Router connection closed: Duplicate Route - Remote: n1\n[8] 2026/12/24 08:25:26.598755 [INF] 10.200.0.1:6222 - rid:25 - Route connection created\n[8] 2026/12/24 08:25:26.632739 [INF] 10.200.0.1:6222 - rid:25 - Router connection closed: Duplicate Route - Remote: n1\n[8] 2026/12/24 08:25:26.638666 [INF] 10.200.0.3:6222 - rid:26 - Route connection created\n[8] 2026/12/24 08:25:26.649422 [INF] 10.200.0.3:6222 - rid:27 - Route connection created\n[8] 2026/12/24 08:25:26.671485 [INF] 10.200.0.3:6222 - rid:26 - Router connection closed: Duplicate Route - Remote: n3\n[8] 2026/12/24 08:25:26.758019 [INF] 10.200.0.3:6222 - rid:27 - Router connection closed: Duplicate Route - Remote: n3\n[8] 2026/12/24 08:25:27.337743 [WRN] JetStream has not established contact with a meta leader\n[8] 2026/12/24 08:25:30.278728 [INF] JetStream cluster new metadata leader: n3/c\n",
+    "n3": "[9] 2026/12/24 08:25:24.612695 [INF] Starting nats-server\n[9] 2026/12/24 08:25:24.621433 [INF]   Version:  2.12.15\n[9] 2026/12/24 08:25:24.622194 [INF]   Git:      [8460a42]\n[9] 2026/12/24 08:25:24.622611 [INF]   Cluster:  c\n[9] 2026/12/24 08:25:24.622615 [INF]   Name:     n3\n[9] 2026/12/24 08:25:24.622633 [INF]   Node:     BXScrY9i\n[9] 2026/12/24 08:25:24.622635 [INF]   ID:       NDWWKFJ63QQELPXAJUBOET23COM7BAS55IVG6TXN4WTEHDI7RSPV5UDY\n[9] 2026/12/24 08:25:24.637763 [INF] Using configuration file: /blackout/nats.conf (sha256:a8821bfaacc92b02880e82515b90d93ee4a11925b4248f2930a7c096fe52cbf5)\n[9] 2026/12/24 08:25:24.761354 [INF] Starting JetStream\n[9] 2026/12/24 08:25:24.786265 [INF]     _ ___ _____ ___ _____ ___ ___   _   __  __\n[9] 2026/12/24 08:25:24.786590 [INF]  _ | | __|_   _/ __|_   _| _ \\ __| /_\\ |  \\/  |\n[9] 2026/12/24 08:25:24.800916 [INF] | || | _|  | | \\__ \\ | | |   / _| / _ \\| |\\/| |\n[9] 2026/12/24 08:25:24.818150 [INF]  \\__/|___| |_| |___/ |_| |_|_\\___/_/ \\_\\_|  |_|\n[9] 2026/12/24 08:25:24.818798 [INF] \n[9] 2026/12/24 08:25:24.820429 [INF]          https://docs.nats.io/jetstream\n[9] 2026/12/24 08:25:24.820741 [INF] \n[9] 2026/12/24 08:25:24.820745 [INF] ---------------- JETSTREAM ----------------\n[9] 2026/12/24 08:25:24.820747 [INF]   Strict:          true\n[9] 2026/12/24 08:25:24.825243 [INF]   Max Memory:      30.52 MB\n[9] 2026/12/24 08:25:24.826141 [INF]   Max Storage:     953.67 MB\n[9] 2026/12/24 08:25:24.827210 [INF]   Store Directory: \"/data/jetstream\"\n[9] 2026/12/24 08:25:24.827245 [INF]   API Level:       3\n[9] 2026/12/24 08:25:24.827321 [INF] -------------------------------------------\n[9] 2026/12/24 08:25:24.987440 [INF]   Starting restore for stream '$G > LEDGER'\n[9] 2026/12/24 08:25:25.251035 [INF]   Restored 2,748 messages for stream '$G > LEDGER' in 262ms\n[9] 2026/12/24 08:25:25.254903 [INF] Starting JetStream cluster\n[9] 2026/12/24 08:25:25.256221 [INF] Creating JetStream metadata controller\n[9] 2026/12/24 08:25:25.268136 [WRN] Filestore [_meta_] Stream state too short (0 bytes)\n[9] 2026/12/24 08:25:25.269213 [WRN] Filestore [_meta_] Recovering stream state from index errored: corrupt state file\n[9] 2026/12/24 08:25:25.277805 [INF] JetStream cluster recovering state\n[9] 2026/12/24 08:25:25.382396 [INF] Took 621.01435ms to start JetStream\n[9] 2026/12/24 08:25:25.618440 [WRN] Waiting for routing to be established...\n[9] 2026/12/24 08:25:25.672229 [INF] Listening for client connections on 0.0.0.0:4222\n[9] 2026/12/24 08:25:25.709208 [INF] Server is ready\n[9] 2026/12/24 08:25:25.720375 [INF] Cluster name is c\n[9] 2026/12/24 08:25:25.720450 [INF] Listening for route connections on 0.0.0.0:6222\n[9] 2026/12/24 08:25:25.823293 [INF] 10.200.0.3:6222 - rid:11 - Route connection created\n[9] 2026/12/24 08:25:25.844851 [INF] 10.200.0.3:6222 - rid:12 - Route connection created\n[9] 2026/12/24 08:25:25.905735 [INF] 10.200.0.3:44560 - rid:13 - Route connection created\n[9] 2026/12/24 08:25:25.908413 [INF] 10.200.0.3:44546 - rid:14 - Route connection created\n[9] 2026/12/24 08:25:25.912231 [INF] 10.200.0.1:6222 - rid:15 - Route connection created\n[9] 2026/12/24 08:25:25.937709 [INF] 10.200.0.2:6222 - rid:16 - Route connection created\n[9] 2026/12/24 08:25:25.943414 [INF] 10.200.0.2:6222 - rid:17 - Route connection created\n[9] 2026/12/24 08:25:25.982356 [INF] 10.200.0.1:6222 - rid:18 - Route connection created\n[9] 2026/12/24 08:25:25.993370 [INF] 10.200.0.3:6222 - rid:12 - Router connection closed: Duplicate Route\n[9] 2026/12/24 08:25:26.009715 [INF] 10.200.0.3:6222 - rid:11 - Router connection closed: Duplicate Route\n[9] 2026/12/24 08:25:26.010302 [INF] 10.200.0.3:44560 - rid:13 - Router connection closed: Client Closed\n[9] 2026/12/24 08:25:26.035185 [INF] 10.200.0.3:44546 - rid:14 - Router connection closed: Client Closed\n[9] 2026/12/24 08:25:26.046447 [INF] 10.200.0.2:6222 - rid:19 - Route connection created\n[9] 2026/12/24 08:25:26.169395 [INF] 10.200.0.2:6222 - rid:20 - Route connection created\n[9] 2026/12/24 08:25:26.221445 [INF] 10.200.0.1:6222 - rid:21 - Route connection created\n[9] 2026/12/24 08:25:26.297674 [INF] 10.200.0.1:6222 - rid:22 - Route connection created\n[9] 2026/12/24 08:25:26.636323 [INF] 10.200.0.2:39010 - rid:24 - Route connection created\n[9] 2026/12/24 08:25:26.646058 [INF] 10.200.0.2:38996 - rid:25 - Route connection created\n[9] 2026/12/24 08:25:26.863832 [INF] 10.200.0.2:39010 - rid:24 - Router connection closed: Client Closed\n[9] 2026/12/24 08:25:26.880143 [INF] 10.200.0.2:38996 - rid:25 - Router connection closed: Client Closed\n[9] 2026/12/24 08:25:26.885447 [INF] 10.200.0.1:42462 - rid:26 - Route connection created\n[9] 2026/12/24 08:25:26.912281 [INF] 10.200.0.1:42450 - rid:27 - Route connection created\n[9] 2026/12/24 08:25:26.927647 [INF] 10.200.0.1:42462 - rid:26 - Router connection closed: Client Closed\n[9] 2026/12/24 08:25:26.957722 [INF] 10.200.0.1:42450 - rid:27 - Router connection closed: Client Closed\n[9] 2026/12/24 08:25:27.167043 [WRN] JetStream has not established contact with a meta leader\n[9] 2026/12/24 08:25:30.278421 [INF] Self is new JetStream cluster metadata leader\n"
+   }
+  },
+  {
+   "future": "XXX",
+   "moment": 2,
+   "acked": 5567,
+   "answered_after_seconds": 21.615098843,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 1,
+     "more": 60
+    }
+   },
+   "holes": false,
+   "lost": 591,
+   "lost_span_seconds": 8.103291668,
+   "reads": 95,
+   "sample": [
+    "w0-0001245",
+    "w0-0001246",
+    "w0-0001247"
+   ],
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 0,
+   "verdict": "lost",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "apart_ms": null,
+   "disk_waited_ms": {
+    "n1": 1,
+    "n2": 0,
+    "n3": 0
+   },
+   "servers_said": {
+    "n1": "[8] 2026/12/24 08:25:43.965821 [INF] Starting nats-server\n[8] 2026/12/24 08:25:43.975418 [INF]   Version:  2.12.15\n[8] 2026/12/24 08:25:43.975423 [INF]   Git:      [8460a42]\n[8] 2026/12/24 08:25:43.985148 [INF]   Cluster:  c\n[8] 2026/12/24 08:25:43.985156 [INF]   Name:     n1\n[8] 2026/12/24 08:25:43.985160 [INF]   Node:     fjFyEjc1\n[8] 2026/12/24 08:25:43.985162 [INF]   ID:       NBEUNETU5DW5TCPTUX3UMPFDXJ6OQ2X5SWM3K6FECE2T4U56VUTDMZC3\n[8] 2026/12/24 08:25:44.031546 [INF] Using configuration file: /blackout/nats.conf (sha256:acf31fc9c8ed94f76fa9dab0dc65e49c6f93a13d36acc7b1fd50573fe56e06ef)\n[8] 2026/12/24 08:25:44.206195 [INF] Starting JetStream\n[8] 2026/12/24 08:25:44.213204 [INF]     _ ___ _____ ___ _____ ___ ___   _   __  __\n[8] 2026/12/24 08:25:44.213632 [INF]  _ | | __|_   _/ __|_   _| _ \\ __| /_\\ |  \\/  |\n[8] 2026/12/24 08:25:44.215373 [INF] | || | _|  | | \\__ \\ | | |   / _| / _ \\| |\\/| |\n[8] 2026/12/24 08:25:44.215377 [INF]  \\__/|___| |_| |___/ |_| |_|_\\___/_/ \\_\\_|  |_|\n[8] 2026/12/24 08:25:44.215379 [INF] \n[8] 2026/12/24 08:25:44.215380 [INF]          https://docs.nats.io/jetstream\n[8] 2026/12/24 08:25:44.215382 [INF] \n[8] 2026/12/24 08:25:44.215383 [INF] ---------------- JETSTREAM ----------------\n[8] 2026/12/24 08:25:44.215385 [INF]   Strict:          true\n[8] 2026/12/24 08:25:44.245265 [INF]   Max Memory:      30.52 MB\n[8] 2026/12/24 08:25:44.246253 [INF]   Max Storage:     953.67 MB\n[8] 2026/12/24 08:25:44.246259 [INF]   Store Directory: \"/data/jetstream\"\n[8] 2026/12/24 08:25:44.246265 [INF]   API Level:       3\n[8] 2026/12/24 08:25:44.246268 [INF] -------------------------------------------\n[8] 2026/12/24 08:25:44.530631 [INF]   Starting restore for stream '$G > LEDGER'\n[8] 2026/12/24 08:25:45.201312 [INF]   Restored 4,976 messages for stream '$G > LEDGER' in 669ms\n[8] 2026/12/24 08:25:45.223573 [INF] Starting JetStream cluster\n[8] 2026/12/24 08:25:45.223671 [INF] Creating JetStream metadata controller\n[8] 2026/12/24 08:25:45.271527 [INF] JetStream cluster recovering state\n[8] 2026/12/24 08:25:45.422641 [INF] Took 1.21559023s to start JetStream\n[8] 2026/12/24 08:25:45.742021 [WRN] Waiting for routing to be established...\n[8] 2026/12/24 08:25:45.836620 [INF] Listening for client connections on 0.0.0.0:4222\n[8] 2026/12/24 08:25:45.891100 [INF] Server is ready\n[8] 2026/12/24 08:25:45.909063 [INF] Cluster name is c\n[8] 2026/12/24 08:25:45.909543 [INF] Listening for route connections on 0.0.0.0:6222\n[8] 2026/12/24 08:25:46.032303 [INF] 10.200.0.1:6222 - rid:11 - Route connection created\n[8] 2026/12/24 08:25:46.068510 [ERR] Error trying to connect to route (attempt 1): dial tcp 10.200.0.3:6222: connect: connection refused\n[8] 2026/12/24 08:25:46.074575 [ERR] Error trying to connect to route (attempt 1): dial tcp 10.200.0.3:6222: connect: connection refused\n[8] 2026/12/24 08:25:46.091449 [INF] 10.200.0.1:58346 - rid:12 - Route connection created\n[8] 2026/12/24 08:25:46.100381 [INF] 10.200.0.2:6222 - rid:13 - Route connection created\n[8] 2026/12/24 08:25:46.113088 [INF] 10.200.0.1:6222 - rid:14 - Route connection created\n[8] 2026/12/24 08:25:46.147065 [INF] 10.200.0.1:6222 - rid:14 - Router connection closed: Duplicate Route\n[8] 2026/12/24 08:25:46.154058 [INF] 10.200.0.1:58346 - rid:12 - Router connection closed: Client Closed\n[8] 2026/12/24 08:25:46.164239 [INF] 10.200.0.1:58336 - rid:15 - Route connection created\n[8] 2026/12/24 08:25:46.170197 [INF] 10.200.0.2:6222 - rid:16 - Route connection created\n[8] 2026/12/24 08:25:46.199163 [INF] 10.200.0.1:6222 - rid:11 - Router connection closed: Duplicate Route\n[8] 2026/12/24 08:25:46.203605 [INF] 10.200.0.1:58336 - rid:15 - Router connection closed: Client Closed\n[8] 2026/12/24 08:25:46.254043 [INF] 10.200.0.2:6222 - rid:17 - Route connection created\n[8] 2026/12/24 08:25:46.474361 [INF] 10.200.0.2:6222 - rid:18 - Route connection created\n[8] 2026/12/24 08:25:46.547307 [INF] 10.200.0.3:45896 - rid:19 - Route connection created\n[8] 2026/12/24 08:25:46.589612 [INF] 10.200.0.3:45882 - rid:20 - Route connection created\n[8] 2026/12/24 08:25:46.745105 [INF] 10.200.0.2:55706 - rid:21 - Route connection created\n[8] 2026/12/24 08:25:46.773803 [INF] 10.200.0.2:55706 - rid:21 - Router connection closed: Client Closed\n[8] 2026/12/24 08:25:46.783819 [INF] 10.200.0.2:55716 - rid:22 - Route connection created\n[8] 2026/12/24 08:25:46.817430 [INF] 10.200.0.3:45910 - rid:23 - Route connection created\n[8] 2026/12/24 08:25:46.817860 [INF] 10.200.0.2:55716 - rid:22 - Router connection closed: Client Closed\n[8] 2026/12/24 08:25:46.921162 [INF] 10.200.0.3:45912 - rid:24 - Route connection created\n[8] 2026/12/24 08:25:47.121548 [INF] 10.200.0.3:6222 - rid:26 - Route connection created\n[8] 2026/12/24 08:25:47.134835 [INF] 10.200.0.3:6222 - rid:26 - Router connection closed: Duplicate Route - Remote: n3\n[8] 2026/12/24 08:25:47.171336 [INF] 10.200.0.3:6222 - rid:27 - Route connection created\n[8] 2026/12/24 08:25:47.187024 [INF] 10.200.0.3:6222 - rid:27 - Router connection closed: Duplicate Route - Remote: n3\n[8] 2026/12/24 08:25:48.117242 [WRN] JetStream has not established contact with a meta leader\n[8] 2026/12/24 08:25:51.366052 [INF] JetStream cluster new metadata leader: n2/c\n[8] 2026/12/24 08:25:56.579401 [INF] JetStream cluster new stream leader for '$G > LEDGER'\n",
+    "n2": "[8] 2026/12/24 08:25:43.761025 [INF] Starting nats-server\n[8] 2026/12/24 08:25:43.766716 [INF]   Version:  2.12.15\n[8] 2026/12/24 08:25:43.766720 [INF]   Git:      [8460a42]\n[8] 2026/12/24 08:25:43.779639 [INF]   Cluster:  c\n[8] 2026/12/24 08:25:43.779650 [INF]   Name:     n2\n[8] 2026/12/24 08:25:43.779654 [INF]   Node:     44jzkV9D\n[8] 2026/12/24 08:25:43.779656 [INF]   ID:       NDY4OUE2BFZD6QCMVKR7RTI2UVCBRFNGSXLK3GF6U7AQ5MP5YI7WIZUK\n[8] 2026/12/24 08:25:43.795150 [INF] Using configuration file: /blackout/nats.conf (sha256:f611f97e424c51c957f0ecb51a8f0d35777b1b7bc04338ad6dfca3675ce4a7f8)\n[8] 2026/12/24 08:25:43.998374 [INF] Starting JetStream\n[8] 2026/12/24 08:25:44.033234 [INF]     _ ___ _____ ___ _____ ___ ___   _   __  __\n[8] 2026/12/24 08:25:44.034982 [INF]  _ | | __|_   _/ __|_   _| _ \\ __| /_\\ |  \\/  |\n[8] 2026/12/24 08:25:44.038254 [INF] | || | _|  | | \\__ \\ | | |   / _| / _ \\| |\\/| |\n[8] 2026/12/24 08:25:44.039098 [INF]  \\__/|___| |_| |___/ |_| |_|_\\___/_/ \\_\\_|  |_|\n[8] 2026/12/24 08:25:44.039103 [INF] \n[8] 2026/12/24 08:25:44.039105 [INF]          https://docs.nats.io/jetstream\n[8] 2026/12/24 08:25:44.039124 [INF] \n[8] 2026/12/24 08:25:44.039126 [INF] ---------------- JETSTREAM ----------------\n[8] 2026/12/24 08:25:44.039128 [INF]   Strict:          true\n[8] 2026/12/24 08:25:44.042053 [INF]   Max Memory:      30.52 MB\n[8] 2026/12/24 08:25:44.043212 [INF]   Max Storage:     953.67 MB\n[8] 2026/12/24 08:25:44.043247 [INF]   Store Directory: \"/data/jetstream\"\n[8] 2026/12/24 08:25:44.044705 [INF]   API Level:       3\n[8] 2026/12/24 08:25:44.044711 [INF] -------------------------------------------\n[8] 2026/12/24 08:25:44.300652 [INF]   Starting restore for stream '$G > LEDGER'\n[8] 2026/12/24 08:25:44.643198 [INF]   Restored 4,968 messages for stream '$G > LEDGER' in 340ms\n[8] 2026/12/24 08:25:44.651653 [INF] Starting JetStream cluster\n[8] 2026/12/24 08:25:44.651750 [INF] Creating JetStream metadata controller\n[8] 2026/12/24 08:25:44.656759 [WRN] Filestore [_meta_] Stream state too short (0 bytes)\n[8] 2026/12/24 08:25:44.660742 [WRN] Filestore [_meta_] Recovering stream state from index errored: corrupt state file\n[8] 2026/12/24 08:25:44.689176 [INF] JetStream cluster recovering state\n[8] 2026/12/24 08:25:44.814740 [INF] Took 816.017809ms to start JetStream\n[8] 2026/12/24 08:25:45.147176 [WRN] Waiting for routing to be established...\n[8] 2026/12/24 08:25:45.266975 [INF] Listening for client connections on 0.0.0.0:4222\n[8] 2026/12/24 08:25:45.370167 [INF] Server is ready\n[8] 2026/12/24 08:25:45.379187 [INF] Cluster name is c\n[8] 2026/12/24 08:25:45.379237 [INF] Listening for route connections on 0.0.0.0:6222\n[8] 2026/12/24 08:25:45.649588 [INF] 10.200.0.2:6222 - rid:11 - Route connection created\n[8] 2026/12/24 08:25:45.659339 [ERR] Error trying to connect to route (attempt 1): dial tcp 10.200.0.1:6222: connect: connection refused\n[8] 2026/12/24 08:25:45.661943 [ERR] Error trying to connect to route (attempt 1): dial tcp 10.200.0.3:6222: connect: connection refused\n[8] 2026/12/24 08:25:45.679288 [ERR] Error trying to connect to route (attempt 1): dial tcp 10.200.0.3:6222: connect: connection refused\n[8] 2026/12/24 08:25:45.685706 [ERR] Error trying to connect to route (attempt 1): dial tcp 10.200.0.1:6222: connect: connection refused\n[8] 2026/12/24 08:25:45.705637 [INF] 10.200.0.2:35128 - rid:12 - Route connection created\n[8] 2026/12/24 08:25:45.713568 [INF] 10.200.0.2:6222 - rid:13 - Route connection created\n[8] 2026/12/24 08:25:45.732389 [INF] 10.200.0.2:35132 - rid:14 - Route connection created\n[8] 2026/12/24 08:25:45.742019 [INF] 10.200.0.2:6222 - rid:13 - Router connection closed: Duplicate Route\n[8] 2026/12/24 08:25:45.754198 [INF] 10.200.0.2:35132 - rid:14 - Router connection closed: Client Closed\n[8] 2026/12/24 08:25:45.754757 [INF] 10.200.0.2:6222 - rid:11 - Router connection closed: Duplicate Route\n[8] 2026/12/24 08:25:45.756111 [INF] 10.200.0.2:35128 - rid:12 - Router connection closed: Client Closed\n[8] 2026/12/24 08:25:45.956701 [INF] 10.200.0.1:42622 - rid:15 - Route connection created\n[8] 2026/12/24 08:25:45.979769 [INF] 10.200.0.1:42626 - rid:16 - Route connection created\n[8] 2026/12/24 08:25:46.246339 [INF] 10.200.0.1:42628 - rid:17 - Route connection created\n[8] 2026/12/24 08:25:46.384860 [INF] 10.200.0.1:42638 - rid:18 - Route connection created\n[8] 2026/12/24 08:25:46.424177 [INF] 10.200.0.3:55406 - rid:19 - Route connection created\n[8] 2026/12/24 08:25:46.436231 [INF] 10.200.0.3:55394 - rid:20 - Route connection created\n[8] 2026/12/24 08:25:46.675432 [INF] 10.200.0.1:6222 - rid:21 - Route connection created\n[8] 2026/12/24 08:25:46.686384 [INF] 10.200.0.3:6222 - rid:22 - Route connection created\n[8] 2026/12/24 08:25:46.714719 [INF] 10.200.0.1:6222 - rid:21 - Router connection closed: Duplicate Route - Remote: n1\n[8] 2026/12/24 08:25:46.715663 [INF] 10.200.0.3:55422 - rid:23 - Route connection created\n[8] 2026/12/24 08:25:46.722330 [INF] 10.200.0.3:6222 - rid:24 - Route connection created\n[8] 2026/12/24 08:25:46.726725 [INF] 10.200.0.1:6222 - rid:25 - Route connection created\n[8] 2026/12/24 08:25:46.741659 [INF] 10.200.0.1:6222 - rid:25 - Router connection closed: Duplicate Route - Remote: n1\n[8] 2026/12/24 08:25:46.864573 [INF] 10.200.0.3:55434 - rid:26 - Route connection created\n[8] 2026/12/24 08:25:46.878010 [INF] 10.200.0.3:6222 - rid:24 - Router connection closed: Duplicate Route - Remote: n3\n[8] 2026/12/24 08:25:46.900554 [INF] 10.200.0.3:55434 - rid:26 - Router connection closed: Client Closed\n[8] 2026/12/24 08:25:48.256391 [WRN] JetStream has not established contact with a meta leader\n[8] 2026/12/24 08:25:51.279575 [INF] Self is new JetStream cluster metadata leader\n",
+    "n3": "[8] 2026/12/24 08:25:45.215680 [INF] Starting nats-server\n[8] 2026/12/24 08:25:45.223937 [INF]   Version:  2.12.15\n[8] 2026/12/24 08:25:45.230619 [INF]   Git:      [8460a42]\n[8] 2026/12/24 08:25:45.235140 [INF]   Cluster:  c\n[8] 2026/12/24 08:25:45.235147 [INF]   Name:     n3\n[8] 2026/12/24 08:25:45.235155 [INF]   Node:     BXScrY9i\n[8] 2026/12/24 08:25:45.235157 [INF]   ID:       NDEO747ZDNFXEEK775K3SW5N4SXLKHMYXLJIWSXSLF64HAS3UBI5HYDY\n[8] 2026/12/24 08:25:45.240774 [INF] Using configuration file: /blackout/nats.conf (sha256:a8821bfaacc92b02880e82515b90d93ee4a11925b4248f2930a7c096fe52cbf5)\n[8] 2026/12/24 08:25:45.400604 [INF] Starting JetStream\n[8] 2026/12/24 08:25:45.411313 [INF]     _ ___ _____ ___ _____ ___ ___   _   __  __\n[8] 2026/12/24 08:25:45.411412 [INF]  _ | | __|_   _/ __|_   _| _ \\ __| /_\\ |  \\/  |\n[8] 2026/12/24 08:25:45.411432 [INF] | || | _|  | | \\__ \\ | | |   / _| / _ \\| |\\/| |\n[8] 2026/12/24 08:25:45.412657 [INF]  \\__/|___| |_| |___/ |_| |_|_\\___/_/ \\_\\_|  |_|\n[8] 2026/12/24 08:25:45.428339 [INF] \n[8] 2026/12/24 08:25:45.447694 [INF]          https://docs.nats.io/jetstream\n[8] 2026/12/24 08:25:45.448362 [INF] \n[8] 2026/12/24 08:25:45.464368 [INF] ---------------- JETSTREAM ----------------\n[8] 2026/12/24 08:25:45.464378 [INF]   Strict:          true\n[8] 2026/12/24 08:25:45.468120 [INF]   Max Memory:      30.52 MB\n[8] 2026/12/24 08:25:45.468143 [INF]   Max Storage:     953.67 MB\n[8] 2026/12/24 08:25:45.468146 [INF]   Store Directory: \"/data/jetstream\"\n[8] 2026/12/24 08:25:45.468148 [INF]   API Level:       3\n[8] 2026/12/24 08:25:45.468150 [INF] -------------------------------------------\n[8] 2026/12/24 08:25:45.632680 [INF]   Starting restore for stream '$G > LEDGER'\n[8] 2026/12/24 08:25:45.919064 [INF]   Restored 5,036 messages for stream '$G > LEDGER' in 285ms\n[8] 2026/12/24 08:25:45.923625 [INF] Starting JetStream cluster\n[8] 2026/12/24 08:25:45.924102 [INF] Creating JetStream metadata controller\n[8] 2026/12/24 08:25:45.926697 [WRN] Filestore [_meta_] Stream state too short (0 bytes)\n[8] 2026/12/24 08:25:45.927069 [WRN] Filestore [_meta_] Recovering stream state from index errored: corrupt state file\n[8] 2026/12/24 08:25:45.949532 [INF] JetStream cluster recovering state\n[8] 2026/12/24 08:25:46.058189 [INF] Took 657.02832ms to start JetStream\n[8] 2026/12/24 08:25:46.283105 [WRN] Waiting for routing to be established...\n[8] 2026/12/24 08:25:46.332140 [INF] Listening for client connections on 0.0.0.0:4222\n[8] 2026/12/24 08:25:46.358551 [INF] Server is ready\n[8] 2026/12/24 08:25:46.366237 [INF] Cluster name is c\n[8] 2026/12/24 08:25:46.369508 [INF] Listening for route connections on 0.0.0.0:6222\n[8] 2026/12/24 08:25:46.487048 [INF] 10.200.0.3:6222 - rid:11 - Route connection created\n[8] 2026/12/24 08:25:46.522367 [INF] 10.200.0.3:38736 - rid:12 - Route connection created\n[8] 2026/12/24 08:25:46.533232 [INF] 10.200.0.2:6222 - rid:13 - Route connection created\n[8] 2026/12/24 08:25:46.543558 [INF] 10.200.0.1:6222 - rid:14 - Route connection created\n[8] 2026/12/24 08:25:46.556130 [INF] 10.200.0.2:6222 - rid:15 - Route connection created\n[8] 2026/12/24 08:25:46.573601 [INF] 10.200.0.1:6222 - rid:16 - Route connection created\n[8] 2026/12/24 08:25:46.645189 [INF] 10.200.0.3:6222 - rid:11 - Router connection closed: Duplicate Route\n[8] 2026/12/24 08:25:46.651181 [INF] 10.200.0.3:38736 - rid:12 - Router connection closed: Client Closed\n[8] 2026/12/24 08:25:46.653420 [INF] 10.200.0.3:38734 - rid:17 - Route connection created\n[8] 2026/12/24 08:25:46.691761 [INF] 10.200.0.3:6222 - rid:18 - Route connection created\n[8] 2026/12/24 08:25:46.748017 [INF] 10.200.0.3:6222 - rid:18 - Router connection closed: Duplicate Route\n[8] 2026/12/24 08:25:46.769507 [INF] 10.200.0.2:6222 - rid:19 - Route connection created\n[8] 2026/12/24 08:25:46.783274 [INF] 10.200.0.3:38734 - rid:17 - Router connection closed: Client Closed\n[8] 2026/12/24 08:25:46.797907 [INF] 10.200.0.2:35694 - rid:20 - Route connection created\n[8] 2026/12/24 08:25:46.829747 [INF] 10.200.0.2:35704 - rid:21 - Route connection created\n[8] 2026/12/24 08:25:46.890014 [INF] 10.200.0.1:6222 - rid:22 - Route connection created\n[8] 2026/12/24 08:25:46.927751 [INF] 10.200.0.2:6222 - rid:23 - Route connection created\n[8] 2026/12/24 08:25:46.957748 [INF] 10.200.0.1:6222 - rid:24 - Route connection created\n[8] 2026/12/24 08:25:46.977274 [INF] 10.200.0.2:35704 - rid:21 - Router connection closed: Client Closed\n[8] 2026/12/24 08:25:46.988178 [INF] 10.200.0.2:6222 - rid:23 - Router connection closed: Duplicate Route - Remote: n2\n[8] 2026/12/24 08:25:47.125392 [INF] 10.200.0.1:33040 - rid:25 - Route connection created\n[8] 2026/12/24 08:25:47.158628 [INF] 10.200.0.1:33042 - rid:26 - Route connection created\n[8] 2026/12/24 08:25:47.227079 [INF] 10.200.0.1:33040 - rid:25 - Router connection closed: Client Closed\n[8] 2026/12/24 08:25:47.267287 [INF] 10.200.0.1:33042 - rid:26 - Router connection closed: Client Closed\n[8] 2026/12/24 08:25:48.514776 [WRN] JetStream has not established contact with a meta leader\n[8] 2026/12/24 08:25:51.387097 [INF] JetStream cluster new metadata leader: n2/c\n"
+   }
+  },
+  {
+   "future": "XXX",
+   "moment": 3,
+   "acked": 6161,
+   "answered_after_seconds": 11.410720942,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 1,
+     "more": 60
+    }
+   },
+   "holes": false,
+   "lost": 1185,
+   "lost_span_seconds": 17.040776802,
+   "reads": 95,
+   "sample": [
+    "w0-0001245",
+    "w0-0001246",
+    "w0-0001247"
+   ],
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 0,
+   "verdict": "lost",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "apart_ms": null,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 0,
+    "n3": 98
+   },
+   "servers_said": {
+    "n1": "[8] 2026/12/24 08:25:59.842091 [INF] Starting nats-server\n[8] 2026/12/24 08:25:59.844653 [INF]   Version:  2.12.15\n[8] 2026/12/24 08:25:59.845072 [INF]   Git:      [8460a42]\n[8] 2026/12/24 08:25:59.845434 [INF]   Cluster:  c\n[8] 2026/12/24 08:25:59.845450 [INF]   Name:     n1\n[8] 2026/12/24 08:25:59.845453 [INF]   Node:     fjFyEjc1\n[8] 2026/12/24 08:25:59.845457 [INF]   ID:       NCFTHAFN4UW2BRZR5YNQ2RUQPPNKJIZMQZHKN3TDE4C3QLU25276SEIR\n[8] 2026/12/24 08:25:59.848183 [INF] Using configuration file: /blackout/nats.conf (sha256:acf31fc9c8ed94f76fa9dab0dc65e49c6f93a13d36acc7b1fd50573fe56e06ef)\n[8] 2026/12/24 08:25:59.911939 [INF] Starting JetStream\n[8] 2026/12/24 08:25:59.916141 [INF]     _ ___ _____ ___ _____ ___ ___   _   __  __\n[8] 2026/12/24 08:25:59.916196 [INF]  _ | | __|_   _/ __|_   _| _ \\ __| /_\\ |  \\/  |\n[8] 2026/12/24 08:25:59.921717 [INF] | || | _|  | | \\__ \\ | | |   / _| / _ \\| |\\/| |\n[8] 2026/12/24 08:25:59.921940 [INF]  \\__/|___| |_| |___/ |_| |_|_\\___/_/ \\_\\_|  |_|\n[8] 2026/12/24 08:25:59.922419 [INF] \n[8] 2026/12/24 08:25:59.922502 [INF]          https://docs.nats.io/jetstream\n[8] 2026/12/24 08:25:59.922752 [INF] \n[8] 2026/12/24 08:25:59.923579 [INF] ---------------- JETSTREAM ----------------\n[8] 2026/12/24 08:25:59.924380 [INF]   Strict:          true\n[8] 2026/12/24 08:25:59.925606 [INF]   Max Memory:      30.52 MB\n[8] 2026/12/24 08:25:59.925959 [INF]   Max Storage:     953.67 MB\n[8] 2026/12/24 08:25:59.926282 [INF]   Store Directory: \"/data/jetstream\"\n[8] 2026/12/24 08:25:59.926350 [INF]   API Level:       3\n[8] 2026/12/24 08:25:59.926526 [INF] -------------------------------------------\n[8] 2026/12/24 08:26:00.016005 [INF]   Starting restore for stream '$G > LEDGER'\n[8] 2026/12/24 08:26:00.146117 [INF]   Restored 4,976 messages for stream '$G > LEDGER' in 129ms\n[8] 2026/12/24 08:26:00.151369 [INF] Starting JetStream cluster\n[8] 2026/12/24 08:26:00.151450 [INF] Creating JetStream metadata controller\n[8] 2026/12/24 08:26:00.158912 [INF] JetStream cluster recovering state\n[8] 2026/12/24 08:26:00.230091 [INF] Took 317.68431ms to start JetStream\n[8] 2026/12/24 08:26:00.328142 [INF] Listening for client connections on 0.0.0.0:4222\n[8] 2026/12/24 08:26:00.339720 [INF] Server is ready\n[8] 2026/12/24 08:26:00.341484 [INF] Cluster name is c\n[8] 2026/12/24 08:26:00.341706 [INF] Listening for route connections on 0.0.0.0:6222\n[8] 2026/12/24 08:26:00.347958 [WRN] Waiting for routing to be established...\n[8] 2026/12/24 08:26:00.401738 [INF] 10.200.0.2:6222 - rid:11 - Route connection created\n[8] 2026/12/24 08:26:00.411550 [INF] 10.200.0.3:6222 - rid:12 - Route connection created\n[8] 2026/12/24 08:26:00.423118 [INF] 10.200.0.1:6222 - rid:13 - Route connection created\n[8] 2026/12/24 08:26:00.429219 [INF] 10.200.0.1:6222 - rid:14 - Route connection created\n[8] 2026/12/24 08:26:00.444174 [INF] 10.200.0.1:58822 - rid:15 - Route connection created\n[8] 2026/12/24 08:26:00.472366 [INF] 10.200.0.1:58814 - rid:16 - Route connection created\n[8] 2026/12/24 08:26:00.481541 [INF] 10.200.0.3:36422 - rid:17 - Route connection created\n[8] 2026/12/24 08:26:00.499079 [INF] 10.200.0.3:36432 - rid:18 - Route connection created\n[8] 2026/12/24 08:26:00.541432 [INF] 10.200.0.3:6222 - rid:19 - Route connection created\n[8] 2026/12/24 08:26:00.580943 [INF] 10.200.0.2:6222 - rid:20 - Route connection created\n[8] 2026/12/24 08:26:00.594863 [INF] 10.200.0.3:36434 - rid:21 - Route connection created\n[8] 2026/12/24 08:26:00.602161 [INF] 10.200.0.1:6222 - rid:14 - Router connection closed: Duplicate Route\n[8] 2026/12/24 08:26:00.609166 [INF] 10.200.0.1:6222 - rid:13 - Router connection closed: Duplicate Route\n[8] 2026/12/24 08:26:00.678724 [INF] 10.200.0.3:36432 - rid:18 - Router connection closed: Duplicate Route - Remote: n3\n[8] 2026/12/24 08:26:00.616181 [INF] 10.200.0.2:6222 - rid:22 - Route connection created\n[8] 2026/12/24 08:26:00.692662 [INF] 10.200.0.1:58814 - rid:16 - Router connection closed: Client Closed\n[8] 2026/12/24 08:26:00.698466 [INF] 10.200.0.3:6222 - rid:19 - Router connection closed: Client Closed - Remote: n3\n[8] 2026/12/24 08:26:00.704755 [INF] 10.200.0.3:6222 - rid:23 - Route connection created\n[8] 2026/12/24 08:26:00.708449 [INF] 10.200.0.1:58822 - rid:15 - Router connection closed: Client Closed\n[8] 2026/12/24 08:26:00.709208 [INF] 10.200.0.3:36434 - rid:21 - Router connection closed: Duplicate Route - Remote: n3\n[8] 2026/12/24 08:26:00.718959 [INF] 10.200.0.2:6222 - rid:24 - Route connection created\n[8] 2026/12/24 08:26:01.026446 [INF] 10.200.0.2:45012 - rid:26 - Route connection created\n[8] 2026/12/24 08:26:01.064909 [INF] 10.200.0.2:45012 - rid:26 - Router connection closed: Client Closed\n[8] 2026/12/24 08:26:01.088018 [INF] 10.200.0.2:45020 - rid:27 - Route connection created\n[8] 2026/12/24 08:26:01.108198 [INF] 10.200.0.2:45020 - rid:27 - Router connection closed: Client Closed\n[8] 2026/12/24 08:26:01.305668 [WRN] JetStream has not established contact with a meta leader\n[8] 2026/12/24 08:26:01.723155 [INF] 10.200.0.3:36442 - rid:28 - Route connection created\n[8] 2026/12/24 08:26:01.732132 [INF] 10.200.0.3:36442 - rid:28 - Router connection closed: Client Closed\n[8] 2026/12/24 08:26:01.795217 [INF] 10.200.0.3:36452 - rid:29 - Route connection created\n[8] 2026/12/24 08:26:01.803591 [INF] 10.200.0.3:6222 - rid:30 - Route connection created\n[8] 2026/12/24 08:26:01.813556 [INF] 10.200.0.3:6222 - rid:30 - Router connection closed: Duplicate Route - Remote: n3\n[8] 2026/12/24 08:26:04.168309 [INF] JetStream cluster new metadata leader: n2/c\n[8] 2026/12/24 08:26:08.485204 [INF] JetStream cluster new stream leader for '$G > LEDGER'\n",
+    "n2": "[7] 2026/12/24 08:25:59.093629 [INF] Starting nats-server\n[7] 2026/12/24 08:25:59.095144 [INF]   Version:  2.12.15\n[7] 2026/12/24 08:25:59.095198 [INF]   Git:      [8460a42]\n[7] 2026/12/24 08:25:59.095974 [INF]   Cluster:  c\n[7] 2026/12/24 08:25:59.096119 [INF]   Name:     n2\n[7] 2026/12/24 08:25:59.097519 [INF]   Node:     44jzkV9D\n[7] 2026/12/24 08:25:59.097620 [INF]   ID:       NCR2U3PLFLIMTHOH7GR7IKHBFCP75ELJOUIGG76ARUSG2SBMGK6FZEN4\n[7] 2026/12/24 08:25:59.098866 [INF] Using configuration file: /blackout/nats.conf (sha256:f611f97e424c51c957f0ecb51a8f0d35777b1b7bc04338ad6dfca3675ce4a7f8)\n[7] 2026/12/24 08:25:59.162240 [INF] Starting JetStream\n[7] 2026/12/24 08:25:59.192670 [INF]     _ ___ _____ ___ _____ ___ ___   _   __  __\n[7] 2026/12/24 08:25:59.207629 [INF]  _ | | __|_   _/ __|_   _| _ \\ __| /_\\ |  \\/  |\n[7] 2026/12/24 08:25:59.207804 [INF] | || | _|  | | \\__ \\ | | |   / _| / _ \\| |\\/| |\n[7] 2026/12/24 08:25:59.224958 [INF]  \\__/|___| |_| |___/ |_| |_|_\\___/_/ \\_\\_|  |_|\n[7] 2026/12/24 08:25:59.225409 [INF] \n[7] 2026/12/24 08:25:59.225414 [INF]          https://docs.nats.io/jetstream\n[7] 2026/12/24 08:25:59.225416 [INF] \n[7] 2026/12/24 08:25:59.225418 [INF] ---------------- JETSTREAM ----------------\n[7] 2026/12/24 08:25:59.225420 [INF]   Strict:          true\n[7] 2026/12/24 08:25:59.231245 [INF]   Max Memory:      30.52 MB\n[7] 2026/12/24 08:25:59.231254 [INF]   Max Storage:     953.67 MB\n[7] 2026/12/24 08:25:59.231256 [INF]   Store Directory: \"/data/jetstream\"\n[7] 2026/12/24 08:25:59.231258 [INF]   API Level:       3\n[7] 2026/12/24 08:25:59.231260 [INF] -------------------------------------------\n[7] 2026/12/24 08:25:59.397864 [INF]   Starting restore for stream '$G > LEDGER'\n[7] 2026/12/24 08:25:59.619171 [INF]   Restored 4,968 messages for stream '$G > LEDGER' in 221ms\n[7] 2026/12/24 08:25:59.620648 [INF] Starting JetStream cluster\n[7] 2026/12/24 08:25:59.620745 [INF] Creating JetStream metadata controller\n[7] 2026/12/24 08:25:59.623337 [WRN] Filestore [_meta_] Stream state too short (0 bytes)\n[7] 2026/12/24 08:25:59.623665 [WRN] Filestore [_meta_] Recovering stream state from index errored: corrupt state file\n[7] 2026/12/24 08:25:59.629975 [INF] JetStream cluster recovering state\n[7] 2026/12/24 08:25:59.699816 [INF] Took 537.31892ms to start JetStream\n[7] 2026/12/24 08:25:59.851886 [INF] Listening for client connections on 0.0.0.0:4222\n[7] 2026/12/24 08:25:59.864687 [INF] Server is ready\n[7] 2026/12/24 08:25:59.869402 [INF] Cluster name is c\n[7] 2026/12/24 08:25:59.870525 [INF] Listening for route connections on 0.0.0.0:6222\n[7] 2026/12/24 08:25:59.925762 [INF] 10.200.0.2:6222 - rid:11 - Route connection created\n[7] 2026/12/24 08:25:59.930349 [INF] 10.200.0.2:6222 - rid:12 - Route connection created\n[7] 2026/12/24 08:25:59.955739 [ERR] Error trying to connect to route (attempt 1): dial tcp 10.200.0.1:6222: connect: connection refused\n[7] 2026/12/24 08:25:59.956398 [ERR] Error trying to connect to route (attempt 1): dial tcp 10.200.0.1:6222: connect: connection refused\n[7] 2026/12/24 08:25:59.957777 [ERR] Error trying to connect to route (attempt 1): dial tcp 10.200.0.3:6222: connect: connection refused\n[7] 2026/12/24 08:25:59.970355 [INF] 10.200.0.2:53464 - rid:13 - Route connection created\n[7] 2026/12/24 08:25:59.970936 [WRN] Waiting for routing to be established...\n[7] 2026/12/24 08:25:59.971280 [INF] 10.200.0.2:53462 - rid:14 - Route connection created\n[7] 2026/12/24 08:25:59.998373 [ERR] Error trying to connect to route (attempt 1): dial tcp 10.200.0.3:6222: connect: connection refused\n[7] 2026/12/24 08:26:00.000984 [INF] 10.200.0.2:6222 - rid:12 - Router connection closed: Duplicate Route\n[7] 2026/12/24 08:26:00.012846 [INF] 10.200.0.2:6222 - rid:11 - Router connection closed: Duplicate Route\n[7] 2026/12/24 08:26:00.013710 [INF] 10.200.0.2:53464 - rid:13 - Router connection closed: Client Closed\n[7] 2026/12/24 08:26:00.014390 [INF] 10.200.0.2:53462 - rid:14 - Router connection closed: Client Closed\n[7] 2026/12/24 08:26:00.313818 [INF] 10.200.0.3:33244 - rid:15 - Route connection created\n[7] 2026/12/24 08:26:00.326700 [INF] 10.200.0.3:33256 - rid:16 - Route connection created\n[7] 2026/12/24 08:26:00.349974 [INF] 10.200.0.1:59458 - rid:17 - Route connection created\n[7] 2026/12/24 08:26:00.364635 [INF] 10.200.0.1:59460 - rid:18 - Route connection created\n[7] 2026/12/24 08:26:00.478228 [INF] 10.200.0.3:33272 - rid:19 - Route connection created\n[7] 2026/12/24 08:26:00.493157 [INF] 10.200.0.3:33274 - rid:20 - Route connection created\n[7] 2026/12/24 08:26:00.524223 [INF] 10.200.0.1:59468 - rid:21 - Route connection created\n[7] 2026/12/24 08:26:00.667593 [INF] 10.200.0.1:59480 - rid:22 - Route connection created\n[7] 2026/12/24 08:26:00.984876 [INF] 10.200.0.1:6222 - rid:24 - Route connection created\n[7] 2026/12/24 08:26:01.009722 [INF] 10.200.0.1:6222 - rid:24 - Router connection closed: Duplicate Route - Remote: n1\n[7] 2026/12/24 08:26:01.036974 [INF] 10.200.0.1:6222 - rid:25 - Route connection created\n[7] 2026/12/24 08:26:01.043544 [INF] 10.200.0.3:6222 - rid:26 - Route connection created\n[7] 2026/12/24 08:26:01.045654 [INF] 10.200.0.1:6222 - rid:25 - Router connection closed: Duplicate Route - Remote: n1\n[7] 2026/12/24 08:26:01.046172 [INF] 10.200.0.3:6222 - rid:26 - Router connection closed: Duplicate Route - Remote: n3\n[7] 2026/12/24 08:26:01.047609 [INF] 10.200.0.3:6222 - rid:27 - Route connection created\n[7] 2026/12/24 08:26:01.068808 [INF] 10.200.0.3:6222 - rid:27 - Router connection closed: Duplicate Route - Remote: n3\n[7] 2026/12/24 08:26:01.215651 [WRN] JetStream has not established contact with a meta leader\n[7] 2026/12/24 08:26:04.118483 [INF] Self is new JetStream cluster metadata leader\n",
+    "n3": "[7] 2026/12/24 08:25:59.846942 [INF] Starting nats-server\n[7] 2026/12/24 08:25:59.851363 [INF]   Version:  2.12.15\n[7] 2026/12/24 08:25:59.851422 [INF]   Git:      [8460a42]\n[7] 2026/12/24 08:25:59.853261 [INF]   Cluster:  c\n[7] 2026/12/24 08:25:59.854243 [INF]   Name:     n3\n[7] 2026/12/24 08:25:59.861312 [INF]   Node:     BXScrY9i\n[7] 2026/12/24 08:25:59.862206 [INF]   ID:       NA5MSATWDIZRPNIBDX5IP6C5WJ7G77EOXVF62GIYIKGLHISWAOPWRSVC\n[7] 2026/12/24 08:25:59.865704 [INF] Using configuration file: /blackout/nats.conf (sha256:a8821bfaacc92b02880e82515b90d93ee4a11925b4248f2930a7c096fe52cbf5)\n[7] 2026/12/24 08:25:59.950252 [INF] Starting JetStream\n[7] 2026/12/24 08:25:59.954712 [INF]     _ ___ _____ ___ _____ ___ ___   _   __  __\n[7] 2026/12/24 08:25:59.954984 [INF]  _ | | __|_   _/ __|_   _| _ \\ __| /_\\ |  \\/  |\n[7] 2026/12/24 08:25:59.955011 [INF] | || | _|  | | \\__ \\ | | |   / _| / _ \\| |\\/| |\n[7] 2026/12/24 08:25:59.955778 [INF]  \\__/|___| |_| |___/ |_| |_|_\\___/_/ \\_\\_|  |_|\n[7] 2026/12/24 08:25:59.955977 [INF] \n[7] 2026/12/24 08:25:59.955999 [INF]          https://docs.nats.io/jetstream\n[7] 2026/12/24 08:25:59.956017 [INF] \n[7] 2026/12/24 08:25:59.956038 [INF] ---------------- JETSTREAM ----------------\n[7] 2026/12/24 08:25:59.957809 [INF]   Strict:          true\n[7] 2026/12/24 08:25:59.958540 [INF]   Max Memory:      30.52 MB\n[7] 2026/12/24 08:25:59.958624 [INF]   Max Storage:     953.67 MB\n[7] 2026/12/24 08:25:59.963687 [INF]   Store Directory: \"/data/jetstream\"\n[7] 2026/12/24 08:25:59.963766 [INF]   API Level:       3\n[7] 2026/12/24 08:25:59.963914 [INF] -------------------------------------------\n[7] 2026/12/24 08:26:00.051425 [INF]   Starting restore for stream '$G > LEDGER'\n[7] 2026/12/24 08:26:00.178196 [INF]   Restored 5,036 messages for stream '$G > LEDGER' in 125ms\n[7] 2026/12/24 08:26:00.179647 [INF] Starting JetStream cluster\n[7] 2026/12/24 08:26:00.180295 [INF] Creating JetStream metadata controller\n[7] 2026/12/24 08:26:00.183038 [WRN] Filestore [_meta_] Stream state too short (0 bytes)\n[7] 2026/12/24 08:26:00.183240 [WRN] Filestore [_meta_] Recovering stream state from index errored: corrupt state file\n[7] 2026/12/24 08:26:00.186796 [INF] JetStream cluster recovering state\n[7] 2026/12/24 08:26:00.209759 [INF] Took 258.50304ms to start JetStream\n[7] 2026/12/24 08:26:00.302362 [INF] Listening for client connections on 0.0.0.0:4222\n[7] 2026/12/24 08:26:00.314310 [INF] Server is ready\n[7] 2026/12/24 08:26:00.316983 [INF] Cluster name is c\n[7] 2026/12/24 08:26:00.317210 [INF] Listening for route connections on 0.0.0.0:6222\n[7] 2026/12/24 08:26:00.425007 [WRN] Waiting for routing to be established...\n[7] 2026/12/24 08:26:00.432259 [INF] 10.200.0.2:6222 - rid:11 - Route connection created\n[7] 2026/12/24 08:26:00.442299 [INF] 10.200.0.1:59304 - rid:13 - Route connection created\n[7] 2026/12/24 08:26:00.447703 [INF] 10.200.0.3:6222 - rid:12 - Route connection created\n[7] 2026/12/24 08:26:00.462221 [INF] 10.200.0.2:6222 - rid:14 - Route connection created\n[7] 2026/12/24 08:26:00.465763 [INF] 10.200.0.3:33692 - rid:15 - Route connection created\n[7] 2026/12/24 08:26:00.475873 [INF] 10.200.0.3:33684 - rid:16 - Route connection created\n[7] 2026/12/24 08:26:00.484046 [INF] 10.200.0.1:59292 - rid:17 - Route connection created\n[7] 2026/12/24 08:26:00.484517 [INF] 10.200.0.1:6222 - rid:18 - Route connection created\n[7] 2026/12/24 08:26:00.491807 [INF] 10.200.0.1:6222 - rid:19 - Route connection created\n[7] 2026/12/24 08:26:00.499982 [INF] 10.200.0.3:6222 - rid:20 - Route connection created\n[7] 2026/12/24 08:26:00.508002 [INF] 10.200.0.3:6222 - rid:12 - Router connection closed: Duplicate Route\n[7] 2026/12/24 08:26:00.512024 [INF] 10.200.0.3:6222 - rid:20 - Router connection closed: Duplicate Route\n[7] 2026/12/24 08:26:00.526409 [INF] 10.200.0.3:33692 - rid:15 - Router connection closed: Client Closed\n[7] 2026/12/24 08:26:00.526810 [INF] 10.200.0.3:33684 - rid:16 - Router connection closed: Client Closed\n[7] 2026/12/24 08:26:00.531593 [INF] 10.200.0.2:6222 - rid:21 - Route connection created\n[7] 2026/12/24 08:26:00.546284 [INF] 10.200.0.2:6222 - rid:22 - Route connection created\n[7] 2026/12/24 08:26:00.569734 [INF] 10.200.0.1:6222 - rid:23 - Route connection created\n[7] 2026/12/24 08:26:00.654604 [INF] 10.200.0.1:59304 - rid:13 - Router connection closed: Duplicate Route - Remote: n1\n[7] 2026/12/24 08:26:00.692908 [INF] 10.200.0.1:59314 - rid:24 - Route connection created\n[7] 2026/12/24 08:26:00.703908 [INF] 10.200.0.1:6222 - rid:18 - Router connection closed: Client Closed - Remote: n1\n[7] 2026/12/24 08:26:00.712874 [INF] 10.200.0.1:6222 - rid:23 - Router connection closed: Client Closed - Remote: n1\n[7] 2026/12/24 08:26:01.078840 [INF] 10.200.0.2:36842 - rid:26 - Route connection created\n[7] 2026/12/24 08:26:01.094946 [INF] 10.200.0.2:36836 - rid:27 - Route connection created\n[7] 2026/12/24 08:26:01.101395 [INF] 10.200.0.2:36836 - rid:27 - Router connection closed: Client Closed\n[7] 2026/12/24 08:26:01.136698 [INF] 10.200.0.2:36842 - rid:26 - Router connection closed: Client Closed\n[7] 2026/12/24 08:26:01.265422 [WRN] JetStream has not established contact with a meta leader\n[7] 2026/12/24 08:26:01.724826 [INF] 10.200.0.1:6222 - rid:28 - Route connection created\n[7] 2026/12/24 08:26:01.731219 [INF] 10.200.0.1:6222 - rid:28 - Router connection closed: Duplicate Route - Remote: n1\n[7] 2026/12/24 08:26:01.796129 [INF] 10.200.0.1:6222 - rid:29 - Route connection created\n[7] 2026/12/24 08:26:01.801967 [INF] 10.200.0.1:59328 - rid:30 - Route connection created\n[7] 2026/12/24 08:26:01.818405 [INF] 10.200.0.1:59328 - rid:30 - Router connection closed: Client Closed\n[7] 2026/12/24 08:26:04.209344 [INF] JetStream cluster new metadata leader: n2/c\n"
+   }
+  }
+ ]
+}

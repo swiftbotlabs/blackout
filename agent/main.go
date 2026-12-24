@@ -28,6 +28,7 @@ type nodeConfig struct {
 	Block int               `json:"block"` // how many leading bits the addresses of one virtax network share
 	Files map[string]string `json:"files"` // configuration files, by path
 	User  string            `json:"user"`  // who the image wants its program to run as
+	Lazy  bool              `json:"lazy"`  // the kernel writes nothing to disk by itself
 }
 
 func main() {
@@ -64,6 +65,9 @@ func run(command []string) {
 	for path, text := range cfg.Files {
 		must(os.MkdirAll(filepath.Dir(path), 0o755))
 		must(os.WriteFile(path, []byte(text), 0o644))
+	}
+	if cfg.Lazy {
+		must(flushedOnly())
 	}
 	who, err := credential(cfg.User)
 	must(err)

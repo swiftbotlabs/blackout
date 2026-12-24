@@ -44,6 +44,7 @@ def arguments() -> argparse.Namespace:
     r.add_argument("--times", type=at_least_one, default=1, metavar="N", help="live through each future of a moment this often: the same cut can end in more than one way (1)")
     r.add_argument("--add", type=added, action="append", default=[], metavar="INSIDE=FILE", help="put this file in the servers' image, in place of what the case adds there: another build of the database, say")
     r.add_argument("--disks-back", type=float, metavar="SECONDS", help="a server that loses power also finds its disk as it was this long before, as when the virtax worker under it fails; such a server is marked B, not X")
+    r.add_argument("--no-writeback", action="store_true", help="the servers' kernels write nothing to disk by themselves, so that what the database did not flush is gone after a power cut, and not only its last half minute")
     r.add_argument("--careless", type=int, metavar="MS", help="capture the machines one after another, this long apart, while they run: the check of that moment has to object")
     r.add_argument("--then", type=float, metavar="SECONDS", help="the power goes a second time, this long after the servers that had lost it started again: XKK-KXX is the future in which the first server loses it, and then the two others")
     r.add_argument("--hold", action="store_true", help="leave the frozen moments in the cluster when the run ends, for --again")
@@ -60,8 +61,8 @@ def arguments() -> argparse.Namespace:
     args = top.parse_args()
     if args.what == "run" and args.then is not None and args.then < 0:
         top.error("--then takes 0 seconds or more")
-    if args.what == "run" and args.again and (args.moments > 1 or args.careless or args.disks_back or args.hold):
-        top.error("--again freezes nothing, so --moments, --careless, --disks-back and --hold say nothing there")
+    if args.what == "run" and args.again and (args.moments > 1 or args.careless or args.disks_back or args.hold or args.no_writeback):
+        top.error("--again freezes nothing, so --moments, --careless, --disks-back, --no-writeback and --hold say nothing there")
     return args
 
 
