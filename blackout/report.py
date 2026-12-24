@@ -12,6 +12,8 @@ def faults(r: dict) -> list[str]:
     for name, own in r.get("copies", {}).items():
         if own.get("why"):
             found.append(f"{name} does not answer by itself: {own['why'][:100]}")
+        elif own["lacks"] and own["more"]:
+            found.append(f"{name} never comes to agree: it lacks {own['lacks']} and holds {own['more']} that the cluster does not")
         elif own["lacks"]:
             found.append(f"{name} stays behind by {own['lacks']}")
         elif own["more"]:
