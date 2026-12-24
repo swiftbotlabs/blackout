@@ -1,0 +1,10 @@
+For Consul 2.1.1 (revision 294ca169); the code is the same on main (3.0.0-dev, f0d9b47). file.WriteAtomic flushes a file
+before it renames it into place. Consul writes its services, checks and tokens with it already.
+
+--- a/agent/nodeid.go
++++ b/agent/nodeid.go
+@@
+-	if err := os.WriteFile(filename, []byte(id), 0600); err != nil {
++	if err := file.WriteAtomic(filename, []byte(id)); err != nil {
+
+with "github.com/hashicorp/consul/lib/file" among the imports. The NodeID tests in agent/ pass with it.
