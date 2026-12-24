@@ -424,11 +424,11 @@ class Lab:
             self.ask(m, "node", "sent", {"at": self.address(m), "numbers": asked[n]}) for n, m in machines.items()))))
         wrong, checked = [], 0
         for sender, answer in answers.items():
-            for address, sent in answer.items():
+            for address, mark in answer.items():
                 got = seen[name[address]]["from"][self.case.inner(sender)]
                 checked += 1
-                if sent["mark"] != got["mark"]:
-                    wrong.append({"from": sender, "to": name[address], "received": got["number"], "sender_had_sent": sent["last"]})
+                if mark != got["mark"]:
+                    wrong.append({"from": sender, "to": name[address], "received": got["number"]})
         return wrong, checked
 
     @staticmethod

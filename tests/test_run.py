@@ -191,7 +191,7 @@ class Model:
                 return {"life": machine.life, "from": got}
             case "sent":
                 mark = "" if self.careless({m.point for m in servers}) else "m"
-                return {at: {"mark": mark, "last": n} for at, n in asked["arg"]["numbers"].items()}
+                return dict.fromkeys(asked["arg"]["numbers"], mark)
         return {}
 
 

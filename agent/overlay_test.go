@@ -92,10 +92,10 @@ func TestAForkAnswersForItsPast(t *testing.T) {
 		t.Errorf("had received %+v, %v", got, err)
 	}
 	sent, err := o.sent(sentQuestion{"10.97.0.1", map[string]uint64{"10.200.0.2": 7}})
-	if got := sent["10.200.0.2"]; err != nil || got.Mark != "01020300000000000000000000000000" || got.Last != 7 {
-		t.Errorf("had sent %+v, %v", got, err)
+	if mark := sent["10.200.0.2"]; err != nil || mark != "01020300000000000000000000000000" {
+		t.Errorf("had sent %q, %v", mark, err)
 	}
-	if sent, _ = o.sent(sentQuestion{"10.97.0.1", map[string]uint64{"10.200.0.2": 8}}); sent["10.200.0.2"].Mark != "" {
+	if sent, _ = o.sent(sentQuestion{"10.97.0.1", map[string]uint64{"10.200.0.2": 8}}); sent["10.200.0.2"] != "" {
 		t.Error("a number it had not sent has a mark")
 	}
 }
@@ -108,7 +108,7 @@ func TestAMarkIsForgottenOnceItsPlaceIsTaken(t *testing.T) {
 	o.moveTo("10.97.0.1")
 	for number, want := range map[uint64]string{7: "", 8: "02", remembers + 7: "01", remembers + 8: ""} {
 		sent, _ := o.sent(sentQuestion{"10.97.0.1", map[string]uint64{"10.200.0.2": number}})
-		if got := sent["10.200.0.2"].Mark; got[:min(2, len(got))] != want {
+		if got := sent["10.200.0.2"]; got[:min(2, len(got))] != want {
 			t.Errorf("number %d has the mark %q, want %q", number, got, want)
 		}
 	}
@@ -249,11 +249,11 @@ func TestTheCheckOfASecondCut(t *testing.T) {
 		is := "one instant"
 		if got.Life != hex.EncodeToString(n2.life[:]) {
 			is = "nobody can say"
-		} else if sent["10.200.0.1"].Mark != got.Mark {
+		} else if sent["10.200.0.1"] != got.Mark {
 			is = "not one instant"
 		}
 		if is != want {
-			t.Errorf("%s, want %s: got number %d with %s, the sender's last is %d", is, want, got.Number, got.Mark, sent["10.200.0.1"].Last)
+			t.Errorf("%s, want %s: got number %d with %s, the sender says %q", is, want, got.Number, got.Mark, sent["10.200.0.1"])
 		}
 	}
 	meet(n1, n2)

@@ -408,36 +408,28 @@ type sentQuestion struct {
 	Numbers map[string]uint64 `json:"numbers"` // by peer
 }
 
-type sentMark struct {
-	Mark string `json:"mark"` // "" when this machine had never sent that number, or forgot it
-	Last uint64 `json:"last"`
-}
-
-// sent says which mark this machine had given to a numbered packet for a peer when it was frozen. If a peer had got the
-// number with a mark, and this machine had given it another mark or none, the peer's past holds a message this
-// machine's past does not: the two were not frozen at one consistent instant.
-func (o *overlay) sent(q sentQuestion) (map[string]sentMark, error) {
+// sent says which mark this machine had given to a numbered packet for a peer when it was frozen, or "" when it had
+// never sent that number, or forgot it. If a peer had got the number with a mark, and this machine had given it another
+// mark or none, the peer's past holds a message this machine's past does not: the two were not frozen at one consistent
+// instant.
+func (o *overlay) sent(q sentQuestion) (map[string]string, error) {
 	past, err := o.past(q.At)
-	r := map[string]sentMark{}
+	marks := map[string]string{}
 	for p, number := range q.Numbers {
 		peer, bad := netip.ParseAddr(p)
 		if bad != nil {
 			return nil, bad
 		}
-		m := sentMark{}
-		if d := past[peer]; d != nil {
-			m.Last = d.tx
-			for d.before != nil && number <= d.before.tx { // it was sent before an earlier freeze, and none since
-				d = d.before
-			}
-			if number <= d.tx && number+remembers > d.tx {
-				x := d.marks[number%remembers]
-				m.Mark = hex.EncodeToString(x[:])
-			}
+		marks[p] = ""
+		d := past[peer]
+		for d != nil && d.before != nil && number <= d.before.tx { // it was sent before an earlier freeze, and none since
+			d = d.before
 		}
-		r[p] = m
+		if d != nil && number <= d.tx && number+remembers > d.tx {
+			marks[p] = hex.EncodeToString(d.marks[number%remembers][:])
+		}
 	}
-	return r, err
+	return marks, err
 }
 
 type awake struct {
