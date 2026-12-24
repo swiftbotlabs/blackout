@@ -20,4 +20,4 @@ driver = "nats"
 url = "nats://{ip}:4222"
 
 [freeze]
-after_seconds = 20
+after_seconds = 60

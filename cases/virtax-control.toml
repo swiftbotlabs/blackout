@@ -35,4 +35,4 @@ url = "http://{ip}:7400"
 secret = ["/usr/local/bin/virtax-control", "--config", "/etc/virtax/control.toml", "key"]
 
 [freeze]
-after_seconds = 10
+after_seconds = 20

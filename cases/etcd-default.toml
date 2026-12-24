@@ -15,4 +15,4 @@ driver = "etcd"
 url = "http://{ip}:2379"
 
 [freeze]
-after_seconds = 10
+after_seconds = 60
