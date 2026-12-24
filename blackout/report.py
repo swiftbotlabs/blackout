@@ -46,7 +46,7 @@ def told(r: dict) -> str:
 
 
 def servers(word: str) -> str:
-    cut = [f"n{i}" for i, c in enumerate(word, 1) if c == "X"]
+    cut = [f"n{i}" for i, c in enumerate(word, 1) if c != "K"]
     return "power cut at " + ", ".join(cut) if cut else "no power cut"
 
 
@@ -86,6 +86,8 @@ def table(run: dict) -> str:
     groups = by_future(run)
     width = max(len(servers(w)) for w in groups)
     out = [f"{run['case']}  ({run['servers']} servers, {run['image']})"]
+    if back := run.get("disks_back_seconds"):
+        out.append(f"  a server that loses power also finds its disk {back:g} s back in time")
     out += [f"  {w}  {servers(w):<{width}}  {together(rs)}" for w, rs in groups.items()]
     wrong, checked = crossed(run)
     out.append(f"  one instant: {checked} directions checked, {wrong} received something its sender had not sent" + ("  <- NOT CONSISTENT" if wrong else ""))

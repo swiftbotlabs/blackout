@@ -20,8 +20,9 @@ def say(text: str) -> None:
     print(f"[{time.strftime('%H:%M:%S')}] {text}", file=sys.stderr, flush=True)
 
 
-async def warm(lab: Lab, case: Case, source) -> dict:
-    """Waits until the cluster acknowledges writes, then lets it run for the case's time."""
+async def warm(lab: Lab, case: Case, source) -> None:
+    """Waits until the cluster acknowledges writes, lets it run for the case's time, and brings about what the case wants
+    to be so at the freeze."""
     client = source.machines[CLIENT]
     for _ in range(120):
         state = await lab.ask(client, "load", "state")
@@ -44,7 +45,6 @@ async def warm(lab: Lab, case: Case, source) -> dict:
         await asyncio.gather(*(lab.ask(source.machines[n], "node", "stall", True) for n in case.stalled))
         say(f"{', '.join(case.stalled)} held still for {case.stalled_seconds:g} s, so the others wait for it at the freeze")
         await asyncio.sleep(case.stalled_seconds)
-    return await lab.ask(client, "load", "state")
 
 
 async def live(lab: Lab, case: Case, points, word: str, keep: bool) -> dict:
@@ -70,21 +70,28 @@ async def live(lab: Lab, case: Case, points, word: str, keep: bool) -> dict:
 
 async def run(args) -> int:
     case = load(args.case)
-    words = args.only.split(",") if args.only else futures(case.servers)
-    if bad := set(words) - set(futures(case.servers)):
-        raise SystemExit(f"no such future: {sorted(bad)}")
+    words = every = futures(case.servers, "B" if args.disks_back else "X")
+    if args.only:
+        words = args.only.split(",")
+        if bad := set(words) - set(every):
+            raise SystemExit(f"no such future: {', '.join(sorted(bad))}; there are {', '.join(every)}")
     name = f"{case.name}-{time.strftime('%m%d-%H%M%S')}"
     async with virtax.AsyncClient() as client:
         lab = Lab(client, case, Path(args.agent), name, say)
         try:
             say(f"{case.name}: {case.servers} servers of {case.image}")
             source = await lab.boot()
-            before = await warm(lab, case, source)
+            await warm(lab, case, source)
+            if args.disks_back:
+                await lab.keep_disks(source)
+                say(f"the servers' disks are kept as they are now, {args.disks_back:g} s before the freeze")
+                await asyncio.sleep(args.disks_back)
+            before = await lab.ask(source.machines[CLIENT], "load", "state")
             points, times = await lab.freeze(source, gap_ms=args.careless)
             say(f"frozen: all paused after {times.get('all_paused_after_ms', 0):.0f} ms; {before['acked']} writes acknowledged just before")
             await lab.drop(source)
             done = {"case": case.name, "image": case.image, "servers": case.servers, "behind": list(case.behind),
-                    "careless_ms": args.careless, "freeze": {k: round(v, 1) for k, v in times.items()}, "results": []}
+                    "careless_ms": args.careless, "disks_back_seconds": args.disks_back, "freeze": {k: round(v, 1) for k, v in times.items()}, "results": []}
             out = Path(args.out or f"{name}.json")
             gate = asyncio.Semaphore(args.parallel)
 
@@ -122,6 +129,7 @@ def main() -> None:
     r.add_argument("--parallel", type=int, default=1, help="futures alive at the same time (1)")
     r.add_argument("--times", type=int, default=1, help="live through each future this often: the same cut can end in more than one way (1)")
     r.add_argument("--careless", type=int, metavar="MS", help="capture the machines one after another, this long apart, while they run: the check of the cut has to object")
+    r.add_argument("--disks-back", type=float, metavar="SECONDS", help="a server that loses power also finds its disk as it was this long before, as when the virtax worker under it fails; such a server is marked B, not X")
     r.add_argument("--keep", action="store_true", help="leave the futures running, to look inside")
     r.add_argument("--out", help="where to write the result as JSON")
     r.add_argument("--agent", default=str(HERE / "build" / "blackout-agent"))

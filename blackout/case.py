@@ -70,13 +70,14 @@ def load(path: str | Path) -> Case:
     return case
 
 
-def futures(servers: int) -> list[str]:
-    """Every way to cut the power: one letter per server, K keeps running, X loses power. Fewest cuts first."""
-    words = ["".join("X" if bits >> i & 1 else "K" for i in range(servers)) for bits in range(1 << servers)]
-    return sorted(words, key=lambda w: (w.count("X"), [c != "X" for c in w]))
+def futures(servers: int, cut: str = "X") -> list[str]:
+    """Every way to cut the power: one letter per server, K keeps running, X loses power. Fewest cuts first. A server
+    marked B loses power as X does, and its disk goes back in time as well."""
+    words = ["".join(cut if bits >> i & 1 else "K" for i in range(servers)) for bits in range(1 << servers)]
+    return sorted(words, key=lambda w: (servers - w.count("K"), [c == "K" for c in w]))
 
 
 def smallest(words: list[str]) -> list[str]:
     """Of these futures, those that hold no smaller one of them: the cuts that matter."""
-    cut = {w: {i for i, c in enumerate(w) if c == "X"} for w in words}
+    cut = {w: {i for i, c in enumerate(w) if c != "K"} for w in words}
     return [w for w in words if not any(cut[o] < cut[w] for o in words)]

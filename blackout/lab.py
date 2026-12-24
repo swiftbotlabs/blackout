@@ -34,6 +34,7 @@ class Lab:
         self.v, self.case, self.agent, self.run, self.say = client, case, agent.read_bytes(), run, say
         self.labels = {"blackout": run}
         self.blocks: set[str] = set()
+        self.earlier: dict[str, virtax.Disk] = {}
 
     # Inside a machine
 
@@ -210,14 +211,25 @@ class Lab:
         times["all_ready_after_ms"] = 1000 * (clock() - t0)
         return dict(zip(names, points)), times
 
+    async def keep_disks(self, source: Running) -> None:
+        """Keeps the servers' disks as they are now. A flush on virtax returns once the worker has the write, and the
+        worker pushes to the pool in order; one that loses power loses what it had not pushed. A disk is then as it was
+        at an earlier moment: https://docs.virtax.dev/internals/storage"""
+        async def one(node: str) -> tuple[str, virtax.Disk]:
+            boot = next(d.disk for d in source.machines[node].shape.devices if d.name == "boot")
+            return node, await self.v.disk.copy(boot, labels=self.labels, wait=True)
+        self.earlier = dict(await asyncio.gather(*(one(n) for n in self.case.nodes)))
+
     async def future(self, points: dict[str, virtax.Point], word: str) -> Running:
-        """One future: a server marked K is a fork with its memory, one marked X boots from what its disk held."""
+        """One future: a server marked K is a fork with its memory, one marked X boots from what its disk held, and one
+        marked B from what it had held some seconds before."""
         network = await self.network(word)
 
         async def one(node: str, point: virtax.Point) -> tuple[str, virtax.Placed]:
-            boot = next(d.disk for d in point.disks if d.name == "boot")
+            fate = "K" if node == CLIENT else word[int(node[1:]) - 1]
+            boot = self.earlier[node] if fate == "B" else next(d.disk for d in point.disks if d.name == "boot")
             disk = await self.v.disk.copy(boot, labels=self.labels, wait=True)
-            if node != CLIENT and word[int(node[1:]) - 1] == "X":
+            if fate != "K":
                 return node, await self.machine(virtax.FromOci(disk=disk), f"{word}-{node}", [self.net(network)], **self.settings(node))
             return node, await self.machine(virtax.FromPoint(point=point.id, disk=disk), f"{word}-{node}", [self.net(network)])
         return Running(network.id, dict(await asyncio.gather(*(one(n, p) for n, p in points.items()))))

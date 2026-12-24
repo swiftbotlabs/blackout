@@ -33,6 +33,7 @@ class Cases(unittest.TestCase):
         f = futures(3)
         self.assertEqual(f, ["KKK", "XKK", "KXK", "KKX", "XXK", "XKX", "KXX", "XXX"])
         self.assertEqual(len(set(futures(5))), 32)
+        self.assertEqual(futures(2, "B"), ["KK", "BK", "KB", "BB"])
 
     def test_smallest(self):
         self.assertEqual(smallest(["XXK", "XXX"]), ["XXK"])
