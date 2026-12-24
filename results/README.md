@@ -86,6 +86,8 @@ How much is lost depends on the moment. Linux writes out what a program did not 
 
 Consul shows it: a minute after the start nobody would see that its file `node-id` was never flushed, and `--no-writeback` still does. In both runs that lost something, blackout named `node-id` as the one file that had to be flushed.
 
+The addresses in the film, before the freeze and in the first future, are those of one run of NATS on virtax 0.1.19, as virtax gave them out: [film/addresses.json](film/addresses.json).
+
 ## A cut while Linux writes
 
 With `--halfway`, blackout has the files that the database had not flushed written out one after another, once from the first to the last and once from the last to the first, and tries the power cuts again after each step. All these runs are with `--no-writeback`, so that something is left to write.
@@ -135,7 +137,7 @@ With `--halfway`, blackout has the files that the database had not flushed writt
 | [influxdb3.json](influxdb3.json) | `blackout run cases/influxdb3.toml --moments 3 --between 7 --times 2 --parallel 2` | 12 | 18 to 29 ms | 2.1 to 3.0 s | 27 ms | 0.1.20 | 1 | 2026-12-24 19:36 |
 | [kafka-flush-always-halfway.json](kafka-flush-always-halfway.json) | `blackout run cases/kafka-flush-always.toml --halfway --no-writeback --parallel 2 --only XKK,XXX` | 20 | 29 ms | 1.8 to 3.6 s | 6452 ms | 0.1.20 | 2 | 2026-12-24 22:25 |
 | [kafka-flush-always.json](kafka-flush-always.json) | `blackout run cases/kafka-flush-always.toml --moments 2 --between 40 --parallel 2` | 16 | 36 to 73 ms | 0.7 to 7.5 s | 12715 ms | 0.1.20 | 2 | 2026-12-24 19:52 |
-| [kafka.json](kafka.json) | `blackout run cases/kafka.toml --moments 3 --between 40 --parallel 2` | 24 | 30 to 44 ms |  |  | 0.1.19 | 1 | 2026-12-24 13:24 |
+| [kafka.json](kafka.json) | `blackout run cases/kafka.toml --moments 3 --between 40 --parallel 2` | 24 | 21 to 34 ms | 0.8 to 9.2 s | 9397 ms | 0.1.20 | 2 | 2026-12-24 22:58 |
 | [nats-careless.json](nats-careless.json) | `blackout run cases/nats-sync-always.toml --careless 1500 --parallel 4` | 8 |  | 1.6 to 3.2 s | 792 ms | 0.1.20 | 2 | 2026-12-24 20:12 |
 | [nats-default-halfway.json](nats-default-halfway.json) | `blackout run cases/nats-default.toml --halfway --no-writeback --only XXX --parallel 4` | 14 | 28 ms |  |  | 0.1.20 | 1 | 2026-12-24 21:39 |
 | [nats-default.json](nats-default.json) | `blackout run cases/nats-default.toml --moments 3 --between 7 --parallel 4` | 24 | 21 to 33 ms | 1.3 to 4.2 s | 1294 ms | 0.1.20 | 1 | 2026-12-24 19:22 |
