@@ -209,55 +209,67 @@ func (o own) same() bool { return o == own{} }
 // check asks four things of the cluster, in this order: that it answers, that every acknowledged record is there, that
 // it takes a new record, and that every server by itself comes to hold what the cluster does.
 //
-// A record is called lost only when it is missing from every read of a settling time, and a server is called apart only
-// when it is so for as long as the cluster had to answer: catching up is not a fault.
+// A record is called lost only when it is missing from every answer of a settling time, and a server is called apart only
+// when it is so for as long as the cluster had to answer: catching up is not a fault. What counts is what the cluster
+// holds in the end, not what its first answer had, and a read that fails shows nothing at all.
 func (l *ledger) check(d driver, names []string, within, settle time.Duration) verdict {
 	l.stop()
 	l.mu.Lock()
 	acked, unknown := l.acked, l.unknown
 	l.mu.Unlock()
 	v := verdict{Verdict: "no-answer", Acked: len(acked)}
-	why := func(err error) { v.Why = err.Error() }
 
 	var there map[string]int
-	var first time.Time
-	for start := time.Now(); time.Since(start) < within; {
-		if !try(10*time.Second, func(ctx context.Context) (err error) { there, err = d.read(ctx); return }, why) {
-			time.Sleep(250 * time.Millisecond)
-			continue
+	lost := false // some were missing for a settling time, and no answer had them since
+	// look reads until every acknowledged record is there or some are lost, and says whether it came that far.
+	look := func(within time.Duration) bool {
+		var first time.Time
+		for start := time.Now(); ; {
+			if try(10*time.Second, func(ctx context.Context) (err error) { there, err = d.read(ctx); return }, func(err error) { v.Why = err.Error() }) {
+				if first.IsZero() {
+					first = time.Now()
+				}
+				if v.Reads++; v.Reads == 1 {
+					v.Answered = first.Sub(start).Seconds()
+				}
+				compare(&v, acked, unknown, there)
+				lost = v.Lost > 0 && (lost || time.Since(first) > settle)
+				if lost || v.Lost == 0 {
+					v.Why = ""
+					return true
+				}
+			} else if waited := time.Since(start); first.IsZero() && waited > within || waited > within+settle {
+				v.Verdict = "no-answer"
+				return false
+			}
+			time.Sleep(500 * time.Millisecond)
 		}
-		v.Reads++
-		if first.IsZero() {
-			first = time.Now()
-			v.Answered = first.Sub(start).Seconds()
-		}
-		compare(&v, acked, unknown, there)
-		if v.Lost == 0 || time.Since(first) > settle {
-			break
-		}
-		time.Sleep(500 * time.Millisecond)
 	}
-	if first.IsZero() {
+	if !look(within) {
 		return v
 	}
-	v.Why = ""
 
+	var added, refused string
 	for start, n := time.Now(), 1; !v.Writes && time.Since(start) < within; n++ {
-		v.Writes = try(5*time.Second, func(ctx context.Context) error { return d.write(ctx, record(late, n)) }, why)
+		added = record(late, n)
+		v.Writes = try(5*time.Second, func(ctx context.Context) error { return d.write(ctx, added) }, func(err error) { refused = err.Error() })
 		if !v.Writes {
 			time.Sleep(250 * time.Millisecond)
 		}
 	}
-	if v.Writes {
-		v.Why = ""
-	}
 
 	v.Copies = map[string]own{}
-	for start := time.Now(); ; time.Sleep(500 * time.Millisecond) {
+	settled := map[string]bool{} // servers that need no other look
+	for start, wrote := time.Now(), v.Writes; ; time.Sleep(500 * time.Millisecond) {
 		// The cluster's answer is read again each time: what was in doubt at the cut may be settled only now.
-		all := try(10*time.Second, func(ctx context.Context) (err error) { there, err = d.read(ctx); return }, func(error) {})
+		answered := look(settle)
+		if wrote && answered {
+			v.Writes = there[added] > 0
+			refused = "it acknowledged the new record " + added + " and does not have it"
+		}
+		all := answered && v.Writes == wrote
 		for i, name := range names {
-			if have, seen := v.Copies[name]; seen && have.same() {
+			if settled[name] || !answered { // without an answer there is nothing to compare a server with
 				continue
 			}
 			var mine map[string]int
@@ -267,9 +279,13 @@ func (l *ledger) check(d driver, names []string, within, settle time.Duration) v
 				o = apart(mine, there)
 			}
 			v.Copies[name] = o
+			settled[name] = o.same() && v.Writes == wrote
 			all = all && o.same()
 		}
 		if all || time.Since(start) > within {
+			if answered && !v.Writes {
+				v.Why = refused
+			}
 			return v
 		}
 	}

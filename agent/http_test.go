@@ -17,7 +17,6 @@ func TestRecordsAreFoundInPlainTextAndInBase64(t *testing.T) {
 	}
 }
 
-// Two servers: the first refuses with a status and then with words, the second takes it.
 func TestNumbersAreJSON(t *testing.T) {
 	for r, want := range map[string]string{record(2, 13): "20000013", record(0, 7): "7", record(0, 0): "0"} {
 		if got := number(r); got != want {
@@ -26,6 +25,7 @@ func TestNumbersAreJSON(t *testing.T) {
 	}
 }
 
+// Two servers: the first refuses with a status and then with words, the second takes it.
 func TestARefusalGoesToAnotherServerNextTime(t *testing.T) {
 	var asked []string
 	var servers []string

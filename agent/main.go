@@ -1,6 +1,7 @@
-// blackout-agent is the one program blackout puts in every machine. It has three jobs:
+// blackout-agent is the one program blackout puts in every machine. It has four jobs:
 //
 //	run   bring up the overlay (overlay.go), then keep the database running (server.go)
+//	exec  become the database: run starts it through this
 //	load  write numbered records, remember which were acknowledged, read them back (load.go)
 //	ctl   ask a running agent something, over a socket inside the machine
 package main
@@ -11,8 +12,14 @@ import (
 	"fmt"
 	"net"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"runtime"
+	"strconv"
+	"syscall"
 	"time"
+
+	"golang.org/x/sys/unix"
 )
 
 // nodeConfig comes in the variable BLACKOUT_NODE, not in a file, so that a server whose power was cut gets it again.
@@ -25,11 +32,13 @@ type nodeConfig struct {
 
 func main() {
 	if len(os.Args) < 2 {
-		fail("usage: blackout-agent run -- COMMAND... | load CONFIG | ctl REQUEST")
+		fail("usage: blackout-agent run COMMAND... | exec COMMAND... | load CONFIG | ctl REQUEST")
 	}
 	switch os.Args[1] {
 	case "run":
-		run(os.Args[3:])
+		run(os.Args[2:])
+	case "exec":
+		become(os.Args[2:])
 	case "ctl":
 		ctl(os.Args[2])
 	case "load":
@@ -40,6 +49,16 @@ func main() {
 }
 
 func run(command []string) {
+	// A fork reads its memory in as it touches it, so in the first moment after it woke up everything in it is slow, all
+	// at once. This program goes first then: until the overlay works, the servers cannot hear each other.
+	threads, err := os.ReadDir("/proc/self/task")
+	must(err)
+	for _, t := range threads { // threads that these start will have their priority
+		id, _ := strconv.Atoi(t.Name())
+		must(unix.Setpriority(unix.PRIO_PROCESS, id, -20))
+	}
+	self, err := os.Executable()
+	must(err)
 	var cfg nodeConfig
 	must(json.Unmarshal([]byte(os.Getenv("BLACKOUT_NODE")), &cfg))
 	for path, text := range cfg.Files {
@@ -48,7 +67,7 @@ func run(command []string) {
 	}
 	who, err := credential(cfg.User)
 	must(err)
-	srv := &server{command: command, as: who}
+	srv := &server{command: append([]string{self, "exec"}, command...), as: who}
 	// A server that was held still at the freeze goes on when its fork wakes up, as its machine does.
 	ov, err := newOverlay(cfg.Inner, cfg.Block, func() { srv.stall(false) })
 	must(err)
@@ -61,6 +80,15 @@ func run(command []string) {
 		"stall":  with(func(still bool) (any, error) { return "ok", srv.stall(still) }),
 	})
 	srv.keep()
+}
+
+// become turns this program into the database, with the priority that any program has.
+func become(command []string) {
+	runtime.LockOSThread() // a priority is a thread's, and this thread is the one that goes on as the database
+	must(unix.Setpriority(unix.PRIO_PROCESS, 0, 0))
+	path, err := exec.LookPath(command[0])
+	must(err)
+	must(syscall.Exec(path, command, os.Environ()))
 }
 
 // with reads an operation's argument as what the operation takes.

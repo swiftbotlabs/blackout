@@ -25,8 +25,8 @@ import (
 // running should notice as little as possible, and after a second or two without its peers it elects another leader.
 //
 // Every packet of the programs carries a number per direction and a mark no other packet has. The sender remembers the
-// marks it used, the receiver the last one it got. A machine that wakes up as a fork puts a copy of that aside before
-// anything new arrives. The copies are enough to check that a set of frozen machines is one consistent instant; see sent.
+// marks it used, the receiver the last one it got. A machine that wakes up as a fork puts that aside before anything new
+// arrives. It is enough to check that a set of frozen machines is one consistent instant; see sent.
 const (
 	port      = 4200
 	header    = 1 + 8 + 16 // kind, number, mark
@@ -79,7 +79,7 @@ type overlay struct {
 	blocked map[netip.Addr]bool
 	waiting map[netip.Addr][][]byte // for peers not met yet
 	dirs    map[netip.Addr]*direction
-	asleep  map[netip.Addr]direction     // dirs as they were when this machine was frozen
+	asleep  map[netip.Addr]*direction    // dirs as they were when this machine was frozen
 	slept   time.Time                    // when that was, to within a look
 	apart   map[netip.Addr]time.Duration // from then until a peer was met again
 }
@@ -138,9 +138,9 @@ func (o *overlay) look() {
 	clear(o.inner)
 	clear(o.waiting)
 	if fork {
-		o.slept, o.apart, o.asleep = o.looked, map[netip.Addr]time.Duration{}, map[netip.Addr]direction{}
-		for peer, d := range o.dirs {
-			o.asleep[peer] = *d
+		o.slept, o.apart, o.asleep, o.dirs = o.looked, map[netip.Addr]time.Duration{}, o.dirs, map[netip.Addr]*direction{}
+		for peer, d := range o.asleep { // not a copy: a fork reads its memory in as it touches it, and is in a hurry now
+			o.dirs[peer] = &direction{tx: d.tx, rx: d.rx, rxMark: d.rxMark}
 		}
 		clear(o.blocked)
 	}
@@ -325,7 +325,7 @@ func between(packet []byte, from, to netip.Addr) bool {
 
 // past is what this machine knew when it was frozen. The one who asks says which virtax address the machine has now, and
 // it answers once it has noticed that by itself: never before it woke up, and never about an earlier sleep.
-func (o *overlay) past(at string) (map[netip.Addr]direction, error) {
+func (o *overlay) past(at string) (map[netip.Addr]*direction, error) {
 	for end := time.Now().Add(20 * time.Second); time.Now().Before(end); time.Sleep(lookEvery) {
 		o.mu.Lock()
 		asleep, awake := o.asleep, o.asleep != nil && o.at.String() == at
@@ -373,11 +373,13 @@ func (o *overlay) sent(q sentQuestion) (map[string]sentMark, error) {
 		if bad != nil {
 			return nil, bad
 		}
-		d := past[peer]
-		m := sentMark{Last: d.tx}
-		if number <= d.tx && number+remembers > d.tx {
-			x := d.marks[number%remembers]
-			m.Mark = hex.EncodeToString(x[:])
+		m := sentMark{}
+		if d := past[peer]; d != nil {
+			m.Last = d.tx
+			if number <= d.tx && number+remembers > d.tx {
+				x := d.marks[number%remembers]
+				m.Mark = hex.EncodeToString(x[:])
+			}
 		}
 		r[p] = m
 	}

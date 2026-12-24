@@ -13,6 +13,7 @@ from typing import Any
 import virtax
 
 from .case import CLIENT, Case
+from .clean import IMAGE, RUN, sweep
 from .report import telling
 
 AGENT = "/blackout/agent"
@@ -38,12 +39,13 @@ class Moment:
     times: dict[str, float]  # how long the freeze took
     stalled: list[str] = field(default_factory=list)  # servers that were held still
     earlier: dict[str, virtax.Disk] = field(default_factory=dict)  # the servers' disks as they were some seconds before
+    ended: dict[str, int] = field(default_factory=dict)  # how often each server had ended by itself before
 
 
 class Lab:
     def __init__(self, client: virtax.AsyncClient, case: Case, agent: Path, run: str, say) -> None:
         self.v, self.case, self.agent, self.run, self.say = client, case, agent.read_bytes(), run, say
-        self.labels = {"blackout": run}
+        self.labels = {RUN: run}
         self.blocks: set[str] = set()
         self.user = ""  # who the servers' image wants its program to run as
 
@@ -87,13 +89,13 @@ class Lab:
         for path, held in sorted(files.items()):
             made_of.update(path.encode() + b"\0" + hashlib.sha256(held).digest())
         mark = made_of.hexdigest()[:16]
-        if have := await self.v.disk.list(labels={"blackout-image": mark}):
+        if have := await self.v.disk.list(labels={IMAGE: mark}):
             return await self.v.disk.ready(have[0])
         self.say(f"preparing {image}")
         # One after the other. In virtax 0.1.19 two disks made at the same moment from images the cluster has not seen
         # can both be ready and one of them never start a machine: https://github.com/boxd-sh/virtax/issues/1944
         start = await self.v.image.oci(HELPER_IMAGE, labels=self.labels)
-        disk = await self.v.disk.from_image(image, name="blackout image", wait=True)
+        disk = await self.v.disk.from_image(image, name="blackout image", labels=self.labels, wait=True)
         helper = await self.machine(
             start, "blackout-helper", [virtax.BlockDevice(name="target", disk=disk.id, mount_at="/target")],
             args=["sleep", "86400"], memory=128 * virtax.MiB)
@@ -106,7 +108,7 @@ class Lab:
         await self.exec(helper, ["sync"])
         await self.v.machine.stop(helper, wait=True)
         await self.v.machine.remove(helper, disks="boot")
-        return await self.v.disk.update(disk, labels={"blackout-image": mark})
+        return await self.v.disk.update(disk, labels={IMAGE: mark})
 
     async def machine(self, start, name: str, devices, **more) -> virtax.Placed:
         arrival = await self.v.machine.create(start, name=name, devices=devices, labels=self.labels, wait=True, **more)
@@ -127,7 +129,7 @@ class Lab:
             files = {p: case.fill(t, node) for p, t in case.files.items()}
             command, memory = [case.fill(c, node) for c in case.command], case.memory_mb
         env = {"BLACKOUT_NODE": json.dumps({"inner": case.inner(node), "block": BLOCK, "files": files, "user": "" if node == CLIENT else self.user})}
-        return {"command": [AGENT], "args": ["run", "--", *command], "user": "root", "env": env, "memory": memory * virtax.MiB}
+        return {"command": [AGENT], "args": ["run", *command], "user": "root", "env": env, "memory": memory * virtax.MiB}
 
     async def boot(self) -> Running:
         """The cluster and its client, on machines that all start now."""
@@ -303,7 +305,7 @@ class Lab:
         now goes in the sweep at the end."""
         async def one(m: virtax.Placed) -> None:
             await self.v.machine.stop(m, force=True, wait=True)
-            await self.v.machine.remove(m, disks="all")
+            await self.v.machine.remove(m, disks="boot")
         try:
             await asyncio.gather(*(one(m) for m in await self.v.machine.list(network=network.id)))
             await self.v.network.remove(network)
@@ -311,33 +313,4 @@ class Lab:
             self.say(f"left for the end: {error}")
 
     async def sweep(self) -> None:
-        await sweep(self.v, self.run, self.say)
-
-
-async def sweep(v: virtax.AsyncClient, run: str | None, say, images: bool = False) -> int:
-    """Removes everything a run made, whatever state a failure left it in; with no run named, what any run made. The
-    prepared images carry another label and stay for the next run, unless they are to go as well."""
-    def ours(things):
-        return [t for t in things if t.labels.get("blackout") and run in (None, t.labels["blackout"])
-                or images and t.labels.get("blackout-image")]
-
-    async def quiet(work) -> None:
-        try:
-            await work
-        except virtax.VirtaxError as error:
-            say(f"left behind: {error}")
-
-    async def one(m) -> None:
-        if m.phase != "stopped":
-            await v.machine.stop(m, force=True, wait=True)
-        await v.machine.remove(m, disks="all")
-
-    machines = ours(await v.machine.list())
-    await asyncio.gather(*(quiet(one(m)) for m in machines))
-    points = ours(await v.point.list())
-    await asyncio.gather(*(quiet(v.point.remove(p)) for p in points))
-    disks = ours(await v.disk.list(unused=True))
-    await asyncio.gather(*(quiet(v.disk.remove(d)) for d in disks))
-    networks = ours(await v.network.list())
-    await asyncio.gather(*(quiet(v.network.remove(n)) for n in networks))
-    return len(machines) + len(points) + len(disks) + len(networks)
+        await sweep(self.v, {self.run}, self.say)

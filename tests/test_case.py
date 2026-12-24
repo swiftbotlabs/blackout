@@ -16,8 +16,8 @@ CASES = Path(__file__).parent.parent / "cases"
 class Cases(unittest.TestCase):
     def test_every_case_loads_and_fills(self):
         for path in CASES.glob("*.toml"):
-            with mock.patch.object(Path, "is_file", return_value=True):  # a file to add is on the computer that runs the case
-                case = load(path)
+            with mock.patch.object(Path, "is_file", return_value=True):
+                case = load(path, {"/usr/local/bin/virtax-control": Path("a-release")})
             text = " ".join([case.fill(t, "n1") for t in [case.urls, *case.command, *case.files.values()]])
             for left in ("{each", "{ip}", "{name}", "<ip>", "<name>"):
                 self.assertNotIn(left, text, path.name)
@@ -44,6 +44,30 @@ class Cases(unittest.TestCase):
                 load(case)
             (Path(at) / "mine").write_text("x")
             self.assertEqual(load(case).add["/bin/mine"].read_text(), "x")
+
+    def test_a_case_takes_no_file_from_elsewhere(self):
+        with tempfile.TemporaryDirectory() as at:
+            (Path(at) / "cases").mkdir()
+            (Path(at) / "key").write_text("secret")
+            (Path(at) / "cases" / "link").symlink_to("../key")
+            case, text = Path(at) / "cases" / "c.toml", (CASES / "etcd-default.toml").read_text()
+            for file in ("../key", f"{at}/key", "link", "/proc/self/environ"):
+                case.write_text(text.replace("[client]", f'[database.add]\n"/bin/mine" = "{file}"\n\n[client]'))
+                with self.assertRaisesRegex(ValueError, "not in the case's folder"):
+                    load(case)
+
+    def test_a_case_says_what_it_needs(self):
+        with self.assertRaisesRegex(ValueError, "needs --add /usr/local/bin/virtax-control=FILE"):
+            load(CASES / "virtax-control.toml")
+        given = load(CASES / "virtax-control.toml", {"/usr/local/bin/virtax-control": Path(__file__)})
+        self.assertEqual(given.add, {"/usr/local/bin/virtax-control": Path(__file__)})
+
+    def test_a_name_that_is_a_path_is_refused(self):
+        with tempfile.TemporaryDirectory() as at:
+            case = Path(at) / "c.toml"
+            case.write_text((CASES / "etcd-default.toml").read_text().replace('name = "etcd-default"', 'name = "../../x"'))
+            with self.assertRaisesRegex(ValueError, "the name of a case"):
+                load(case)
 
     def test_futures_are_all_and_smallest_first(self):
         f = futures(3)
@@ -85,6 +109,22 @@ class Report(unittest.TestCase):
                 run = run_of(result(), second)
                 self.assertEqual(report.exit_code(run), code)
                 self.assertEqual("no cut lost" in report.table(run), code == 0)
+
+    def test_a_cut_that_nobody_checked_is_not_judged(self):
+        run = run_of(result("X", directions_checked=0))
+        self.assertEqual(report.exit_code(run), 2)
+        self.assertIn("NOT CHECKED", report.table(run))
+
+    def test_a_run_that_ended_early_is_not_judged(self):
+        run = run_of(result(), result("X")) | {"planned": 8}
+        self.assertEqual(report.exit_code(run), 2)
+        self.assertNotIn("no cut lost", report.table(run))
+
+    def test_nothing_a_machine_says_moves_the_cursor(self):
+        ended = {"n1": {"ended": 1, "how": "exit\x1b[8m", "last_words": "panic: \x1b]52;c;eA==\x07\x1b[1A\x9b2Kkept all\u202e"}}
+        for r in (result("X", ended=ended), result("X", "no-answer", why="503\r\n\x1b[2J"), result("X", "failed", why="\x1b]0;x\x07")):
+            table = report.table(run_of(r))
+            self.assertTrue(all(c.isprintable() or c == "\n" for c in table), repr(table))
 
     def test_an_inconsistent_cut_is_told(self):
         self.assertIn("NOT ONE INSTANT", report.table(run_of(result(), result("X", orphans=[{}]))))

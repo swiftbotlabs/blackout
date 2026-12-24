@@ -72,7 +72,10 @@ func TestAForkAnswersForItsPast(t *testing.T) {
 	if woke != 1 {
 		t.Fatal("a fork did not notice that it woke up")
 	}
-	// The fork runs on: the same numbers again, with other marks.
+	// The fork runs on, and counts on from there.
+	if d = o.dir(n2); d.tx != 7 || d.rx != 5 {
+		t.Fatalf("goes on from %d and %d", d.tx, d.rx)
+	}
 	d.tx, d.marks[7], d.marks[8], d.rx, d.rxMark = 8, nonce{4}, nonce{5}, 6, nonce{6}
 
 	seen, err := o.seen("10.97.0.1")

@@ -51,10 +51,17 @@ class Case:
 
 
 def load(path: str | Path, add: dict[str, Path] | None = None) -> Case:
-    """Reads a case. `add` puts other files in the image than the case says, such as another build of the database."""
+    """Reads a case. `add` puts files of this computer in the image: those the case needs, and any other. A case by itself
+    takes files from its own folder only, so that one from somebody else cannot send what it likes into the cluster."""
     raw = tomllib.loads(Path(path).read_text())
     db, client, freeze = raw["database"], raw["client"], raw["freeze"]
     here = Path(path).resolve().parent
+    files = {inside: (here / file).resolve() for inside, file in db.get("add", {}).items()}
+    if outside := [str(file) for file in files.values() if not file.is_relative_to(here)]:
+        raise ValueError(f"the case may not take {', '.join(outside)}: it is not in the case's folder. Give it with --add")
+    files |= add or {}
+    if lacks := [inside for inside in db.get("needs", ()) if inside not in files]:
+        raise ValueError("the case needs " + " and ".join(f"--add {inside}=FILE" for inside in lacks))
     calls = {k: client[k] for k in ("write", "read", "copy", "refused") if k in client}
     calls["setup"] = [{"call": step} if isinstance(step, str) else step for step in client.get("setup", ())]
     case = Case(
@@ -64,9 +71,10 @@ def load(path: str | Path, add: dict[str, Path] | None = None) -> Case:
         settle_seconds=freeze.get("settle_seconds", 10), answer_within=freeze.get("answer_within_seconds", 60),
         behind=tuple(freeze.get("behind", ())), behind_seconds=freeze.get("behind_seconds", 0),
         stalled=tuple(freeze.get("stalled", ())), stalled_seconds=freeze.get("stalled_seconds", 0),
-        add={inside: here / Path(file).expanduser() for inside, file in db.get("add", {}).items()} | (add or {}),
-        secret=tuple(client.get("secret", ())), calls=calls,
+        add=files, secret=tuple(client.get("secret", ())), calls=calls,
     )
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,60}", case.name):
+        raise ValueError("the name of a case is made of letters, digits, dots and dashes: files are called after it")
     if not 1 <= case.servers <= 7:
         raise ValueError("a case has 1 to 7 servers: every one more doubles the futures")
     if not 1 <= case.writers <= 8:

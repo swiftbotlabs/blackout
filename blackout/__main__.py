@@ -13,7 +13,8 @@ from . import __doc__ as about
 from . import report
 from .board import say
 from .case import load
-from .lab import LabError, sweep
+from .clean import IMAGES, left, sweep
+from .lab import LabError
 from .run import run
 
 HERE = Path(__file__).resolve().parent.parent
@@ -48,16 +49,32 @@ def arguments() -> argparse.Namespace:
     r.add_argument("--keep", action="store_true", help="leave the futures running, to look inside")
     r.add_argument("--out", metavar="FILE", help="where to write the result as JSON")
     r.add_argument("--agent", default=str(HERE / "build" / "blackout-agent"), help=argparse.SUPPRESS)
-    c = sub.add_parser("clean", help="remove what earlier runs left in the cluster")
+    c = sub.add_parser("clean", help="show what runs left in the cluster, and remove it")
+    c.add_argument("runs", nargs="*", metavar="RUN", help="only what these runs left (all)")
     c.add_argument("--images", action="store_true", help="the prepared images too; the next run makes them again")
+    c.add_argument("--yes", action="store_true", help="do not ask first")
     s = sub.add_parser("show", help="print the table of a result")
     s.add_argument("result")
     return top.parse_args()
 
 
-async def clean(images: bool) -> int:
+async def clean(runs: list[str], images: bool, yes: bool) -> int:
     async with virtax.AsyncClient() as client:
-        say(f"removed {await sweep(client, None, say, images)} things that earlier runs left")
+        there = await left(client)
+        if missing := set(runs) - set(there):
+            raise ValueError(f"nothing is left of {', '.join(sorted(missing))}")
+        going = {run: what for run, what in there.items() if (images if run == IMAGES else not runs or run in runs)}
+        if not going:
+            say("nothing is left of any run")
+            return 0
+        for run, what in going.items():
+            print(f"  {run}: " + ", ".join(f"{n} {kind}" for kind, n in what.items()))
+        if not yes:
+            if not sys.stdin.isatty():
+                raise ValueError("say --yes to remove this")
+            if input("Remove all of it? A run that is still going on would break. [y/N] ").strip().lower() not in ("y", "yes"):
+                return 0
+        await sweep(client, set(going), say)
     return 0
 
 
@@ -75,11 +92,12 @@ def main() -> None:
         if args.what == "show":
             print(report.table(json.loads(Path(args.result).read_text())))
         elif args.what == "clean":
-            asyncio.run(clean(args.images))
+            sys.exit(asyncio.run(clean(args.runs, args.images, args.yes)))
         else:
             sys.exit(asyncio.run(stopping(run(load(args.case, dict(args.add)), args))))
     except (LabError, ValueError, OSError, virtax.VirtaxError) as error:
-        sys.exit(f"blackout: {error}")
+        say(f"blackout: {error}")
+        sys.exit(2)
     except (KeyboardInterrupt, asyncio.CancelledError):
         sys.exit(130)
 

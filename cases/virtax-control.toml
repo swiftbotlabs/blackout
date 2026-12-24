@@ -1,5 +1,5 @@
-# Virtax's own three control nodes. A record is a network, made through the API that vx uses. The program tested is the
-# one of the computer this runs on: point `add` at another release to test that one.
+# Virtax's own three control nodes. A record is a network, made through the API that vx uses. Say which release to test:
+#   blackout run cases/virtax-control.toml --add /usr/local/bin/virtax-control=/usr/local/bin/virtax-control
 name = "virtax-control"
 
 [database]
@@ -7,9 +7,7 @@ image = "gcr.io/distroless/cc-debian13"
 servers = 3
 memory_mb = 256
 command = ["/usr/local/bin/virtax-control", "--config", "/etc/virtax/control.toml"]
-
-[database.add]
-"/usr/local/bin/virtax-control" = "/usr/local/bin/virtax-control"
+needs = ["/usr/local/bin/virtax-control"]
 
 [database.files]
 "/etc/virtax/control.toml" = """

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import secrets
 import time
 from pathlib import Path
 from typing import Callable
@@ -13,6 +14,9 @@ from . import report
 from .board import Board, say
 from .case import CLIENT, FOLLOWER, Case, futures
 from .lab import Lab, LabError, Moment, Running
+
+
+LONGEST = 15 * 60  # seconds that one future gets
 
 
 async def until_it_writes(lab: Lab, source: Running) -> None:
@@ -50,9 +54,10 @@ async def freeze(lab: Lab, case: Case, source: Running, careless_ms: int | None,
         earlier = await lab.copy_disks(source)
         say(f"the servers' disks are kept as they are now, {disks_back:g} s before the freeze")
         await asyncio.sleep(disks_back)
+    ended = {n: s["ended"] for n, s in (await lab.servers(source)).items()}
     before = await lab.ask(source.machines[CLIENT], "load", "state")
     moment = await lab.freeze(source, careless_ms)
-    moment.stalled, moment.earlier = stalled, earlier
+    moment.stalled, moment.earlier, moment.ended = stalled, earlier, ended
     say(f"frozen: all paused after {moment.times.get('all_paused_after_ms', 0):.0f} ms; {before['acked']} writes acknowledged just before")
     if before["unknown"] > case.writers:
         say(f"{before['unknown']} writes got no answer or were refused, the last one so: {before.get('last_refusal', '')[:300]}")
@@ -73,6 +78,8 @@ async def live(lab: Lab, case: Case, moment: Moment, word: str, network: virtax.
     at_cut = await lab.ask(cluster.machines[CLIENT], "load", "stop")
     verdict = await lab.ask(cluster.machines[CLIENT], "load", "check", {"seconds": case.answer_within, "settle": case.settle_seconds})
     servers = await lab.servers(cluster)
+    for n in set(servers) & set(kept):  # a fork remembers how often its source had ended before the cut
+        servers[n]["ended"] -= moment.ended[n]
     wrong, checked = await lab.crossings(Running(network, {n: cluster.machines[n] for n in kept}))
     result = {"future": word, **verdict, "ended": {n: s for n, s in servers.items() if s["ended"]}, "unknown_at_cut": at_cut["unknown"],
               "apart_ms": await lab.apart(cluster, kept), "orphans": wrong, "directions_checked": checked}
@@ -87,7 +94,7 @@ async def run(case: Case, args) -> int:
         words = args.only.split(",")
         if bad := set(words) - set(every):
             raise ValueError(f"no such future: {', '.join(sorted(bad))}; there are {', '.join(every)}")
-    name = f"{case.name}-{time.strftime('%m%d-%H%M%S')}"
+    name = f"{case.name}-{time.strftime('%m%d-%H%M%S')}-{secrets.token_hex(2)}"  # its label too: two runs must never share it
     out = Path(args.out or f"{name}.json")
     async with virtax.AsyncClient() as client:
         lab = Lab(client, case, Path(args.agent), name, say)
@@ -98,6 +105,7 @@ async def run(case: Case, args) -> int:
         def write() -> None:
             out.write_text(json.dumps(done, indent=1) + "\n")
 
+        write()  # a file that cannot be written is found out now and not after the first future
         try:
             say(f"{case.name}: {case.servers} servers of {case.image}")
             source = await lab.boot()
@@ -114,14 +122,17 @@ async def run(case: Case, args) -> int:
 
             gate = asyncio.Semaphore(args.parallel)
             tries = [(word, n) for word in words for n in range(args.moments) for _ in range(args.times)]
+            done["planned"] = len(tries)
 
             async def one(row: int, word: str, n: int) -> None:
                 async with gate:
                     board.now(row, "the machines are made")
                     network = None
                     try:
-                        network = await lab.network(word)
-                        result = await live(lab, case, moments[n], word, network, lambda doing: board.now(row, doing))
+                        async with asyncio.timeout(LONGEST):
+                            network = await lab.network(word)
+                            result = await live(lab, case, moments[n], word, network, lambda doing: board.now(row, doing))
+                        report.told(result)  # an answer that lacks something is found out here
                     except Exception as error:  # whatever it was, it is this future's alone; the others go on
                         expected = isinstance(error, (LabError, virtax.VirtaxError))
                         result = {"future": word, "verdict": "failed", "why": str(error) if expected else f"{type(error).__name__}: {error}"}

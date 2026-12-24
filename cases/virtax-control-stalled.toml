@@ -1,7 +1,8 @@
 # Virtax's own control nodes, with one follower held still for half a second before the freeze, as by a slow disk. The
 # leader is then waiting for its answer when the power goes. In 0.1.18 and before, a follower that lost power there came
-# back looking well and got no more changes. Jahanzaib found that with random power cuts, and 0.1.19 fixes it:
-# https://github.com/boxd-sh/virtax/issues/1903
+# back looking well and got no more changes. Another entry of this hackathon found that by cutting power again and again,
+# and 0.1.19 fixes it: https://github.com/boxd-sh/virtax/issues/1903
+#   blackout run cases/virtax-control-stalled.toml --add /usr/local/bin/virtax-control=PATH/OF/THE/RELEASE/virtax-control
 name = "virtax-control-stalled"
 
 [database]
@@ -9,9 +10,7 @@ image = "gcr.io/distroless/cc-debian13"
 servers = 3
 memory_mb = 256
 command = ["/usr/local/bin/virtax-control", "--config", "/etc/virtax/control.toml"]
-
-[database.add]
-"/usr/local/bin/virtax-control" = "/usr/local/bin/virtax-control"
+needs = ["/usr/local/bin/virtax-control"]
 
 [database.files]
 "/etc/virtax/control.toml" = """

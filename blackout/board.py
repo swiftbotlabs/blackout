@@ -14,7 +14,7 @@ COLOURS = {"lost": "31;1", "broken": "33;1", "unknown": "35", "kept": "32"}
 
 def say(text: str) -> None:
     try:
-        print(f"[{time.strftime('%H:%M:%S')}] {text}", file=sys.stderr, flush=True)
+        print(f"[{time.strftime('%H:%M:%S')}] {report.plain(text)}", file=sys.stderr, flush=True)
     except OSError:  # nobody listens any more; the run and its cleaning up matter more
         pass
 

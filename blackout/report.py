@@ -6,6 +6,11 @@ import re
 from .case import smallest
 
 
+def plain(text: str) -> str:
+    """What a machine said, for a terminal: nothing in it can move the cursor, start another line or turn the text around."""
+    return "".join(c if c.isprintable() else " " for c in text)
+
+
 def telling(words: str) -> str:
     """Of what a server last wrote, the line that most likely says why it ended."""
     lines = [line for raw in re.sub(r"\x1b\[[0-9;]*m", "", words).splitlines() if (line := raw.strip())]
@@ -45,6 +50,10 @@ def outcome(r: dict) -> str:
 
 
 def told(r: dict) -> str:
+    return plain(verdict(r))
+
+
+def verdict(r: dict) -> str:
     match r["verdict"]:
         case "kept":
             words = f"kept all {r['acked']}"
@@ -101,15 +110,17 @@ def table(run: dict) -> str:
     groups = by_future(run)
     width = max(len(servers(w)) for w in groups)
     acked = {r["moment"]: str(r["acked"]) for r in run["results"] if "acked" in r}
-    out = [f"{run['case']}  ({run['servers']} servers, {run['image']})",
+    out = [plain(f"{run['case']}  ({run['servers']} servers, {run['image']})"),
            f"  frozen after {listed([acked[m] for m in sorted(acked)] or ['?'])} acknowledged writes"
            + (f", at {len(acked)} moments of one run" if len(acked) > 1 else "")]
     if back := run["disks_back_seconds"]:
         out.append(f"  a server that loses power also finds its disk {back:g} s back in time")
     out += [f"  {w}  {servers(w):<{width}}  {together(rs)}" for w, rs in groups.items()]
     wrong, checked = crossed(run)
+    if (lived := len(run["results"])) < run.get("planned", 0):
+        out.append(f"  the run ended early: {lived} of {run['planned']} futures were lived through")
     out.append(f"  {checked} directions between machines checked, {wrong} received something its sender had not sent"
-               + ("  <- NOT ONE INSTANT" if wrong else ""))
+               + ("  <- NOT ONE INSTANT" if wrong else "" if checked else "  <- NOT CHECKED: no two machines kept their memory in any future"))
     if apart := [ms for r in run["results"] if (ms := r.get("apart_ms")) is not None]:
         out.append(f"  servers that kept running were without each other for at most {max(apart) / 1000:.1f} s")
     ends = {w: worst(rs) for w, rs in groups.items()}
@@ -124,6 +135,7 @@ def table(run: dict) -> str:
 def exit_code(run: dict) -> int:
     """0 all well, 1 something was lost or did not recover, 2 not judged in full."""
     ends = {outcome(r) for r in run["results"]}
-    if "unknown" in ends or crossed(run)[0]:
+    wrong, checked = crossed(run)
+    if "unknown" in ends or wrong or not checked or len(run["results"]) < run.get("planned", 0):
         return 2
     return 0 if ends == {"kept"} else 1
