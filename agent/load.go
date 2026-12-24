@@ -252,11 +252,8 @@ func (l *ledger) check(d driver, names []string, within, settle time.Duration) v
 
 	v.Copies = map[string]own{}
 	for start := time.Now(); ; time.Sleep(500 * time.Millisecond) {
-		all := true
 		// The cluster's answer is read again each time: what was in doubt at the cut may be settled only now.
-		if !try(10*time.Second, func(ctx context.Context) (err error) { there, err = d.read(ctx); return }, why) {
-			all = false
-		}
+		all := try(10*time.Second, func(ctx context.Context) (err error) { there, err = d.read(ctx); return }, func(error) {})
 		for i, name := range names {
 			if have, seen := v.Copies[name]; seen && have.same() {
 				continue

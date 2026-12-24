@@ -20,7 +20,7 @@ def faults(r: dict) -> list[str]:
     """What is wrong in a future beside lost writes: the cluster has to work again, and so does every server."""
     found = []
     if r["verdict"] in ("kept", "lost") and not r["takes_writes"]:
-        found.append(f"takes no writes any more: {r['why'][:100]}")
+        found.append(f"takes no writes any more: {r['why'][:200]}")
     for name, own in r.get("copies", {}).items():
         if own.get("why"):
             found.append(f"{name} does not answer by itself: {own['why'][:100]}")
@@ -31,7 +31,7 @@ def faults(r: dict) -> list[str]:
         elif own["more"]:
             found.append(f"{name} holds {own['more']} that the cluster does not")
     for name, end in r.get("ended", {}).items():
-        found.append(f"{name} ended by itself {end['ended']} times ({end['how']}): {telling(end.get('last_words', ''))[:160]}")
+        found.append(f"{name} ended by itself {end['ended']} times ({end['how']}): {telling(end.get('last_words', ''))[:240]}")
     return found
 
 
