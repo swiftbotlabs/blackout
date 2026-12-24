@@ -1,0 +1,26 @@
+# NATS JetStream as it comes, with one server cut off from the others for a while before the freeze, as after a slow
+# link. Every write is still acknowledged by a majority. The question is what one single power cut does then.
+name = "nats-one-behind"
+
+[database]
+image = "docker.io/library/nats:2.12-alpine"
+servers = 3
+memory_mb = 192
+command = ["nats-server", "-c", "/blackout/nats.conf"]
+
+[database.files]
+"/blackout/nats.conf" = """
+server_name: {name}
+listen: 0.0.0.0:4222
+jetstream { store_dir: /data, max_mem: 32M, max_file: 1G }
+cluster { name: c, listen: 0.0.0.0:6222, routes: [{each:nats://<ip>:6222}] }
+"""
+
+[client]
+driver = "nats"
+url = "nats://{ip}:4222"
+
+[freeze]
+after_seconds = 10
+behind = ["n3"]
+behind_seconds = 15
