@@ -4,6 +4,7 @@ import (
 	"crypto/rand"
 	"encoding/binary"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"net"
 	"net/netip"
@@ -18,18 +19,30 @@ import (
 // every TCP connection the frozen programs hold. On the overlay those programs see the address they had, and only the
 // map from overlay address to virtax address changes.
 //
-// Every packet carries a number per direction and a mark no other packet has. The sender remembers the marks it used, the receiver
-// the last one it got. That is enough to check that a set of frozen machines is one consistent instant; see sent.
+// Nobody outside tells the machines who is where. Each says hello to every address of its virtax network, again and
+// again, so forks that wake up side by side find each other by themselves. That has to be quick: a server that kept
+// running should notice as little as possible, and after a second or two without its peers it elects another leader.
+//
+// Every packet of the programs carries a number per direction and a mark no other packet has. The sender remembers the
+// marks it used, the receiver the last one it got. A machine that wakes up as a fork puts a copy of that aside before
+// anything new arrives. The copies are enough to check that a set of frozen machines is one consistent instant; see sent.
 const (
 	port      = 4200
 	header    = 1 + 8 + 16 // kind, number, mark
 	mtu       = 1450 - 28 - header
 	remembers = 1 << 14
+
+	kindData  = 1
+	kindHello = 2 // followed by the sender's overlay address
+
+	lookEvery  = 20 * time.Millisecond
+	greetEvery = 250 * time.Millisecond
+	fresh      = 2 * time.Second // for so long after it got its address, a machine says hello at every look
 )
 
-// A mark is eight random bytes and the time in nanoseconds. A fork
-// starts with its source's random state, so until the kernel reseeds it, it could draw the bytes its source drew after
-// the capture. With the time beside them a packet sent again after the fork cannot pass for the first.
+// A mark is eight random bytes and the time in nanoseconds. A fork starts with its source's random state, so until the
+// kernel reseeds it, it could draw the bytes its source drew after the capture. With the time beside them a packet sent
+// again after the fork cannot pass for the first.
 type nonce [16]byte
 
 func newMark() (m nonce) {
@@ -39,26 +52,34 @@ func newMark() (m nonce) {
 }
 
 type direction struct {
-	tx     uint64
-	nonces map[uint64]nonce
-	rx     uint64 // the highest number received
+	tx     uint64           // the number of the last packet sent
+	marks  [remembers]nonce // what the last packets were sent with, packet n at n modulo remembers
+	rx     uint64           // the highest number received
 	rxMark nonce
-	got    uint64 // packets received
 }
 
 type overlay struct {
-	tun  *os.File
-	udp  *net.UDPConn
-	self netip.Addr
+	tun    *os.File
+	udp    *net.UDPConn
+	self   netip.Addr
+	block  int               // how many leading bits the addresses of one virtax network share
+	here   func() netip.Addr // this machine's virtax address now, or no address while it has none
+	forked func()            // called each time this machine woke up as a fork
 
 	mu      sync.Mutex
-	outer   map[netip.Addr]netip.AddrPort
+	at      netip.Addr                // this machine's virtax address
+	since   time.Time                 // since when
+	looked  time.Time                 // when it last looked and still had it
+	outer   map[netip.Addr]netip.Addr // overlay address -> virtax address
 	inner   map[netip.Addr]netip.Addr // virtax address -> overlay address
 	blocked map[netip.Addr]bool
 	dirs    map[netip.Addr]*direction
+	asleep  map[netip.Addr]direction     // dirs as they were when this machine was frozen
+	slept   time.Time                    // when that was, to within a look
+	apart   map[netip.Addr]time.Duration // from then until a peer was met again
 }
 
-func newOverlay(self string) (*overlay, error) {
+func newOverlay(self string, block int, forked func()) (*overlay, error) {
 	addr, err := netip.ParseAddr(self)
 	if err != nil {
 		return nil, err
@@ -71,30 +92,132 @@ func newOverlay(self string) (*overlay, error) {
 	if err != nil {
 		return nil, err
 	}
-	o := &overlay{tun: tun, udp: udp, self: addr, outer: map[netip.Addr]netip.AddrPort{}, inner: map[netip.Addr]netip.Addr{},
-		blocked: map[netip.Addr]bool{}, dirs: map[netip.Addr]*direction{}}
+	o := &overlay{tun: tun, udp: udp, self: addr, block: block, here: virtaxAddress, forked: forked, outer: map[netip.Addr]netip.Addr{},
+		inner: map[netip.Addr]netip.Addr{}, blocked: map[netip.Addr]bool{}, dirs: map[netip.Addr]*direction{}}
 	go o.out()
 	go o.in()
+	go o.attend()
 	return o, nil
 }
 
-func (o *overlay) setPeers(peers map[string]string) {
-	o.mu.Lock()
-	defer o.mu.Unlock()
-	clear(o.outer)
-	clear(o.inner)
-	for in, out := range peers {
-		i, err1 := netip.ParseAddr(in)
-		v, err2 := netip.ParseAddr(out)
-		if err1 != nil || err2 != nil || i == o.self {
-			continue
+// attend looks after the machine's own address, and says hello.
+func (o *overlay) attend() {
+	var greeted time.Time
+	for range time.Tick(lookEvery) {
+		o.look()
+		o.mu.Lock()
+		new := time.Since(o.since) < fresh
+		o.mu.Unlock()
+		if new || time.Since(greeted) >= greetEvery {
+			greeted = time.Now()
+			o.greet(o.neighbours()...)
 		}
-		o.outer[i] = netip.AddrPortFrom(v, port)
-		o.inner[v] = i
 	}
 }
 
-func (o *overlay) block(peers []string) {
+// look compares the machine's virtax address with the one it had. Another one means that it is a fork that woke up: it
+// puts aside what it knew, and forgets where its peers were, because that is where its source's peers are.
+func (o *overlay) look() {
+	now := o.here()
+	o.mu.Lock()
+	if now == o.at {
+		o.looked = time.Now()
+	}
+	if now == o.at || !now.IsValid() {
+		o.mu.Unlock()
+		return
+	}
+	fork := o.at.IsValid()
+	o.at, o.since = now, time.Now()
+	clear(o.outer)
+	clear(o.inner)
+	if fork {
+		o.slept, o.apart, o.asleep = o.looked, map[netip.Addr]time.Duration{}, map[netip.Addr]direction{}
+		for peer, d := range o.dirs {
+			o.asleep[peer] = *d
+		}
+		clear(o.blocked)
+	}
+	o.mu.Unlock()
+	if fork {
+		o.forked()
+	}
+}
+
+func virtaxAddress() netip.Addr {
+	s, err := unix.Socket(unix.AF_INET, unix.SOCK_DGRAM|unix.SOCK_CLOEXEC, 0)
+	if err != nil {
+		return netip.Addr{}
+	}
+	defer unix.Close(s)
+	ifr, err := unix.NewIfreq("eth0")
+	if err != nil || unix.IoctlIfreq(s, unix.SIOCGIFADDR, ifr) != nil {
+		return netip.Addr{}
+	}
+	a, err := ifr.Inet4Addr()
+	if err != nil {
+		return netip.Addr{}
+	}
+	return netip.AddrFrom4([4]byte(a))
+}
+
+// whenForked does something once, as soon as this machine is a fork of the one that called it.
+func whenForked(do func()) {
+	was := virtaxAddress()
+	for range time.Tick(lookEvery) {
+		if now := virtaxAddress(); now.IsValid() && now != was {
+			if was.IsValid() {
+				do()
+				return
+			}
+			was = now
+		}
+	}
+}
+
+// neighbours are all the addresses the machines of this cluster can have.
+func (o *overlay) neighbours() (all []netip.Addr) {
+	o.mu.Lock()
+	defer o.mu.Unlock()
+	if !o.at.IsValid() {
+		return nil
+	}
+	network := netip.PrefixFrom(o.at, o.block).Masked()
+	for a := network.Addr(); network.Contains(a); a = a.Next() {
+		if a != o.at {
+			all = append(all, a)
+		}
+	}
+	return all
+}
+
+func (o *overlay) greet(at ...netip.Addr) {
+	self := o.self.As4()
+	hello := append([]byte{kindHello}, self[:]...)
+	for _, a := range at {
+		o.udp.WriteToUDPAddrPort(hello, netip.AddrPortFrom(a, port)) // nobody there is no failure
+	}
+}
+
+// meet takes a hello. One from a machine that is new here is answered, so that both know at once.
+func (o *overlay) meet(from, who netip.Addr) {
+	o.look() // a machine that is greeted may not have noticed yet that it woke up
+	o.mu.Lock()
+	news := who != o.self && o.at.IsValid() && netip.PrefixFrom(o.at, o.block).Contains(from) && o.outer[who] != from
+	if news {
+		delete(o.inner, o.outer[who])
+		o.outer[who], o.inner[from] = from, who
+		if _, before := o.apart[who]; o.asleep != nil && !before {
+			o.apart[who] = time.Since(o.slept)
+		}
+	}
+	o.mu.Unlock()
+	if news {
+		o.greet(from)
+	}
+}
+
+func (o *overlay) stopTalkingTo(peers []string) {
 	o.mu.Lock()
 	defer o.mu.Unlock()
 	clear(o.blocked)
@@ -108,7 +231,7 @@ func (o *overlay) block(peers []string) {
 func (o *overlay) dir(peer netip.Addr) *direction {
 	d := o.dirs[peer]
 	if d == nil {
-		d = &direction{nonces: map[uint64]nonce{}}
+		d = &direction{}
 		o.dirs[peer] = d
 	}
 	return d
@@ -131,16 +254,14 @@ func (o *overlay) out() {
 			o.mu.Unlock()
 			continue
 		}
-		d := o.dir(to)
+		d, m := o.dir(to), newMark()
 		d.tx++
-		mark := newMark()
-		d.nonces[d.tx] = mark
-		delete(d.nonces, d.tx-remembers)
-		buf[0] = 1
+		d.marks[d.tx%remembers] = m
+		buf[0] = kindData
 		binary.BigEndian.PutUint64(buf[1:], d.tx)
-		copy(buf[9:], mark[:])
+		copy(buf[9:], m[:])
 		// Under the lock, so that numbers leave in order: a packet the receiver has means every lower number was sent too.
-		o.udp.WriteToUDPAddrPort(buf[:header+n], dst)
+		o.udp.WriteToUDPAddrPort(buf[:header+n], netip.AddrPortFrom(dst, port))
 		o.mu.Unlock()
 	}
 }
@@ -148,26 +269,33 @@ func (o *overlay) out() {
 func (o *overlay) in() {
 	buf := make([]byte, 65536)
 	for {
-		n, from, err := o.udp.ReadFromUDPAddrPort(buf)
-		if err != nil || n < header+20 || buf[0] != 1 {
+		n, sender, err := o.udp.ReadFromUDPAddrPort(buf)
+		if err != nil {
 			continue
 		}
-		o.mu.Lock()
-		peer, known := o.inner[from.Addr().Unmap()]
-		if !known || o.blocked[peer] || !between(buf[header:n], peer, o.self) {
-			o.mu.Unlock()
-			continue
+		switch from := sender.Addr().Unmap(); {
+		case n == 5 && buf[0] == kindHello:
+			o.meet(from, netip.AddrFrom4([4]byte(buf[1:5])))
+		case n >= header+20 && buf[0] == kindData:
+			o.take(from, buf[:n])
 		}
-		d := o.dir(peer)
-		d.got++
-		if num := binary.BigEndian.Uint64(buf[1:]); num > d.rx {
-			d.rx = num
-			copy(d.rxMark[:], buf[9:header])
-		}
-		// The write is under the lock as well: a packet is counted before the programs here can act on it.
-		o.tun.Write(buf[header:n])
-		o.mu.Unlock()
 	}
+}
+
+func (o *overlay) take(from netip.Addr, packet []byte) {
+	o.mu.Lock()
+	defer o.mu.Unlock()
+	peer, known := o.inner[from]
+	if !known || o.blocked[peer] || !between(packet[header:], peer, o.self) {
+		return
+	}
+	d := o.dir(peer)
+	if number := binary.BigEndian.Uint64(packet[1:]); number > d.rx {
+		d.rx = number
+		copy(d.rxMark[:], packet[9:header])
+	}
+	// The write is under the lock as well: a packet is counted before the programs here can act on it.
+	o.tun.Write(packet[header:])
 }
 
 // between says whether an IPv4 packet is from one overlay address to another. A machine whose map is out of date can
@@ -177,46 +305,74 @@ func between(packet []byte, from, to netip.Addr) bool {
 		netip.AddrFrom4([4]byte(packet[12:16])) == from && netip.AddrFrom4([4]byte(packet[16:20])) == to
 }
 
+// past is what this machine knew when it was frozen. The one who asks says which virtax address the machine has now, and
+// it answers once it has noticed that by itself: never before it woke up, and never about an earlier sleep.
+func (o *overlay) past(at string) (map[netip.Addr]direction, error) {
+	for end := time.Now().Add(20 * time.Second); time.Now().Before(end); time.Sleep(lookEvery) {
+		o.mu.Lock()
+		asleep, awake := o.asleep, o.asleep != nil && o.at.String() == at
+		o.mu.Unlock()
+		if awake {
+			return asleep, nil // nobody changes it any more
+		}
+	}
+	return nil, errors.New("this machine does not know that it is a fork at " + at)
+}
+
 type received struct {
 	Number uint64 `json:"number"`
 	Mark   string `json:"mark"`
-	Got    uint64 `json:"got"`
 }
 
-// seen says, for each peer, the last packet this machine got from it.
-func (o *overlay) seen() map[string]received {
-	o.mu.Lock()
-	defer o.mu.Unlock()
+// seen says, for each peer, the last packet this machine had got from it when it was frozen.
+func (o *overlay) seen(at string) (map[string]received, error) {
+	past, err := o.past(at)
 	r := map[string]received{}
-	for p, d := range o.dirs {
-		r[p.String()] = received{d.rx, hex.EncodeToString(d.rxMark[:]), d.got}
+	for peer, d := range past {
+		r[peer.String()] = received{d.rx, hex.EncodeToString(d.rxMark[:])}
 	}
-	return r
+	return r, err
+}
+
+type sentQuestion struct {
+	At      string            `json:"at"`
+	Numbers map[string]uint64 `json:"numbers"` // by peer
 }
 
 type sentMark struct {
-	Mark string `json:"mark"` // "" when this machine never sent that number, or forgot it
+	Mark string `json:"mark"` // "" when this machine had never sent that number, or forgot it
 	Last uint64 `json:"last"`
 }
 
-// sent says which nonce this machine gave to a numbered packet for a peer. If a peer got number n with a nonce, and
-// this machine's past holds another nonce for n or none, the peer's past holds a message this machine's does not: the
-// two were not frozen at one consistent instant. A fork that runs on uses n again with a new nonce, so it is told too.
-func (o *overlay) sent(q map[string]uint64) map[string]sentMark {
-	o.mu.Lock()
-	defer o.mu.Unlock()
+// sent says which mark this machine had given to a numbered packet for a peer when it was frozen. If a peer had got the
+// number with a mark, and this machine had given it another mark or none, the peer's past holds a message this
+// machine's past does not: the two were not frozen at one consistent instant.
+func (o *overlay) sent(q sentQuestion) (map[string]sentMark, error) {
+	past, err := o.past(q.At)
 	r := map[string]sentMark{}
-	for p, num := range q {
-		a, err := netip.ParseAddr(p)
-		if err != nil {
-			continue
+	for p, number := range q.Numbers {
+		peer, bad := netip.ParseAddr(p)
+		if bad != nil {
+			return nil, bad
 		}
-		d := o.dir(a)
+		d := past[peer]
 		m := sentMark{Last: d.tx}
-		if x, ok := d.nonces[num]; ok {
+		if number <= d.tx && number+remembers > d.tx {
+			x := d.marks[number%remembers]
 			m.Mark = hex.EncodeToString(x[:])
 		}
 		r[p] = m
+	}
+	return r, err
+}
+
+// alone says for how long this machine was without each peer it met again, in milliseconds by its own clock.
+func (o *overlay) alone() map[string]int64 {
+	o.mu.Lock()
+	defer o.mu.Unlock()
+	r := map[string]int64{}
+	for peer, t := range o.apart {
+		r[peer.String()] = t.Milliseconds()
 	}
 	return r
 }

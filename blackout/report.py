@@ -110,6 +110,8 @@ def table(run: dict) -> str:
     wrong, checked = crossed(run)
     out.append(f"  {checked} directions between machines checked, {wrong} received something its sender had not sent"
                + ("  <- NOT ONE INSTANT" if wrong else ""))
+    if apart := [ms for r in run["results"] if (ms := r.get("apart_ms")) is not None]:
+        out.append(f"  servers that kept running were without each other for at most {max(apart) / 1000:.1f} s")
     ends = {w: worst(rs) for w, rs in groups.items()}
     for what, words in (("lost", "smallest cuts that lose data"), ("broken", "smallest cuts it does not recover from")):
         if those := smallest([w for w, end in ends.items() if end == what]):

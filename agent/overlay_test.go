@@ -1,6 +1,7 @@
 package main
 
 import (
+	"net"
 	"net/netip"
 	"testing"
 )
@@ -30,16 +31,109 @@ func TestBetween(t *testing.T) {
 	}
 }
 
-// The check of the cut: a number is vouched for only with the nonce it was sent with.
-func TestSentKnowsItsNonces(t *testing.T) {
-	peer := netip.MustParseAddr("10.200.0.2")
-	o := &overlay{dirs: map[netip.Addr]*direction{}}
-	d := o.dir(peer)
-	d.tx, d.nonces[7] = 7, nonce{1, 2, 3}
-	if got := o.sent(map[string]uint64{"10.200.0.2": 7})["10.200.0.2"]; got.Mark != "01020300000000000000000000000000" || got.Last != 7 {
-		t.Errorf("got %+v", got)
+func peer(a string) netip.Addr { return netip.MustParseAddr(a) }
+
+// An overlay without devices: what goes out goes nowhere.
+func bare(t *testing.T, self, here string) *overlay {
+	udp, err := net.ListenUDP("udp4", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1)})
+	if err != nil {
+		t.Fatal(err)
 	}
-	if got := o.sent(map[string]uint64{"10.200.0.2": 8})["10.200.0.2"]; got.Mark != "" {
-		t.Errorf("a number never sent has the mark %q", got.Mark)
+	t.Cleanup(func() { udp.Close() })
+	o := &overlay{udp: udp, self: peer(self), block: 28, forked: func() {}, outer: map[netip.Addr]netip.Addr{},
+		inner: map[netip.Addr]netip.Addr{}, blocked: map[netip.Addr]bool{}, dirs: map[netip.Addr]*direction{}}
+	o.moveTo(here)
+	return o
+}
+
+// moveTo gives the machine another virtax address, or none, and lets it look.
+func (o *overlay) moveTo(here string) {
+	a, _ := netip.ParseAddr(here)
+	o.here = func() netip.Addr { return a }
+	o.look()
+}
+
+// The check of the cut: a machine vouches only for what it had sent when it was frozen, with the mark it had then.
+func TestAForkAnswersForItsPast(t *testing.T) {
+	o, n2 := bare(t, "10.200.0.1", "10.96.0.1"), peer("10.200.0.2")
+	d := o.dir(n2)
+	d.tx, d.marks[7], d.rx, d.rxMark = 7, nonce{1, 2, 3}, 5, nonce{9}
+	woke := 0
+	o.forked = func() { woke++ }
+	o.look()
+	if woke != 0 || o.asleep != nil {
+		t.Fatal("a machine that kept its address took itself for a fork")
+	}
+	o.moveTo("")
+	if woke != 0 {
+		t.Fatal("a machine without an address took itself for a fork")
+	}
+	o.moveTo("10.97.0.1")
+	if woke != 1 {
+		t.Fatal("a fork did not notice that it woke up")
+	}
+	// The fork runs on: the same numbers again, with other marks.
+	d.tx, d.marks[7], d.marks[8], d.rx, d.rxMark = 8, nonce{4}, nonce{5}, 6, nonce{6}
+
+	seen, err := o.seen("10.97.0.1")
+	if got := seen["10.200.0.2"]; err != nil || got.Number != 5 || got.Mark[:2] != "09" {
+		t.Errorf("had received %+v, %v", got, err)
+	}
+	sent, err := o.sent(sentQuestion{"10.97.0.1", map[string]uint64{"10.200.0.2": 7}})
+	if got := sent["10.200.0.2"]; err != nil || got.Mark != "01020300000000000000000000000000" || got.Last != 7 {
+		t.Errorf("had sent %+v, %v", got, err)
+	}
+	if sent, _ = o.sent(sentQuestion{"10.97.0.1", map[string]uint64{"10.200.0.2": 8}}); sent["10.200.0.2"].Mark != "" {
+		t.Error("a number it had not sent has a mark")
+	}
+}
+
+func TestAMarkIsForgottenOnceItsPlaceIsTaken(t *testing.T) {
+	o, n2 := bare(t, "10.200.0.1", "10.96.0.1"), peer("10.200.0.2")
+	d := o.dir(n2)
+	d.tx = remembers + 7
+	d.marks[7], d.marks[8] = nonce{1}, nonce{2}
+	o.moveTo("10.97.0.1")
+	for number, want := range map[uint64]string{7: "", 8: "02", remembers + 7: "01", remembers + 8: ""} {
+		sent, _ := o.sent(sentQuestion{"10.97.0.1", map[string]uint64{"10.200.0.2": number}})
+		if got := sent["10.200.0.2"].Mark; got[:min(2, len(got))] != want {
+			t.Errorf("number %d has the mark %q, want %q", number, got, want)
+		}
+	}
+}
+
+// Who is where: only what the machines of this very network say counts, and a fork forgets where its source's peers are.
+func TestMeet(t *testing.T) {
+	o, n2, n3 := bare(t, "10.200.0.1", "10.96.0.1"), peer("10.200.0.2"), peer("10.200.0.3")
+	o.meet(peer("10.96.0.2"), n2)
+	o.meet(peer("10.96.0.40"), n3)                // outside the block
+	o.meet(peer("10.96.0.5"), peer("10.200.0.1")) // says it is this machine
+	if len(o.outer) != 1 || o.outer[n2] != peer("10.96.0.2") || o.inner[peer("10.96.0.2")] != n2 {
+		t.Fatalf("knows %v", o.outer)
+	}
+	o.stopTalkingTo([]string{"10.200.0.2"})
+	o.moveTo("10.97.0.1")
+	if len(o.outer)+len(o.inner)+len(o.blocked) != 0 {
+		t.Fatalf("a fork still knows %v and %v", o.outer, o.blocked)
+	}
+	o.meet(peer("10.96.0.2"), n2) // a hello that lay in the socket when the machine was frozen
+	if len(o.outer) != 0 {
+		t.Fatal("a fork took a hello of its source's peer")
+	}
+	o.meet(peer("10.97.0.2"), n2)
+	if _, met := o.alone()["10.200.0.2"]; o.outer[n2] != peer("10.97.0.2") || !met {
+		t.Fatalf("knows %v, met %v", o.outer, o.alone())
+	}
+}
+
+func TestNeighbours(t *testing.T) {
+	o := bare(t, "10.200.0.1", "")
+	if len(o.neighbours()) != 0 {
+		t.Error("a machine without an address has neighbours")
+	}
+	o.moveTo("10.96.0.18")
+	all := o.neighbours()
+	if len(all) != 15 || all[0] != peer("10.96.0.16") || all[14] != peer("10.96.0.31") {
+		t.Errorf("got %v", all)
 	}
 }

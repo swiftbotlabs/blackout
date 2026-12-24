@@ -18,6 +18,7 @@ import (
 // nodeConfig comes in the variable BLACKOUT_NODE, not in a file, so that a server whose power was cut gets it again.
 type nodeConfig struct {
 	Inner string            `json:"inner"` // this machine's address on the overlay
+	Block int               `json:"block"` // how many leading bits the addresses of one virtax network share
 	Files map[string]string `json:"files"` // configuration files, by path
 	User  string            `json:"user"`  // who the image wants its program to run as
 }
@@ -45,31 +46,25 @@ func run(command []string) {
 		must(os.MkdirAll(filepath.Dir(path), 0o755))
 		must(os.WriteFile(path, []byte(text), 0o644))
 	}
-	// Nobody is reachable until the controller says who is where.
-	ov, err := newOverlay(cfg.Inner)
-	must(err)
 	who, err := credential(cfg.User)
 	must(err)
 	srv := &server{command: command, as: who}
+	// A server that was held still at the freeze goes on when its fork wakes up, as its machine does.
+	ov, err := newOverlay(cfg.Inner, cfg.Block, func() { srv.stall(false) })
+	must(err)
 	serveControl("node", map[string]func(json.RawMessage) (any, error){
-		"peers":  with(func(peers map[string]string) any { ov.setPeers(peers); return "ok" }),
-		"block":  with(func(peers []string) any { ov.block(peers); return "ok" }),
-		"seen":   with(func(struct{}) any { return ov.seen() }),
-		"sent":   with(func(numbers map[string]uint64) any { return ov.sent(numbers) }),
-		"server": with(func(struct{}) any { return srv.state() }),
-		"stall": func(raw json.RawMessage) (any, error) {
-			var still bool
-			if err := json.Unmarshal(raw, &still); err != nil {
-				return nil, err
-			}
-			return "ok", srv.stall(still)
-		},
+		"block":  with(func(peers []string) (any, error) { ov.stopTalkingTo(peers); return "ok", nil }),
+		"seen":   with(func(at string) (any, error) { return ov.seen(at) }),
+		"sent":   with(func(q sentQuestion) (any, error) { return ov.sent(q) }),
+		"alone":  with(func(struct{}) (any, error) { return ov.alone(), nil }),
+		"server": with(func(struct{}) (any, error) { return srv.state(), nil }),
+		"stall":  with(func(still bool) (any, error) { return "ok", srv.stall(still) }),
 	})
 	srv.keep()
 }
 
 // with reads an operation's argument as what the operation takes.
-func with[T any](do func(T) any) func(json.RawMessage) (any, error) {
+func with[T any](do func(T) (any, error)) func(json.RawMessage) (any, error) {
 	return func(raw json.RawMessage) (any, error) {
 		var arg T
 		if len(raw) > 0 {
@@ -77,7 +72,7 @@ func with[T any](do func(T) any) func(json.RawMessage) (any, error) {
 				return nil, err
 			}
 		}
-		return do(arg), nil
+		return do(arg)
 	}
 }
 

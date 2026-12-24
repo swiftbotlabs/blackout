@@ -79,14 +79,15 @@ func load(path string) {
 	must(json.Unmarshal(raw, &cfg))
 	d, l := newDriver(cfg), newLedger()
 	serveControl("load", map[string]func(json.RawMessage) (any, error){
-		"secret": func(raw json.RawMessage) (any, error) {
+		"secret": with(func(is string) (any, error) {
 			t, ok := d.(takesSecret)
 			if !ok {
 				return nil, fmt.Errorf("the driver %s takes no secret", cfg.Driver)
 			}
-			return with(func(is string) any { t.secret(is); return "ok" })(raw)
-		},
-		"leader": func(json.RawMessage) (any, error) {
+			t.secret(is)
+			return "ok", nil
+		}),
+		"leader": with(func(struct{}) (any, error) {
 			k, ok := d.(knowsLeader)
 			if !ok {
 				return nil, fmt.Errorf("the driver %s cannot tell who leads", cfg.Driver)
@@ -94,13 +95,14 @@ func load(path string) {
 			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 			defer cancel()
 			return k.leader(ctx)
-		},
-		"state": with(func(struct{}) any { return l.state() }),
-		"stop":  with(func(struct{}) any { l.stop(); return l.state() }),
-		"check": with(func(within struct{ Seconds, Settle float64 }) any {
-			return l.check(d, cfg.Names, seconds(within.Seconds), seconds(within.Settle))
+		}),
+		"state": with(func(struct{}) (any, error) { return l.state(), nil }),
+		"stop":  with(func(struct{}) (any, error) { l.stop(); return l.state(), nil }),
+		"check": with(func(within struct{ Seconds, Settle float64 }) (any, error) {
+			return l.check(d, cfg.Names, seconds(within.Seconds), seconds(within.Settle)), nil
 		}),
 	})
+	go whenForked(l.stop) // each future is judged by what was confirmed before the cut
 	for !try(5*time.Second, d.setup, l.refused) {
 		time.Sleep(200 * time.Millisecond)
 	}

@@ -29,8 +29,7 @@ async def bring_about(lab: Lab, case: Case, source: Running) -> list[str]:
     """Makes true what the case wants to be so at the freeze: servers that are behind, servers that are held still.
     Returns those held still."""
     if case.behind:
-        others = [n for n in [*case.nodes, CLIENT] if n not in case.behind]
-        await lab.connect(source, {n: others for n in case.behind})
+        await lab.cut_off(source, list(case.behind))
         say(f"{', '.join(case.behind)} cut off from the rest for {case.behind_seconds:g} s, so it is behind at the freeze")
         await asyncio.sleep(case.behind_seconds)
     if not case.stalled:
@@ -59,30 +58,24 @@ async def freeze(lab: Lab, case: Case, source: Running, careless_ms: int | None,
         say(f"{before['unknown']} writes got no answer or were refused, the last one so: {before.get('last_refusal', '')[:300]}")
     await lab.stall(source, stalled, False)
     if case.behind:
-        await lab.connect(source)
+        await lab.cut_off(source, [])
     return moment
 
 
 async def live(lab: Lab, case: Case, moment: Moment, word: str, network: virtax.Network, now: Callable[[str], None]) -> dict:
     """Lives through one future and judges it by the ledger of its own client."""
-    began = time.monotonic()
-    cluster = await lab.fork(moment, word, network)
+    cluster = await lab.fork(moment, word, network)  # they find each other by themselves, and go on
     kept = list(cluster.machines)
-    wrong, checked = await lab.crossings(cluster)
-    at_cut = await lab.ask(cluster.machines[CLIENT], "load", "stop")
-    await lab.stall(cluster, [n for n in moment.stalled if n in kept], False)
-    await lab.connect(cluster)  # those that kept running go on together
-    apart = time.monotonic() - began
     if len(kept) <= case.servers:
         now("the servers that lost power boot")
         await lab.boot_again(moment, word, cluster)
-        await lab.connect(cluster)
-    back = time.monotonic() - began
     now("the client reads everything back")
+    at_cut = await lab.ask(cluster.machines[CLIENT], "load", "stop")
     verdict = await lab.ask(cluster.machines[CLIENT], "load", "check", {"seconds": case.answer_within, "settle": case.settle_seconds})
     servers = await lab.servers(cluster)
+    wrong, checked = await lab.crossings(Running(network, {n: cluster.machines[n] for n in kept}))
     result = {"future": word, **verdict, "ended": {n: s for n, s in servers.items() if s["ended"]}, "unknown_at_cut": at_cut["unknown"],
-              "apart_seconds": round(apart, 2), "all_back_seconds": round(back, 2), "orphans": wrong, "directions_checked": checked}
+              "apart_ms": await lab.apart(cluster, kept), "orphans": wrong, "directions_checked": checked}
     if report.outcome(result) != "kept":  # the first thing to ask is what the servers said
         result["servers_said"] = {n: s.get("says", "") for n, s in servers.items()}
     return result

@@ -17,6 +17,7 @@ from .report import telling
 
 AGENT = "/blackout/agent"
 HELPER_IMAGE = "docker.io/library/busybox:1.37"
+BLOCK = 28  # leading bits of a cluster's addresses: 16 of them, and a case has at most 8 machines
 
 
 class LabError(Exception):
@@ -125,7 +126,7 @@ class Lab:
         else:
             files = {p: case.fill(t, node) for p, t in case.files.items()}
             command, memory = [case.fill(c, node) for c in case.command], case.memory_mb
-        env = {"BLACKOUT_NODE": json.dumps({"inner": case.inner(node), "files": files, "user": "" if node == CLIENT else self.user})}
+        env = {"BLACKOUT_NODE": json.dumps({"inner": case.inner(node), "block": BLOCK, "files": files, "user": "" if node == CLIENT else self.user})}
         return {"command": [AGENT], "args": ["run", "--", *command], "user": "root", "env": env, "memory": memory * virtax.MiB}
 
     async def boot(self) -> Running:
@@ -140,7 +141,6 @@ class Lab:
             return node, await self.machine(virtax.FromOci(disk=disk), f"source-{node}", [self.net(network)], **self.settings(node))
         machines = dict(await asyncio.gather(*(one(n) for n in [*self.case.nodes, CLIENT])))
         source = Running(network, machines)
-        await self.connect(source)
         if self.case.secret:
             await self.ask(machines[CLIENT], "load", "secret", await self.secret(source))
         return source
@@ -162,17 +162,16 @@ class Lab:
         """A machine reaches its own cluster and nothing else, so what a future does cannot leave it."""
         return virtax.NetDevice(name="eth0", network=network.id, egress=False)
 
-    async def connect(self, cluster: Running, blocked: dict[str, list[str]] | None = None) -> None:
-        """Tells every machine where the others are now. Until then an overlay carries nothing."""
-        where = {}
-        for node, m in cluster.machines.items():
-            address = next(d.address for d in m.shape.devices if isinstance(d, virtax.NetDevice))
-            where[self.case.inner(node)] = str(address)
+    @staticmethod
+    def address(machine: virtax.Placed) -> str:
+        return str(next(d.address for d in machine.shape.devices if isinstance(d, virtax.NetDevice)))
 
-        async def tell(node: str, m: virtax.Placed) -> None:
-            await self.ask(m, "node", "block", [self.case.inner(p) for p in (blocked or {}).get(node, [])])
-            await self.ask(m, "node", "peers", where)
-        await asyncio.gather(*(tell(n, m) for n, m in cluster.machines.items()))
+    async def cut_off(self, cluster: Running, servers: list[str]) -> None:
+        """These servers and all the others no longer hear each other, until it is called again with others or with none."""
+        async def tell(node: str) -> None:
+            silent = [n for n in cluster.machines if (n in servers) != (node in servers)]
+            await self.ask(cluster.machines[node], "node", "block", [self.case.inner(n) for n in silent])
+        await asyncio.gather(*(tell(n) for n in cluster.machines))
 
     async def stall(self, cluster: Running, servers: list[str], still: bool) -> None:
         await asyncio.gather(*(self.ask(cluster.machines[n], "node", "stall", still) for n in servers))
@@ -247,12 +246,13 @@ class Lab:
 
     async def fork(self, moment: Moment, word: str, network: virtax.Network) -> Running:
         """The machines of one future that kept running, each a fork with its memory. The client is always one of them."""
-        async def one(node: str) -> tuple[str, virtax.Placed]:
-            point = moment.points[node]
-            disk = await self.v.disk.copy(self.disk(point.disks), labels=self.labels, wait=True)
-            return node, await self.machine(virtax.FromPoint(point=point.id, disk=disk), f"{word}-{node}", [self.net(network)])
-        kept = [n for n, fate in zip(self.case.nodes, word) if fate == "K"]
-        return Running(network, dict(await asyncio.gather(*(one(n) for n in [*kept, CLIENT]))))
+        kept = [*(n for n, fate in zip(self.case.nodes, word) if fate == "K"), CLIENT]
+        points = [moment.points[n] for n in kept]
+        # All disks before any machine, so that the machines wake up side by side.
+        disks = await asyncio.gather(*(self.v.disk.copy(self.disk(p.disks), labels=self.labels, wait=True) for p in points))
+        machines = await asyncio.gather(*(self.machine(virtax.FromPoint(point=p.id, disk=d), f"{word}-{n}", [self.net(network)])
+                                          for n, p, d in zip(kept, points, disks)))
+        return Running(network, dict(zip(kept, machines)))
 
     async def boot_again(self, moment: Moment, word: str, cluster: Running) -> None:
         """The servers of a future that lost power, back with an empty memory. One marked X boots from what its disk held at
@@ -270,15 +270,16 @@ class Lab:
     async def crossings(self, cluster: Running) -> tuple[list[dict[str, Any]], int]:
         """Checks the cut among machines that all kept their memory: every packet one had received must be one the other
         had sent. Returns those that are not, and how many directions were checked."""
-        remember = list(cluster.machines)
-        seen = dict(zip(remember, await asyncio.gather(*(self.ask(cluster.machines[n], "node", "seen") for n in remember))))
-        name = {self.case.inner(n): n for n in remember}
-        asked: dict[str, dict[str, int]] = {n: {} for n in remember}
+        kept = cluster.machines
+        seen = dict(zip(kept, await asyncio.gather(*(self.ask(m, "node", "seen", self.address(m)) for m in kept.values()))))
+        name = {self.case.inner(n): n for n in kept}
+        asked: dict[str, dict[str, int]] = {n: {} for n in kept}
         for receiver, peers in seen.items():
             for address, got in peers.items():
                 if address in name and got["number"]:
                     asked[name[address]][self.case.inner(receiver)] = got["number"]
-        answers = dict(zip(remember, await asyncio.gather(*(self.ask(cluster.machines[n], "node", "sent", asked[n]) for n in remember))))
+        answers = dict(zip(kept, await asyncio.gather(*(
+            self.ask(m, "node", "sent", {"at": self.address(m), "numbers": asked[n]}) for n, m in kept.items()))))
         wrong, checked = [], 0
         for sender, answer in answers.items():
             for address, sent in answer.items():
@@ -287,6 +288,13 @@ class Lab:
                 if sent["mark"] != got["mark"]:
                     wrong.append({"from": sender, "to": name[address], "received": got["number"], "sender_had_sent": sent["last"]})
         return wrong, checked
+
+    async def apart(self, cluster: Running, kept: list[str]) -> int | None:
+        """The longest time, in milliseconds, that a server which kept running was without another one, by its own clock:
+        from the freeze until they had met again as forks. A cluster that runs on whole would not have that gap."""
+        servers = [n for n in kept if n != CLIENT]
+        answers = await asyncio.gather(*(self.ask(cluster.machines[n], "node", "alone") for n in servers))
+        return max((ms for alone in answers for n in servers if (ms := alone.get(self.case.inner(n))) is not None), default=None)
 
     # Cleaning up
 
