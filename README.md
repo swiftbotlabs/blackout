@@ -48,6 +48,7 @@ NATS with its default setting, and InfluxDB 3 Core with its data in files, confi
 | InfluxDB 3.12.4 Core, one server | 2 at each of 3 moments, twice | **Every power cut: 1,384 of 2,432, 1,255 of 2,755 and 1,337 of 3,045 writes gone**, the last 33 to 36 seconds. After it the server ends itself at every new write, which is [a known fault](https://github.com/influxdata/influxdb/issues/26970) | [file](results/influxdb3.json) |
 | The same with `--no-writeback` | 2 at each of 2 moments | **Every power cut: the server does not start again, because the file of its catalog is empty** | [file](results/influxdb3-no-writeback.json) |
 | etcd 3.6.6, with `--no-writeback` | 8 at each of 3 moments | Nothing lost, all well again | [file](results/etcd.json) |
+| etcd 3.6.6 on two virtax workers with one shared pool, with `--no-writeback` and all eight futures alive at once | 8 at one moment | Nothing lost, all well again | [file](results/etcd-two-workers.json) |
 | etcd 3.6.6 with `--unsafe-no-fsync`: its flush turned off, a fault planted on purpose | 8 at one moment, 3 times each | **A server that loses power is broken every time: it ends itself at each start. When two or three lose power, the cluster does not answer any more** | [file](results/etcd-no-fsync.json) |
 | etcd 3.6.6 with `--disks-back 5`: a server that loses power also finds [its disk 5 seconds back in time](#when-a-virtax-worker-fails) | 8 at one moment | **All three at once: 171 of 2,644 writes gone. n2 alone: it ends itself at each start.** Any two, and n1 or n3 alone: nothing | [file](results/etcd-disks-back.json) |
 | rqlite 10.10.2, with `--no-writeback` | 8 at each of 2 moments | Nothing lost, all well again | [file](results/rqlite.json) |
@@ -99,6 +100,8 @@ Pausing them all took 19 to 98 milliseconds in the runs above, and once 260. It 
 This matters. With `--careless 1500` the machines are captured one after another, 1.5 seconds apart. NATS with `sync_interval: always`, which loses nothing in any future above, then [seems to lose 101 of 5,185 confirmed writes](results/nats-careless.json) in every future with one or two power cuts, and does not answer any more in the one without a cut. The check objects: in 4 of 12 directions a machine held a packet that its sender had not sent.
 
 **Connections survive the fork.** In a virtax cluster [no two machines have the same address](https://docs.virtax.dev/concepts/networks#addresses). Forks that live side by side need new ones, and that would end every TCP connection the frozen programs hold. blackout puts a small overlay in each machine ([`agent/overlay.go`](agent/overlay.go), a TUN device over UDP), which also numbers the packets for the check. The programs keep the addresses they had, and only the map from overlay address to virtax address changes. The machines draw that map themselves: each says hello to its whole network, and a fork does so the moment it sees that it has a new address. [A live test](tests/live_connections.py) asks the kernels: with NATS [all 26 sockets](results/nats-connections.txt) of its connections were open in the forks ten seconds later, with traffic in both directions. None had been reset, and no new one opened.
+
+**On several workers** virtax decides where each server lives. A fork starts on the worker that froze it, because its memory is there already, and so the servers of one future wake up close together. A server that lost power boots from a copy of its disk in the shared pool, on any worker.
 
 **The client is part of the frozen moment.** It keeps the list of confirmed writes in memory and is forked with it, so each future is judged by exactly what the client knew at the cut. A write without an answer counts as unknown, never as lost.
 
@@ -204,7 +207,7 @@ copy = 'POST /v3/kv/range {"key": "AA==", "range_end": "AA==", "keys_only": true
 - One moment is one moment. Another one can end in another way, so use `--moments` and `--times`.
 - When virtax runs out of room for disks, writes wait and the database waits with them. A future that goes wrong while a disk did nothing for more than 5 seconds counts as not judged, because that was not the database's fault.
 - A fork's wall clock jumps to the present. A database that trusts the clock sees the pause.
-- The runs above were made on one worker inside a virtual machine. They say nothing about the speed of virtax or of the databases.
+- The runs above were made on workers that are virtual machines themselves: on one of them, unless the row says two. They say nothing about the speed of virtax or of the databases.
 
 ## What is new
 

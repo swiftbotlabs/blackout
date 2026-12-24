@@ -13,6 +13,7 @@ Every file is what one run of blackout wrote, with everything each future did. `
 | [consul.json](consul.json) | `blackout run cases/consul.toml --moments 2 --between 5 --parallel 4` | 16 | 42 to 45 ms | 1.1 to 4.0 s | 2026-12-24 11:09 |
 | [etcd-disks-back.json](etcd-disks-back.json) | `blackout run cases/etcd-default.toml --disks-back 5 --parallel 4` | 8 | 98 ms | 2.2 to 6.6 s | 2026-12-24 11:23 |
 | [etcd-no-fsync.json](etcd-no-fsync.json) | `blackout run cases/etcd-no-fsync.toml --times 3 --parallel 4` | 24 | 37 ms | 0.9 to 3.8 s | 2026-12-24 10:38 |
+| [etcd-two-workers.json](etcd-two-workers.json) | `blackout run cases/etcd-default.toml --no-writeback --parallel 8` | 8 | 25 ms | 1.6 to 3.9 s | 2026-12-24 11:37 |
 | [etcd.json](etcd.json) | `blackout run cases/etcd-default.toml --moments 3 --between 5 --no-writeback --parallel 4` | 24 | 39 to 65 ms | 0.9 to 5.1 s | 2026-12-24 10:30 |
 | [influxdb3-no-writeback.json](influxdb3-no-writeback.json) | `blackout run cases/influxdb3.toml --moments 2 --between 5 --no-writeback --parallel 2` | 4 | 27 to 28 ms |  | 2026-12-24 11:14 |
 | [influxdb3.json](influxdb3.json) | `blackout run cases/influxdb3.toml --moments 3 --between 7 --times 2 --parallel 2` | 12 | 19 to 36 ms |  | 2026-12-24 08:42 |
