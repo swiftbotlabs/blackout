@@ -7,12 +7,13 @@ import json
 import random
 import time
 from dataclasses import dataclass, field
+from ipaddress import IPv4Network
 from pathlib import Path
 from typing import Any, Awaitable, Iterable, TypeVar
 
 import virtax
 
-from .case import CLIENT, Case
+from .case import CLIENT, SUBNET, Case
 from .clean import IMAGE, RUN, end, gone, owner, sweep
 from .report import telling
 
@@ -62,7 +63,8 @@ class Lab:
     def __init__(self, client: virtax.AsyncClient, case: Case, agent: Path, run: str, say) -> None:
         self.v, self.case, self.agent, self.run, self.say = client, case, agent.read_bytes(), run, say
         self.labels = {RUN: run}
-        self.blocks: set[str] = set()
+        self.addresses = IPv4Network("10.64.0.0/10")  # where virtax has its machines, unless this cluster says otherwise
+        self.blocks: set[IPv4Network] = set()
         self.calm = asyncio.Lock()  # held while machines start or go: forks that wake up in a crowd find each other late
         self.user = ""  # who the servers' image wants its program to run as
         self.fixed: dict[str, bytes] = {}  # files that servers find on their disks only after a power cut
@@ -79,8 +81,8 @@ class Lab:
     # Inside a machine
 
     async def exec(self, machine, command: list[str]) -> str:
-        """Runs a command that reads no input. It is not told that none will come: in virtax 0.1.19 saying so to one that
-        has already ended fails now and then, with an error of gRPC's own."""
+        """Runs a command that reads no input. It is not told that none will come: in virtax 0.1.19 that fails when the
+        command has already ended, and then what it said is lost: https://github.com/boxd-sh/virtax/issues/1998"""
         out, err = b"", b""
         code: int | str | None = None
         async with await self.v.inside.exec(machine, command) as running:
@@ -133,7 +135,7 @@ class Lab:
             start or await self.v.image.oci(HELPER_IMAGE, labels=self.labels), "blackout-helper",
             [virtax.BlockDevice(name="target", disk=disk.id, mount_at="/target")], args=["sleep", "86400"], memory=128 * virtax.MiB)
         # The folder an image starts in may be named and never made, as in etcd's own image. Docker makes it then; in
-        # virtax 0.1.19 the machine ends at once and does not say why.
+        # virtax 0.1.19 the machine ends at once and does not say why: https://github.com/boxd-sh/virtax/issues/1982
         await self.exec(helper, ["mkdir", "-p", "/target" + (disk.says and disk.says.workdir or "/")])
         for path, held in files.items():
             await self.exec(helper, ["mkdir", "-p", str(Path("/target" + path).parent)])
@@ -226,14 +228,19 @@ class Lab:
         """A network with a block of addresses of its own, never one another cluster of the run had. A fork wakes up with
         the source's map of who is where. Virtax gives freed addresses out again, so without this a sibling can be at an
         address the map says is another's, and forks talk to the wrong machine before anyone told them where they are."""
+        refused: Exception | None = None
         for _ in range(20):
-            block = f"10.{random.randint(96, 126)}.{random.randint(0, 255)}.{16 * random.randint(0, 15)}/28"
-            if block in self.blocks:
+            size, half = 2 ** (32 - BLOCK), self.addresses.num_addresses // 2  # the upper half: virtax gives out low ones
+            first = int(self.addresses.network_address) + half + size * random.randrange(max(1, half // size))
+            block = IPv4Network((first, BLOCK), strict=False)
+            if block in self.blocks or block.overlaps(IPv4Network(f"{SUBNET}.0/24")):
                 continue
             self.blocks.add(block)
             try:
-                return await self.v.network.create(name=f"{self.run} {what}", range=block, labels=self.labels)
+                return await self.v.network.create(name=f"{self.run} {what}", range=str(block), labels=self.labels)
             except (virtax.Conflict, virtax.Invalid) as error:
+                if isinstance(error.failure, virtax.NotInAddresses):
+                    self.addresses = IPv4Network(error.failure.addresses)
                 refused = error
         raise LabError(f"no free block of addresses: {refused}")
 

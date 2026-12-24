@@ -9,6 +9,7 @@ import itertools
 import json
 import tempfile
 import unittest
+from ipaddress import ip_network
 from pathlib import Path
 from types import SimpleNamespace as Thing
 from unittest import mock
@@ -31,6 +32,7 @@ class Model:
         self.ids, self.unflushed, self.calls, self.broken = itertools.count(1), unflushed, [], None
         self.ended, self.waited, self.stuck = {}, {}, None  # by the names of machines
         self.careless = lambda points: False  # whether a cut was wrong, by the points of its machines
+        self.addresses = "10.64.0.0/10"  # of the cluster's machines
         self.machines, self.points, self.disks, self.networks = {}, {}, {}, {}
         self.cluster = Thing(version=self.answer(Thing(build="a model")))
         self.image = Thing(oci=self.oci)
@@ -86,6 +88,8 @@ class Model:
         return self.points[id]
 
     async def new_network(self, name, range, labels):
+        if range and not ip_network(range).subnet_of(ip_network(self.addresses)):
+            raise virtax.Invalid(virtax.NotInAddresses(range=range, addresses=self.addresses), "the range is not within the addresses")
         return self.put(self.networks, name=name, range=range, labels=labels)
 
     async def new_disk(self, image="", labels=None, name=None, wait=True, held=()):
@@ -406,6 +410,20 @@ class Runs(unittest.TestCase):
         with self.assertRaises(IsADirectoryError):  # the test's own look at the file, after the run ended well
             self.go(model)
         self.assertEqual((model.run.result(), self.left(model)), (0, {}))
+
+    def test_a_cluster_with_addresses_of_its_own_is_run_in_them(self):
+        model, given = Model(unflushed=0), []
+        model.addresses, new = "10.192.0.0/12", model.network.create
+
+        async def noted(range, **more):
+            network = await new(range=range, **more)
+            given.append(ip_network(range))
+            return network
+        model.network.create = noted
+        with mock.patch.object(lab.random, "randrange", side_effect=itertools.count()):  # begins with those of the overlay
+            self.assertEqual(self.go(model)[0], 0)
+        self.assertEqual(len(set(given)), 1 + 1 + 8)  # the source, the check, the futures
+        self.assertTrue(all(one.subnet_of(ip_network(model.addresses)) and not one.overlaps(ip_network("10.200.0.0/24")) for one in given))
 
     def test_a_file_that_is_no_result_is_told_in_a_sentence(self):
         for text in ("", "[]", "{}", '{"results": 3}', '{"case": "a", "servers": 1, "image": "b", "results": [{"future": "K", "moment": 1}]}'):
