@@ -119,7 +119,7 @@ async def live(lab: Lab, case: Case, moment: Moment, word: str, network: virtax.
         if slow := [n for n, ms in waited.items() if ms > WAITED]:  # it was not the database's fault then
             result |= {"it_looked": report.told(result), "verdict": "failed",
                        "why": f"the disk of {report.listed(slow)} did no write for {max(waited.values()) / 1000:.0f} s although some were waiting: "
-                              "is there room left in the pool?"}
+                              "is there room left in the pool and on the worker's own disk?"}
     return result
 
 

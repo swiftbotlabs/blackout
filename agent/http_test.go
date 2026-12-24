@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"encoding/base64"
+	"encoding/json"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -49,5 +50,30 @@ func TestARefusalGoesToAnotherServerNextTime(t *testing.T) {
 	}
 	if want := `PUT /p/w3-0000005?wait=true {"id": 30000005, "k": "dzMtMDAwMDAwNQ=="}`; len(asked) != 4 || asked[3] != want {
 		t.Fatalf("asked %q", asked)
+	}
+}
+
+// The first try makes the collection, but its answer never comes. The second one hears that it is there already.
+func TestSomethingMadeByATryWithoutAnAnswerIsMade(t *testing.T) {
+	asked := 0
+	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if asked++; asked == 1 {
+			panic(http.ErrAbortHandler)
+		}
+		w.WriteHeader(http.StatusConflict)
+	}))
+	defer s.Close()
+	var calls httpCalls
+	if err := json.Unmarshal([]byte(`{"setup": [{"call": "PUT /collections/ledger {}"}]}`), &calls); err != nil {
+		t.Fatal(err)
+	}
+	d := newHTTPDriver([]string{s.URL}, calls)
+	for n, want := range []bool{false, true, true} {
+		if err := d.setup(context.Background()); (err == nil) != want {
+			t.Fatalf("try %d: %v", n, err)
+		}
+	}
+	if asked != 2 {
+		t.Fatalf("asked %d times", asked)
 	}
 }
