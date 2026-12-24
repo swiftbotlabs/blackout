@@ -129,8 +129,9 @@ async def run(case: Case, args) -> int:
                     try:
                         network = await lab.network(word)
                         result = await live(lab, case, moments[n], word, network, lambda doing: board.now(row, doing))
-                    except (LabError, virtax.VirtaxError) as error:
-                        result = {"future": word, "verdict": "failed", "why": str(error)}
+                    except Exception as error:  # whatever it was, it is this future's alone; the others go on
+                        expected = isinstance(error, (LabError, virtax.VirtaxError))
+                        result = {"future": word, "verdict": "failed", "why": str(error) if expected else f"{type(error).__name__}: {error}"}
                     result["moment"] = n + 1
                     board.end(row, result)
                     done["results"].append(result)

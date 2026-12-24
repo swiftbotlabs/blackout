@@ -49,10 +49,11 @@ class Lab:
     # Inside a machine
 
     async def exec(self, machine, command: list[str]) -> str:
+        """Runs a command that reads no input. It is not told that none will come: in virtax 0.1.19 saying so to one that
+        has already ended fails now and then, with an error of gRPC's own."""
         out, err = b"", b""
         code: int | str | None = None
         async with await self.v.inside.exec(machine, command) as running:
-            await running.end()
             async for said in running:
                 match said:
                     case virtax.Output(bytes=data): out += data
