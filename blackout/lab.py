@@ -36,6 +36,7 @@ class Running:
     """A set of machines on one network that together are one cluster and its client."""
     network: virtax.Network
     machines: dict[str, virtax.Placed]
+    woke: dict[str, int] = field(default_factory=dict)  # of forks: processor time that servers had alone, and how long they were held still, in milliseconds
 
 
 @dataclass
@@ -57,7 +58,7 @@ class Between:
     """How the cluster did between two cuts, which nobody can ask any more after the second."""
     ended: dict[str, dict[str, Any]]  # the servers that ended by themselves
     waited: dict[str, int]  # the longest time that the disk of each did no write although some waited, in milliseconds
-    apart: int | None
+    woke: dict[str, int]  # see Running
 
 
 class Lab:
@@ -269,9 +270,12 @@ class Lab:
     # The cut
 
     async def freeze(self, source: Running, gap_ms: int | None = None) -> Moment:
-        """Pause every machine, capture every machine, and only then let go. A paused machine sends nothing, so nobody
-        can have received what its frozen past has not sent. With a gap the machines are captured one after another, that
-        long apart, while the rest run on: wrong on purpose, so that the check has something to find."""
+        """Pause every machine, capture every machine, and let go when every snapshot is stored. Virtax stops a paused
+        machine's processors wherever they are, in the middle of a flush too, as a power cut does. It sends nothing then,
+        so nobody can have received what its frozen past has not sent. An accepted capture is not a taken one: a machine
+        that was let go earlier could still be captured, at a later moment than the others. With a gap the machines are
+        captured one after another, that long apart, while the rest run on: wrong on purpose, so that the check has
+        something to find."""
         ended = {n: s["ended"] for n, s in (await self.servers(source)).items()}
         names, machines = list(source.machines), list(source.machines.values())
         clock, times = time.monotonic, {}
@@ -281,22 +285,21 @@ class Lab:
                 if not isinstance(arrival, virtax.Arrived):
                     raise LabError(f"a machine was not paused: {arrival}")
             times["all_paused_after_ms"] = 1000 * (clock() - t0)
-            t1 = clock()
             points = await asyncio.gather(*(self.v.machine.capture(m, name=f"{self.run} {n}", labels=self.labels)
                                             for n, m in zip(names, machines)))
-            times["all_captured_after_ms"] = 1000 * (clock() - t1)
-            await asyncio.gather(*(self.v.machine.resume(m) for m in machines))
         else:
             points = []
             for n, m in zip(names, machines):
                 points.append(await self.v.machine.capture(m, name=f"{self.run} {n}", labels=self.labels))
                 await asyncio.sleep(gap_ms / 1000)
-            times["all_captured_after_ms"] = 1000 * (clock() - t0)
         points = await asyncio.gather(*(self.v.point.ready(p) for p in points))
         for p in points:
             if p.failed:
                 raise LabError(f"a point could not be kept: {p.failed}")
-        times["all_ready_after_ms"] = 1000 * (clock() - t0)
+        times["all_stored_after_ms"] = 1000 * (clock() - t0)
+        if gap_ms is None:
+            await asyncio.gather(*(self.v.machine.resume(m, wait=True) for m in machines))
+            times["stood_still_ms"] = 1000 * (clock() - t0)
         return Moment(dict(zip(names, points)), {n: self.disk(p.disks) for n, p in zip(names, points) if n != CLIENT}, times, ended=ended,
                       on={n: m.on for n, m in source.machines.items() if m.on})
 
@@ -343,7 +346,7 @@ class Lab:
             await asyncio.sleep(after)
             states = await self.servers(cluster)
             second = await self.freeze(cluster, gap_ms)
-            second.since = Between(self.ended(states, moment, kept), self.waited(states), await self.apart(kept))
+            second.since = Between(self.ended(states, moment, kept), self.waited(states), cluster.woke)
         finally:
             await self.drop(network)
         await self.check(second)
@@ -358,10 +361,11 @@ class Lab:
 
     # The futures
 
-    async def fork(self, moment: Moment, word: str, network: virtax.Network) -> Running:
+    async def fork(self, moment: Moment, word: str, network: virtax.Network, go: bool = True) -> Running:
         """The machines of one future that kept running, each a fork with its memory. The client is always one of them.
-        Each starts on the worker that froze it: another one would first bring the memory from the pool, and the servers
-        that wake up early would be without the rest for that long."""
+        They wake up one after another, and each holds its programs still at once. When all have found each other they go
+        on together, unless they are not to `go`. Each starts on the worker that froze it: another one would first bring
+        the memory from the pool, and the others would have to wait for that long."""
         kept = [*(n for n, fate in self.fates(word) if fate == "K"), CLIENT]
         points = [moment.points[n] for n in kept]
         # All disks before any machine, so that the machines wake up side by side.
@@ -370,8 +374,13 @@ class Lab:
             machines = await asyncio.gather(*(
                 self.machine(virtax.FromPoint(point=p.id, disk=d), f"{word}-{n}", [self.net(network)], on=moment.on.get(n))
                 for n, p, d in zip(kept, points, disks)))
-            await asyncio.sleep(1)  # they are awake; now they find each other
-        return Running(network, dict(zip(kept, machines)))
+            await asyncio.gather(*(self.ask(m, "node", "together", {"at": self.address(m), "peers": [self.case.inner(o) for o in kept if o != n]})
+                                   for n, m in zip(kept, machines)))
+        cluster = Running(network, dict(zip(kept, machines)))
+        if go:
+            went = await asyncio.gather(*(self.ask(m, "node", "go on") for m in machines))
+            cluster.woke = {what: max((w[what] for n, w in zip(kept, went) if n != CLIENT), default=0) for what in ("alone_ms", "held_ms")}
+        return cluster
 
     async def boot_again(self, moment: Moment, word: str, cluster: Running) -> None:
         """The servers of a future that lost power, back with an empty memory and with what the power cut left on their disks."""
@@ -394,7 +403,7 @@ class Lab:
         each other one, and whether that one had sent it."""
         network = await self.network("check")
         try:
-            forks = await self.fork(moment, "K" * self.case.servers, network)
+            forks = await self.fork(moment, "K" * self.case.servers, network, go=False)
             moment.orphans, moment.checked = await self.crossings(forks.machines)
         finally:
             await self.drop(network)
@@ -418,13 +427,6 @@ class Lab:
                 if sent["mark"] != got["mark"]:
                     wrong.append({"from": sender, "to": name[address], "received": got["number"], "sender_had_sent": sent["last"]})
         return wrong, checked
-
-    async def apart(self, kept: Running) -> int | None:
-        """The longest time, in milliseconds, that a server which kept running was without another one, by its own clock:
-        from the freeze until they had met again as forks. A cluster that runs on whole would not have that gap."""
-        servers = [n for n in kept.machines if n != CLIENT]
-        answers = await asyncio.gather(*(self.ask(kept.machines[n], "node", "alone") for n in servers))
-        return max((ms for alone in answers for n in servers if (ms := alone.get(self.case.inner(n))) is not None), default=None)
 
     @staticmethod
     def ended(states: dict[str, dict[str, Any]], moment: Moment, kept: Running) -> dict[str, dict[str, Any]]:

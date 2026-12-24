@@ -71,18 +71,21 @@ func run(command []string) {
 	}
 	who, err := credential(cfg.User)
 	must(err)
-	srv, dsk := &server{command: append([]string{self, "exec"}, command...), as: who}, &disk{}
+	pen, err := newPen()
+	must(err)
+	srv, dsk := &server{command: append([]string{self, "exec"}, command...), as: who, pen: pen}, &disk{}
 	go dsk.watch()
-	// A server that was held still at the freeze goes on when its fork wakes up, as its machine does.
-	ov, err := newOverlay(cfg.Inner, cfg.Block, func() { srv.stall(false); dsk.anew() })
+	hold := func(still bool) { must(pen.hold(still)); dsk.anew() }
+	ov, err := newOverlay(cfg.Inner, cfg.Block, hold, func() time.Duration { t, err := pen.spent(); must(err); return t })
 	must(err)
 	serveControl("node", map[string]func(json.RawMessage) (any, error){
-		"block":  with(func(peers []string) (any, error) { ov.stopTalkingTo(peers); return "ok", nil }),
-		"seen":   with(func(at string) (any, error) { return ov.seen(at) }),
-		"sent":   with(func(q sentQuestion) (any, error) { return ov.sent(q) }),
-		"alone":  with(func(struct{}) (any, error) { return ov.alone(), nil }),
-		"server": with(func(struct{}) (any, error) { now := srv.state(); now.Waited = dsk.waited(); return now, nil }),
-		"stall":  with(func(still bool) (any, error) { return "ok", srv.stall(still) }),
+		"block":    with(func(peers []string) (any, error) { ov.stopTalkingTo(peers); return "ok", nil }),
+		"seen":     with(func(at string) (any, error) { return ov.seen(at) }),
+		"sent":     with(func(q sentQuestion) (any, error) { return ov.sent(q) }),
+		"together": with(func(a awake) (any, error) { return "ok", ov.together(a, time.Minute) }),
+		"go on":    with(func(struct{}) (any, error) { return ov.goOn(), nil }),
+		"server":   with(func(struct{}) (any, error) { now := srv.state(); now.Waited = dsk.waited(); return now, nil }),
+		"stall":    with(func(still bool) (any, error) { return "ok", pen.hold(still) }),
 	})
 	srv.keep()
 }

@@ -82,6 +82,8 @@ def load(path: str | Path, add: dict[str, Path] | None = None, made: bool = Fals
         raise ValueError("a case has 1 to 7 servers: every one more doubles the futures")
     if not 1 <= case.writers <= 8:
         raise ValueError("a case has 1 to 8 writers")
+    if case.every_ms < 1:
+        raise ValueError("every_ms is at least 1: a writer that is still waiting for an answer starts nothing new")
     if case.driver == "http" and (untold := {"write", "read", "copy"} - set(case.calls)):
         raise ValueError(f"the driver http needs to know how to {', '.join(sorted(untold))}")
     if unknown := (set(case.behind) | set(case.stalled) - {LEADER, FOLLOWER}) - set(case.nodes):

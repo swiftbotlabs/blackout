@@ -2,6 +2,8 @@ package main
 
 import (
 	"fmt"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -43,6 +45,35 @@ func TestTheUserAnImageNames(t *testing.T) {
 		}
 		if got != want {
 			t.Errorf("%q: got %s, want %s", user, got, want)
+		}
+	}
+}
+
+// Only root can make a pen, so this runs where the tests do as root.
+func TestAPenHoldsAllThatAServerStarted(t *testing.T) {
+	pen, err := newPen()
+	if err != nil {
+		t.Skip("no control group: ", err)
+	}
+	said := filepath.Join(t.TempDir(), "said")
+	go (&server{command: []string{"/bin/sh", "-c", "(while echo x >> " + said + "; do sleep 0.01; done) & wait"}, pen: pen}).keep()
+	grows := func() bool {
+		before, _ := os.ReadFile(said)
+		time.Sleep(200 * time.Millisecond)
+		after, _ := os.ReadFile(said)
+		return len(after) > len(before)
+	}
+	for _, still := range []bool{false, true, true, false} {
+		if err := pen.hold(still); err != nil {
+			t.Fatal(err)
+		}
+		time.Sleep(100 * time.Millisecond)
+		before, err := pen.spent()
+		if grows() == still {
+			t.Errorf("held still is %v, and a process that the server started does not do so", still)
+		}
+		if after, _ := pen.spent(); err != nil || (after > before) == still {
+			t.Errorf("held still is %v, and the processor time went from %v to %v: %v", still, before, after, err)
 		}
 	}
 }

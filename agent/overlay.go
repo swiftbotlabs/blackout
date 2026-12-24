@@ -21,8 +21,9 @@ import (
 // map from overlay address to virtax address changes.
 //
 // Nobody outside tells the machines who is where. Each says hello to every address of its virtax network, again and
-// again, so forks that wake up side by side find each other by themselves. That has to be quick: a server that kept
-// running should notice as little as possible, and after a second or two without its peers it elects another leader.
+// again, so forks that wake up side by side find each other by themselves. They do not wake up at the same moment, and a
+// server that is without its peers for a second or two elects another leader. So a machine that wakes up from a snapshot
+// holds its programs still at once, and a fork does so until all that woke up with it can hear each other.
 //
 // Every packet of the programs carries a number per direction and a mark no other packet has. The sender remembers the
 // marks it used, the receiver the last one it got. A machine that wakes up as a fork puts that aside before anything new
@@ -36,10 +37,13 @@ const (
 	kindData  = 1
 	kindHello = 2 // followed by the sender's overlay address and its life
 
-	lookEvery  = 20 * time.Millisecond
+	lookEvery  = 5 * time.Millisecond
 	greetEvery = 250 * time.Millisecond
-	// For so long after it got its address, a machine says hello at every look, and keeps what its programs send to a
-	// peer it has not met yet. After that a peer that is not there has lost power.
+	greetFresh = 20 * time.Millisecond
+	// A fork gets its address a moment after it woke up. A machine that still has the one it had was moved, not forked.
+	settles = 2 * time.Second
+	// For so long after it got its address, and for as long as its programs are held still, a machine says hello more
+	// often, and keeps what goes out to a peer it has not met yet. After that a peer that is not there has lost power.
 	fresh = 2 * time.Second
 	keeps = 64 // packets for one peer
 )
@@ -65,29 +69,35 @@ type direction struct {
 }
 
 type overlay struct {
-	tun    *os.File
-	udp    *net.UDPConn
-	self   netip.Addr
-	block  int               // how many leading bits the addresses of one virtax network share
-	here   func() netip.Addr // this machine's virtax address now, or no address while it has none
-	forked func()            // called each time this machine woke up as a fork
-	life   nonce             // drawn at the start: a fork has its source's, a machine that lost power a new one
+	tun   *os.File
+	udp   *net.UDPConn
+	self  netip.Addr
+	block int                  // how many leading bits the addresses of one virtax network share
+	here  func() netip.Addr    // this machine's virtax address now, or no address while it has none
+	woken func() string        // says something else each time that this machine went on from a snapshot
+	hold  func(still bool)     // holds the programs still, or lets them go on
+	spent func() time.Duration // the processor time that the programs have had
+	life  nonce                // drawn at the start: a fork has its source's, a machine that lost power a new one
 
 	mu      sync.Mutex
 	at      netip.Addr                // this machine's virtax address
 	since   time.Time                 // since when
-	looked  time.Time                 // when it last looked and still had it
+	looked  time.Time                 // the last look
+	used    time.Duration             // what spent said then
+	mark    string                    // and what woken said
+	woke    time.Time                 // the last look before this machine went on from a snapshot
+	before  time.Duration             // what spent said then
+	held    bool                      // the programs are held still
+	stilled time.Time                 // since when, or since when they were the last time
 	outer   map[netip.Addr]netip.Addr // overlay address -> virtax address
 	inner   map[netip.Addr]netip.Addr // virtax address -> overlay address
 	blocked map[netip.Addr]bool
 	waiting map[netip.Addr][][]byte // for peers not met yet
 	dirs    map[netip.Addr]*direction
-	asleep  map[netip.Addr]*direction    // dirs as they were when this machine was frozen
-	slept   time.Time                    // when that was, to within a look
-	apart   map[netip.Addr]time.Duration // from then until a peer was met again
+	asleep  map[netip.Addr]*direction // dirs as they were when this machine was frozen, if it is a fork
 }
 
-func newOverlay(self string, block int, forked func()) (*overlay, error) {
+func newOverlay(self string, block int, hold func(still bool), spent func() time.Duration) (*overlay, error) {
 	addr, err := netip.ParseAddr(self)
 	if err != nil {
 		return nil, err
@@ -100,7 +110,12 @@ func newOverlay(self string, block int, forked func()) (*overlay, error) {
 	if err != nil {
 		return nil, err
 	}
-	o := &overlay{tun: tun, udp: udp, self: addr, block: block, here: virtaxAddress, forked: forked, life: newMark(),
+	mark, err := snapshots()
+	if err != nil {
+		return nil, fmt.Errorf("the guest module of virtax: %w", err)
+	}
+	woken := func() string { s, _ := snapshots(); return s }
+	o := &overlay{tun: tun, udp: udp, self: addr, block: block, here: virtaxAddress, woken: woken, mark: mark, hold: hold, spent: spent, life: newMark(),
 		outer: map[netip.Addr]netip.Addr{}, inner: map[netip.Addr]netip.Addr{}, blocked: map[netip.Addr]bool{}, waiting: map[netip.Addr][][]byte{}, dirs: map[netip.Addr]*direction{}}
 	go o.out()
 	go o.in()
@@ -114,25 +129,37 @@ func (o *overlay) attend() {
 	for range time.Tick(lookEvery) {
 		o.look()
 		o.mu.Lock()
-		new := time.Since(o.since) < fresh
+		every := greetEvery
+		if o.waits() {
+			every = greetFresh
+		}
 		o.mu.Unlock()
-		if new || time.Since(greeted) >= greetEvery {
+		if time.Since(greeted) >= every {
 			greeted = time.Now()
 			o.greet(o.neighbours()...)
 		}
 	}
 }
 
-// look compares the machine's virtax address with the one it had. Another one means that it is a fork that woke up: it
-// puts aside what it knew, and forgets where its peers were, because that is where its source's peers are.
+// waits says whether a peer that is not there may still come. The lock is held.
+func (o *overlay) waits() bool { return o.held || time.Since(o.since) < fresh }
+
+// look sees whether this machine went on from a snapshot, and holds its programs still if so. Then it compares the
+// machine's virtax address with the one it had. Another one means that it is a fork: it puts aside what it knew, and
+// forgets where its peers were, because that is where its source's peers are.
 func (o *overlay) look() {
 	o.mu.Lock()
-	now := o.here()
-	if now == o.at {
-		o.looked = time.Now()
+	defer o.mu.Unlock()
+	if mark := o.woken(); mark != o.mark {
+		o.mark, o.woke, o.before = mark, o.looked, o.used
+		o.still(true)
 	}
+	o.looked, o.used = time.Now(), o.spent()
+	now := o.here()
 	if now == o.at || !now.IsValid() {
-		o.mu.Unlock()
+		if o.held && now == o.at && o.since.Before(o.woke) && time.Since(o.woke) > settles {
+			o.still(false)
+		}
 		return
 	}
 	fork := o.at.IsValid()
@@ -141,16 +168,31 @@ func (o *overlay) look() {
 	clear(o.inner)
 	clear(o.waiting)
 	if fork {
-		o.slept, o.apart, o.asleep, o.dirs = o.looked, map[netip.Addr]time.Duration{}, o.dirs, map[netip.Addr]*direction{}
+		o.still(true) // it is already, unless the address took long to come
+		o.asleep, o.dirs = o.dirs, map[netip.Addr]*direction{}
 		for peer, d := range o.asleep { // not a copy: a fork reads its memory in as it touches it, and is in a hurry now
 			o.dirs[peer] = &direction{tx: d.tx, rx: d.rx, rxMark: d.rxMark, life: d.life, before: d}
 		}
 		clear(o.blocked)
 	}
-	o.mu.Unlock()
-	if fork {
-		o.forked()
+}
+
+// still is called with the lock held.
+func (o *overlay) still(still bool) {
+	if still == o.held {
+		return
 	}
+	if still {
+		o.stilled = time.Now()
+	}
+	o.held = still
+	o.hold(still)
+}
+
+// snapshots is what virtax's guest module says of the snapshots this machine went on from: how many, and why.
+func snapshots() (string, error) {
+	s, err := os.ReadFile("/sys/kernel/virtax/restored")
+	return string(s), err
 }
 
 func virtaxAddress() netip.Addr {
@@ -219,10 +261,7 @@ func (o *overlay) meet(from, who netip.Addr, life nonce) {
 		if d := o.dir(who); d.life != life { // it lost power, and its packets count from one again
 			d.rx, d.rxMark, d.life = 0, nonce{}, life
 		}
-		if _, before := o.apart[who]; o.asleep != nil && !before {
-			o.apart[who] = time.Since(o.slept)
-		}
-		if time.Since(o.since) < fresh {
+		if o.waits() {
 			for _, packet := range o.waiting[who] {
 				o.send(who, packet)
 			}
@@ -269,7 +308,7 @@ func (o *overlay) out() {
 		o.mu.Lock()
 		if _, met := o.outer[to]; met {
 			o.send(to, buf[:n])
-		} else if time.Since(o.since) < fresh && len(o.waiting[to]) < keeps {
+		} else if o.waits() && len(o.waiting[to]) < keeps {
 			o.waiting[to] = append(o.waiting[to], bytes.Clone(buf[:n]))
 		}
 		o.mu.Unlock()
@@ -401,20 +440,47 @@ func (o *overlay) sent(q sentQuestion) (map[string]sentMark, error) {
 	return r, err
 }
 
-// alone says for how long this machine was without each peer it knew when it was frozen, in milliseconds by its own
-// clock: until they met again or, if they did not, until now.
-func (o *overlay) alone() map[string]int64 {
+type awake struct {
+	At    string   `json:"at"`    // the virtax address this machine has as a fork
+	Peers []string `json:"peers"` // the overlay addresses of those that woke up with it
+}
+
+// together waits until this fork has heard from all that woke up with it.
+func (o *overlay) together(a awake, patience time.Duration) error {
+	if _, err := o.past(a.At); err != nil {
+		return err
+	}
+	for end := time.Now().Add(patience); ; time.Sleep(lookEvery) {
+		silent := ""
+		o.mu.Lock()
+		for _, p := range a.Peers {
+			if peer, err := netip.ParseAddr(p); err != nil || !o.outer[peer].IsValid() {
+				silent = p
+			}
+		}
+		o.mu.Unlock()
+		if silent == "" {
+			return nil
+		}
+		if time.Now().After(end) {
+			return errors.New("no word from " + silent)
+		}
+	}
+}
+
+// went says how a fork's programs came to go on, in milliseconds.
+type went struct {
+	Alone int64 `json:"alone_ms"` // the processor time they had had since the freeze when they stood still, at most
+	Held  int64 `json:"held_ms"`  // for how long they were held still, by the machine's own clock
+}
+
+// goOn lets the programs of a fork go on.
+func (o *overlay) goOn() went {
 	o.mu.Lock()
 	defer o.mu.Unlock()
-	r := map[string]int64{}
-	for peer := range o.asleep {
-		t, met := o.apart[peer]
-		if !met {
-			t = time.Since(o.slept)
-		}
-		r[peer.String()] = t.Milliseconds()
-	}
-	return r
+	w := went{(o.spent() - o.before).Milliseconds(), time.Since(o.stilled).Milliseconds()}
+	o.still(false)
+	return w
 }
 
 func openTun(name string, addr netip.Addr) (*os.File, error) {

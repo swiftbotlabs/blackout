@@ -36,6 +36,14 @@ class Cases(unittest.TestCase):
             case.write_text(text)
             self.assertEqual(load(case).calls["setup"][0]["call"][:4], "POST")
 
+    def test_a_client_that_would_never_write_is_refused(self):
+        with tempfile.TemporaryDirectory() as at:
+            case, text = Path(at) / "c.toml", (CASES / "etcd-default.toml").read_text()
+            for pace, refusal in (("every_ms = 0", "every_ms is at least 1"), ("writers = 0", "1 to 8 writers")):
+                case.write_text(text.replace("[client]", f"[client]\n{pace}"))
+                with self.subTest(pace), self.assertRaisesRegex(ValueError, refusal):
+                    load(case)
+
     def test_a_file_to_add_is_found_beside_the_case(self):
         with tempfile.TemporaryDirectory() as at:
             case = Path(at) / "c.toml"

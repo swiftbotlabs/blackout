@@ -19,7 +19,7 @@ nats-default  (3 servers, docker.io/library/nats:2.12.15-alpine)
   smallest cuts that lose data: n1, n2 and n3
 ```
 
-K keeps running, X loses power. All eight lines start from the same frozen moment of the same running cluster, on [virtax](https://github.com/boxd-sh/virtax). The client that writes is frozen together with the three servers, and it judges every future by the writes that had been confirmed to it. ([Everything this run recorded](results/nats-one-moment.json), and [the film of it](https://youtu.be/kI9xS_S07lQ).)
+K keeps running, X loses power. All eight lines start from the same frozen moment of the same running cluster, on [virtax](https://github.com/boxd-sh/virtax). The client that writes is frozen together with the three servers, and it judges every future by the writes that had been confirmed to it. ([Everything this run recorded](results/nats-one-moment.json), and [the film of it](https://youtu.be/ARB2GOJSwJQ).)
 
 One command leads from a clone to this table. It needs Python 3.11 and a virtax cluster. [One server](https://docs.virtax.dev/setup/install/one-server) is enough:
 

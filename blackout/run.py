@@ -99,7 +99,7 @@ async def go_back(lab: Lab, held: list[dict], wanted: Iterable[int], add: dict[s
 
 async def live(lab: Lab, case: Case, moment: Moment, word: str, network: virtax.Network, now: Callable[[str], None]) -> dict:
     """Lives through one future and judges it by the ledger of its own client."""
-    cluster = await lab.fork(moment, word, network)  # they find each other by themselves, and go on
+    cluster = await lab.fork(moment, word, network)
     kept = Running(network, dict(cluster.machines))
     if len(kept.machines) <= case.servers:
         now("the servers that lost power boot")
@@ -109,7 +109,7 @@ async def live(lab: Lab, case: Case, moment: Moment, word: str, network: virtax.
     verdict = await lab.ask(cluster.machines[CLIENT], "load", "check", {"seconds": case.answer_within, "settle": case.settle_seconds})
     servers = await lab.servers(cluster)
     waited = lab.waited(servers)
-    result = {**verdict, "ended": lab.ended(servers, moment, kept), "unknown_at_cut": at_cut["unknown"], "apart_ms": await lab.apart(kept)}
+    result = {**verdict, "ended": lab.ended(servers, moment, kept), "unknown_at_cut": at_cut["unknown"], **cluster.woke}
     if moment.since:
         result["ended_between"] = moment.since.ended
         waited = {n: max(ms, moment.since.waited[n]) for n, ms in waited.items()}
@@ -134,7 +134,7 @@ def about(moment: Moment, n: int, first: str = "") -> dict:
     said = {"moment": n, "after": first, "stalled": moment.stalled, **{k: round(v, 1) for k, v in moment.times.items()},
             "directions_checked": moment.checked, "orphans": moment.orphans}
     if moment.since:
-        said |= {"ended_before": moment.since.ended, "disk_waited_ms": moment.since.waited, "apart_ms": moment.since.apart}
+        said |= {"ended_before": moment.since.ended, "disk_waited_ms": moment.since.waited, **moment.since.woke}
     return said
 
 

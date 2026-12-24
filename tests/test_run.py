@@ -29,7 +29,7 @@ class Model:
     """The calls of the SDK that blackout makes. A disk holds the writes that were flushed, a machine those in memory."""
 
     def __init__(self, unflushed: int = 5) -> None:
-        self.ids, self.unflushed, self.calls, self.broken = itertools.count(1), unflushed, [], None
+        self.ids, self.unflushed, self.calls, self.woke, self.broken = itertools.count(1), unflushed, [], [], None
         self.ended, self.waited, self.stuck = {}, {}, None  # by the names of machines
         self.full, self.busy = "", 0  # a worker without room, and how often a disk is still being written
         self.careless = lambda points: False  # whether a cut was wrong, by the points of its machines
@@ -42,7 +42,7 @@ class Model:
         self.network = Thing(create=self.new_network, list=self.lists(self.networks), remove=self.removes(self.networks))
         self.disk = Thing(from_image=self.new_disk, copy=self.copy, update=self.update, ready=self.same, remove=self.removes(self.disks),
                           list=self.lists(self.disks))
-        self.point = Thing(ready=self.same, get=self.get, list=self.lists(self.points), remove=self.removes(self.points))
+        self.point = Thing(ready=self.stored, get=self.get, list=self.lists(self.points), remove=self.removes(self.points))
         self.machine = Thing(create=self.create, pause=self.pause, capture=self.capture, resume=self.resume, stop=self.stop,
                              remove=self.removes(self.machines), list=self.lists(self.machines))
 
@@ -117,6 +117,7 @@ class Model:
         frozen = self.points[start.point] if isinstance(start, virtax.FromPoint) else None
         held = set(frozen.memory if frozen else disk.held)
         net = next((d for d in devices if isinstance(d, virtax.NetDevice)), None)
+        self.woke.append(("wake" if frozen else "boot", name))
         shape = Thing(devices=[Thing(name="boot", disk=disk.id), virtax.NetDevice(name="eth0", network="", address=f"10.99.0.{len(self.machines)}")])
         return virtax.Arrived(machine=self.put(
             self.machines, name=name, on=on or f"w{len(self.machines) % 2}", labels=labels, phase="running", wanted="running", shape=shape, memory=held, network=net and net.network, waiting=None,
@@ -134,7 +135,12 @@ class Model:
         return self.put(self.points, name=name, labels=labels, memory=set(machine.memory), ledger=machine.ledger, life=machine.life, failed=None,
                         disks=[Thing(name="boot", disk=disk.id)])
 
-    async def resume(self, machine):
+    async def stored(self, point):
+        self.calls.append(("stored", point.name))
+        await asyncio.sleep(0)
+        return point
+
+    async def resume(self, machine, wait=False):
         self.calls.append(("resume", machine.name))
         machine.phase = "running"
 
@@ -158,6 +164,12 @@ class Model:
     def agent(self, machine, asked):
         servers = [m for m in self.machines.values() if m.network == machine.network and not m.name.endswith("client")]
         match asked["do"]:
+            case "together":
+                self.woke.append((f"waits for {len(asked['arg']['peers'])}", machine.name))
+                return "ok"
+            case "go on" if asked["to"] == "node":
+                self.woke.append(("go on", machine.name))
+                return {"alone_ms": 7, "held_ms": 300}
             case "state":  # time goes on between two questions: ten more writes, all but the last few of them flushed
                 machine.ledger += 10
                 for m in servers:
@@ -216,10 +228,19 @@ class Runs(unittest.TestCase):
         self.assertEqual((code, self.left(model)), (1, {}))
         self.assertEqual(self.go(Model(unflushed=0))[0], 0)
 
-    def test_nobody_is_captured_before_all_are_paused_nor_let_go_before_all_are_captured(self):
+    def test_nobody_is_captured_before_all_are_paused_nor_let_go_before_all_are_stored(self):
         model = Model()
         self.go(model, only="KKK")
-        self.assertEqual([what for what, _ in model.calls], ["pause"] * 4 + ["capture"] * 4 + ["resume"] * 4)
+        self.assertEqual([what for what, _ in model.calls], ["pause"] * 4 + ["capture"] * 4 + ["stored"] * 4 + ["resume"] * 4)
+
+    def test_no_fork_goes_on_before_all_are_awake_and_those_of_the_check_never_do(self):
+        model = Model(unflushed=0)
+        _, result = self.go(model, only="XKK-XKK", then=2)
+        check = ["wake"] * 4 + ["waits for 3"] * 4
+        future = ["wake"] * 3 + ["waits for 2"] * 3 + ["go on"] * 3 + ["boot"]
+        self.assertEqual([what for what, name in model.woke if "helper" not in name][4:], check + future + check + future)
+        self.assertEqual({(r["alone_ms"], r["held_ms"]) for r in (result["instants"][1], result["results"][0])}, {(7, 300)})
+        self.assertIn("held still until all were awake, for at most 0.3 s, and had had at most 7 ms of processor time", report.table(result))
 
     def test_who_is_held_still_is_not_whom_the_client_writes_through(self):
         for now, wished, held in [

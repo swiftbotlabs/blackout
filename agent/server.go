@@ -11,6 +11,8 @@ import (
 	"sync"
 	"syscall"
 	"time"
+
+	"golang.org/x/sys/unix"
 )
 
 // server keeps the database running, as systemd or Kubernetes would: when it ends, it is started again a second later.
@@ -18,9 +20,9 @@ import (
 type server struct {
 	command []string
 	as      *syscall.Credential // nil for root, as this program is
+	pen     *pen                // where it runs; nil in tests, and then nothing can hold it still
 
 	mu     sync.Mutex
-	on     *os.Process
 	ended  int
 	how    string
 	words  []byte // the end of what it wrote since it was last started
@@ -45,11 +47,11 @@ func (s *server) keep() {
 		out := io.MultiWriter(os.Stdout, s)
 		cmd.Stdout, cmd.Stderr = out, out
 		cmd.SysProcAttr = &syscall.SysProcAttr{Credential: s.as}
+		if s.pen != nil {
+			cmd.SysProcAttr.UseCgroupFD, cmd.SysProcAttr.CgroupFD = true, s.pen.dir
+		}
 		ended := make(chan error, 1)
-		s.mu.Lock()
 		err := cmd.Start()
-		s.on = cmd.Process
-		s.mu.Unlock()
 		if err != nil {
 			ended <- err
 		} else {
@@ -104,18 +106,56 @@ func entry(file, name string) []string {
 	return nil
 }
 
-// stall holds the database still, or lets it go on. Its machine still answers for it, so its peers wait instead of
+// A pen is a control group that the database lives in, with every process it starts. The kernel holds all of them still
+// at once, and lets them go on where they were. Their machine still answers for them, so their peers wait instead of
 // giving up: what a slow disk does.
-func (s *server) stall(still bool) error {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	if s.on == nil {
-		return errors.New("the server is not running")
+type pen struct{ dir int }
+
+func newPen() (*pen, error) {
+	fs, err := unix.Fsopen("cgroup2", unix.FSOPEN_CLOEXEC)
+	if err != nil {
+		return nil, err
 	}
-	if still {
-		return s.on.Signal(syscall.SIGSTOP)
+	defer unix.Close(fs)
+	if err := unix.FsconfigCreate(fs); err != nil {
+		return nil, err
 	}
-	return s.on.Signal(syscall.SIGCONT)
+	// The mount is given no place in the file system, so that the database's disk is as it would be without it.
+	root, err := unix.Fsmount(fs, unix.FSMOUNT_CLOEXEC, 0)
+	if err != nil {
+		return nil, err
+	}
+	defer unix.Close(root)
+	if err := unix.Mkdirat(root, "blackout", 0o755); err != nil && !errors.Is(err, unix.EEXIST) {
+		return nil, err
+	}
+	dir, err := unix.Openat(root, "blackout", unix.O_DIRECTORY|unix.O_CLOEXEC, 0)
+	return &pen{dir}, err
+}
+
+func (p *pen) hold(still bool) error {
+	f, err := unix.Openat(p.dir, "cgroup.freeze", unix.O_WRONLY|unix.O_CLOEXEC, 0)
+	if err != nil {
+		return err
+	}
+	defer unix.Close(f)
+	_, err = unix.Write(f, map[bool][]byte{true: []byte("1"), false: []byte("0")}[still])
+	return err
+}
+
+// spent is the processor time that all in the pen have had.
+func (p *pen) spent() (time.Duration, error) {
+	f, err := unix.Openat(p.dir, "cpu.stat", unix.O_RDONLY|unix.O_CLOEXEC, 0)
+	if err != nil {
+		return 0, err
+	}
+	defer unix.Close(f)
+	text, us := make([]byte, 64), int64(0) // the first line holds the sum
+	n, err := unix.Read(f, text)
+	if err == nil {
+		_, err = fmt.Sscanf(string(text[:n]), "usage_usec %d", &us)
+	}
+	return time.Duration(us) * time.Microsecond, err
 }
 
 func (s *server) over(err error) {

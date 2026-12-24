@@ -5,6 +5,7 @@ import (
 	"encoding/hex"
 	"net"
 	"net/netip"
+	"slices"
 	"testing"
 	"time"
 )
@@ -43,7 +44,7 @@ func bare(t *testing.T, self, here string) *overlay {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { udp.Close() })
-	o := &overlay{udp: udp, self: peer(self), block: 28, forked: func() {}, outer: map[netip.Addr]netip.Addr{},
+	o := &overlay{udp: udp, self: peer(self), block: 28, woken: func() string { return "" }, hold: func(bool) {}, spent: func() time.Duration { return 0 }, outer: map[netip.Addr]netip.Addr{},
 		inner: map[netip.Addr]netip.Addr{}, blocked: map[netip.Addr]bool{}, waiting: map[netip.Addr][][]byte{}, dirs: map[netip.Addr]*direction{}}
 	o.moveTo(here)
 	return o
@@ -56,24 +57,29 @@ func (o *overlay) moveTo(here string) {
 	o.look()
 }
 
+// wake lets the machine go on from a snapshot, as virtax's guest module tells it, and lets it look.
+func (o *overlay) wake() {
+	mark := o.mark + "again"
+	o.woken = func() string { return mark }
+	o.look()
+}
+
 // The check of the cut: a machine vouches only for what it had sent when it was frozen, with the mark it had then.
 func TestAForkAnswersForItsPast(t *testing.T) {
 	o, n2 := bare(t, "10.200.0.1", "10.96.0.1"), peer("10.200.0.2")
 	d := o.dir(n2)
 	d.tx, d.marks[7], d.rx, d.rxMark = 7, nonce{1, 2, 3}, 5, nonce{9}
-	woke := 0
-	o.forked = func() { woke++ }
 	o.look()
-	if woke != 0 || o.asleep != nil {
+	if o.asleep != nil {
 		t.Fatal("a machine that kept its address took itself for a fork")
 	}
 	o.moveTo("")
-	if woke != 0 {
+	if o.asleep != nil {
 		t.Fatal("a machine without an address took itself for a fork")
 	}
 	o.moveTo("10.97.0.1")
-	if woke != 1 {
-		t.Fatal("a fork did not notice that it woke up")
+	if o.asleep == nil {
+		t.Fatal("a fork did not notice that it is one")
 	}
 	// The fork runs on, and counts on from there.
 	if d = o.dir(n2); d.tx != 7 || d.rx != 5 {
@@ -132,21 +138,60 @@ func TestMeet(t *testing.T) {
 	}
 }
 
-func TestHowLongAPeerWasMissing(t *testing.T) {
+// Forks wake up one after another, and none of them goes on without the others.
+func TestAForkWaitsForThoseThatWokeUpWithIt(t *testing.T) {
 	o, n2 := bare(t, "10.200.0.1", "10.96.0.1"), peer("10.200.0.2")
 	o.meet(peer("10.96.0.2"), n2, nonce{1})
+	still, spent := false, 5*time.Second
+	o.hold = func(s bool) { still = s }
+	o.spent = func() time.Duration { return spent }
+	o.look()
+	spent += 20 * time.Millisecond
+	o.wake()
+	if !still {
+		t.Fatal("it runs on until it has its address")
+	}
+	spent += 3 * time.Millisecond // it does not stand still at once
+	time.Sleep(20 * time.Millisecond)
 	o.moveTo("10.97.0.1")
-	time.Sleep(20 * time.Millisecond)
-	first := o.alone()["10.200.0.2"]
-	time.Sleep(20 * time.Millisecond)
-	if again := o.alone()["10.200.0.2"]; first < 20 || again <= first {
-		t.Errorf("a peer that did not come back was missing for %d ms, and later for %d", first, again)
+	all, done := awake{"10.97.0.1", []string{"10.200.0.2"}}, make(chan error, 1)
+	if err := o.together(all, 0); err == nil || err.Error() != "no word from 10.200.0.2" {
+		t.Errorf("without its peer: %v", err)
+	}
+	go func() { done <- o.together(all, time.Minute) }()
+	select {
+	case err := <-done:
+		t.Fatalf("did not wait: %v", err)
+	case <-time.After(20 * time.Millisecond):
 	}
 	o.meet(peer("10.97.0.2"), n2, nonce{1})
-	first = o.alone()["10.200.0.2"]
-	time.Sleep(20 * time.Millisecond)
-	if again := o.alone()["10.200.0.2"]; again != first {
-		t.Errorf("a peer that came back after %d ms was missing for %d", first, again)
+	if err := <-done; err != nil || !still {
+		t.Error(err, still)
+	}
+	if went := o.goOn(); still || went.Alone != 23 || went.Held < 40 {
+		t.Errorf("held is %v, it had %d ms alone and was held for %d", still, went.Alone, went.Held)
+	}
+}
+
+// Virtax can also move a machine to another worker while it runs. It keeps its address then, and nobody else woke up.
+func TestAMachineThatWasMovedGoesOnByItself(t *testing.T) {
+	o := bare(t, "10.200.0.1", "10.96.0.1")
+	var held []bool
+	var spent time.Duration
+	o.hold = func(still bool) { held = append(held, still) }
+	o.spent = func() time.Duration { return spent }
+	o.wake()
+	o.look()
+	o.since, o.woke = o.since.Add(-2*settles), o.woke.Add(-settles)
+	o.look()
+	spent = time.Second
+	o.look()
+	if !slices.Equal(held, []bool{true, false}) || o.asleep != nil {
+		t.Fatalf("held still: %v", held)
+	}
+	o.moveTo("10.97.0.1") // a fork, whose address was as late as that
+	if !slices.Equal(held, []bool{true, false, true}) || o.goOn().Alone != 1000 {
+		t.Errorf("held still: %v", held)
 	}
 }
 
@@ -252,7 +297,7 @@ func TestNeighbours(t *testing.T) {
 	}
 }
 
-// What a program sends in the moment before its machine met the peer again is kept, and not for longer.
+// What goes out before a machine met its peer again is kept as long as the peer may still come, and no longer.
 func TestPacketsWaitForAPeer(t *testing.T) {
 	o, n2 := bare(t, "10.200.0.1", "10.96.0.1"), peer("10.200.0.2")
 	o.waiting[n2] = [][]byte{packet("10.200.0.1", "10.200.0.2"), packet("10.200.0.1", "10.200.0.2")}
@@ -260,11 +305,20 @@ func TestPacketsWaitForAPeer(t *testing.T) {
 	if o.dir(n2).tx != 2 || len(o.waiting[n2]) != 0 {
 		t.Errorf("sent %d, %d still wait", o.dir(n2).tx, len(o.waiting[n2]))
 	}
-	o.moveTo("10.97.0.1")
-	o.waiting[n2] = [][]byte{packet("10.200.0.1", "10.200.0.2")}
-	o.since = o.since.Add(-fresh)
+	wakes := func(network string) {
+		o.moveTo(network + ".1")
+		o.waiting[n2] = [][]byte{packet("10.200.0.1", "10.200.0.2")}
+		o.since = o.since.Add(-fresh)
+	}
+	wakes("10.97.0")
 	o.meet(peer("10.97.0.2"), n2, nonce{1})
-	if o.dir(n2).tx != 2 || len(o.waiting[n2]) != 0 {
+	if o.dir(n2).tx != 3 || len(o.waiting[n2]) != 0 {
+		t.Error("a packet did not wait for a fork that woke up late")
+	}
+	wakes("10.98.0")
+	o.goOn()
+	o.meet(peer("10.98.0.2"), n2, nonce{1})
+	if o.dir(n2).tx != 3 || len(o.waiting[n2]) != 0 {
 		t.Error("a packet waited for a server that had lost power")
 	}
 }

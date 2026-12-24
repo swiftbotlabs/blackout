@@ -153,8 +153,9 @@ def table(run: dict) -> str:
     if (lived := len(run["results"])) < run["planned"]:
         out.append(f"  the run ended early: {lived} of {run['planned']} futures were lived through")
     out += [f"  {line}" for line in cuts(run)]
-    if apart := [ms for r in [*run["results"], *run["instants"]] if (ms := r.get("apart_ms")) is not None]:
-        out.append(f"  servers that kept running were without each other for at most {max(apart) / 1000:.1f} s")
+    if woke := [r for r in [*run["results"], *run["instants"]] if "alone_ms" in r]:
+        out.append(f"  servers that kept running were held still until all were awake, for at most {max(r['held_ms'] for r in woke) / 1000:.1f} s,"
+                   f" and had had at most {max(r['alone_ms'] for r in woke)} ms of processor time before that")
     ends = {w: worst(rs) for w, rs in groups.items()}
     for what, words in (("lost", "smallest cuts that lose data"), ("broken", "smallest cuts it does not recover from")):
         if those := smallest([w for w, end in ends.items() if end == what]):
