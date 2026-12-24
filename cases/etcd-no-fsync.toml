@@ -11,8 +11,13 @@ command = ["/usr/local/bin/etcd", "--name={name}", "--data-dir=/data", "--listen
   "--initial-cluster-token=blackout", "--initial-cluster-state=new", "--unsafe-no-fsync"]
 
 [client]
-driver = "etcd"
+driver = "http"
 url = "http://{ip}:2379"
+setup = ['POST /v3/kv/put {"key": "cmVhZHk=", "value": "MQ=="}']
+write = 'POST /v3/kv/put {"key": "{record:base64}", "value": "MQ=="}'
+# Every key there is. The first read is linearizable: the leader asks a majority first. The other is what one member holds.
+read = 'POST /v3/kv/range {"key": "AA==", "range_end": "AA==", "keys_only": true}'
+copy = 'POST /v3/kv/range {"key": "AA==", "range_end": "AA==", "keys_only": true, "serializable": true}'
 
 [freeze]
 after_seconds = 60

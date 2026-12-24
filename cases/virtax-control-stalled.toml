@@ -5,7 +5,7 @@
 name = "virtax-control-stalled"
 
 [database]
-image = "docker.io/library/debian:13-slim"
+image = "gcr.io/distroless/cc-debian13"
 servers = 3
 memory_mb = 256
 command = ["/usr/local/bin/virtax-control", "--config", "/etc/virtax/control.toml"]

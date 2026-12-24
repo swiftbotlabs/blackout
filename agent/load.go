@@ -23,11 +23,12 @@ type driver interface {
 }
 
 type loadConfig struct {
-	Driver  string   `json:"driver"`
-	Names   []string `json:"names"`   // the servers' names
-	Servers []string `json:"servers"` // where each serves clients, in the same order
-	Writers int      `json:"writers"`
-	Every   int      `json:"every_ms"` // each writer starts a write this often
+	Driver  string    `json:"driver"`
+	Names   []string  `json:"names"`   // the servers' names
+	Servers []string  `json:"servers"` // where each serves clients, in the same order
+	Writers int       `json:"writers"`
+	Every   int       `json:"every_ms"` // each writer starts a write this often
+	Calls   httpCalls `json:"calls"`    // for the driver http
 }
 
 // A driver that can tell which server leads lets a case ask for a follower.
@@ -42,8 +43,8 @@ func newDriver(cfg loadConfig) driver {
 	switch cfg.Driver {
 	case "nats":
 		return &natsDriver{names: cfg.Names, servers: cfg.Servers}
-	case "etcd":
-		return &etcdDriver{names: cfg.Names, servers: cfg.Servers}
+	case "http":
+		return newHTTPDriver(cfg.Servers, cfg.Calls)
 	case "virtax":
 		return &virtaxDriver{servers: cfg.Servers}
 	}
@@ -55,8 +56,8 @@ func seconds(s float64) time.Duration { return time.Duration(s * float64(time.Se
 
 func record(writer, n int) string { return fmt.Sprintf("w%d-%07d", writer, n) }
 
-// late names a record written after the cut, to see that the cluster takes writes again.
-func late(n int) string { return fmt.Sprintf("late-%d", n) }
+// late is the writer that is none of the case's: it writes after the cut, to see that the cluster takes writes again.
+const late = 9
 
 // The ledger is what the client knows. It is in memory only: the client is forked with its memory in every future, so
 // each future is judged by what the client knew at the instant of the cut.
@@ -78,11 +79,21 @@ func load(path string) {
 	must(json.Unmarshal(raw, &cfg))
 	d, l := newDriver(cfg), newLedger()
 	serveControl("load", map[string]func(json.RawMessage) (any, error){
-		"secret": with(func(is string) any { d.(takesSecret).secret(is); return "ok" }),
+		"secret": func(raw json.RawMessage) (any, error) {
+			t, ok := d.(takesSecret)
+			if !ok {
+				return nil, fmt.Errorf("the driver %s takes no secret", cfg.Driver)
+			}
+			return with(func(is string) any { t.secret(is); return "ok" })(raw)
+		},
 		"leader": func(json.RawMessage) (any, error) {
+			k, ok := d.(knowsLeader)
+			if !ok {
+				return nil, fmt.Errorf("the driver %s cannot tell who leads", cfg.Driver)
+			}
 			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 			defer cancel()
-			return d.(knowsLeader).leader(ctx)
+			return k.leader(ctx)
 		},
 		"state": with(func(struct{}) any { return l.state() }),
 		"stop":  with(func(struct{}) any { l.stop(); return l.state() }),
@@ -230,7 +241,7 @@ func (l *ledger) check(d driver, names []string, within, settle time.Duration) v
 	v.Why = ""
 
 	for start, n := time.Now(), 1; !v.Writes && time.Since(start) < within; n++ {
-		v.Writes = try(5*time.Second, func(ctx context.Context) error { return d.write(ctx, late(n)) }, why)
+		v.Writes = try(5*time.Second, func(ctx context.Context) error { return d.write(ctx, record(late, n)) }, why)
 		if !v.Writes {
 			time.Sleep(250 * time.Millisecond)
 		}

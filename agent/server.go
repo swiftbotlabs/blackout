@@ -24,7 +24,7 @@ type server struct {
 	before []byte // and of what it wrote before it last ended
 }
 
-const lastWords = 3000
+const lastWords = 8000
 
 type serverState struct {
 	Ended  int    `json:"ended"`                // how often it ended by itself

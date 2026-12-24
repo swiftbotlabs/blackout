@@ -13,6 +13,7 @@ from typing import Any
 import virtax
 
 from .case import CLIENT, Case
+from .report import telling
 
 AGENT = "/blackout/agent"
 HELPER_IMAGE = "docker.io/library/busybox:1.37"
@@ -109,7 +110,7 @@ class Lab:
         case = self.case
         if node == CLIENT:
             cfg = {"driver": case.driver, "names": case.nodes, "servers": [case.fill(case.urls, n) for n in case.nodes],
-                   "writers": case.writers, "every_ms": case.every_ms}
+                   "writers": case.writers, "every_ms": case.every_ms, "calls": case.calls}
             files, command, memory = {"/blackout/load.json": json.dumps(cfg)}, [AGENT, "load", "/blackout/load.json"], 128
         else:
             files = {p: case.fill(t, node) for p, t in case.files.items()}
@@ -129,15 +130,16 @@ class Lab:
         source = Running(network.id, machines)
         await self.connect(source)
         if self.case.secret:
-            await self.ask(machines[CLIENT], "load", "secret", await self.secret(machines[self.case.nodes[0]]))
+            await self.ask(machines[CLIENT], "load", "secret", await self.secret(source))
         return source
 
-    async def secret(self, server: virtax.Placed) -> str:
+    async def secret(self, source: Running) -> str:
         """Some clusters make the key their clients need themselves, and only once they run. The case says how to ask."""
         for left in reversed(range(60)):
             try:
-                return (await self.exec(server, list(self.case.secret))).strip().splitlines()[-1]
+                return (await self.exec(source.machines[self.case.nodes[0]], list(self.case.secret))).strip().splitlines()[-1]
             except (LabError, IndexError, virtax.Unavailable, virtax.Conflict) as error:
+                await self.stay_up(source)
                 if not left:
                     raise LabError(f"no secret for the client: {error}") from None
                 await asyncio.sleep(1)
@@ -164,6 +166,12 @@ class Lab:
         """What the keeper of each server knows: how often it ended by itself, how, and what it last wrote."""
         states = await asyncio.gather(*(self.ask(cluster.machines[n], "node", "server") for n in self.case.nodes))
         return dict(zip(self.case.nodes, states))
+
+    async def stay_up(self, cluster: Running) -> None:
+        """Stops the run when a server cannot start: more time would not help, and its own words say why."""
+        for name, server in (await self.servers(cluster)).items():
+            if server["ended"] > 2:
+                raise LabError(f"{name} does not stay up ({server['how']}): {telling(server.get('last_words', ''))}")
 
     async def network(self, what: str) -> virtax.Network:
         """A network with a block of addresses of its own, never one another cluster of the run had. A fork wakes up with

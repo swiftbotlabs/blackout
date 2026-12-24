@@ -25,9 +25,7 @@ async def warm(lab: Lab, case: Case, source) -> None:
         state = await lab.ask(client, "load", "state")
         if state["acked"] >= 20:
             break
-        for name, server in (await lab.servers(source)).items():
-            if server["ended"] > 2:
-                raise LabError(f"{name} does not stay up ({server['how']}). Its last words:\n{server.get('last_words', '').strip()}")
+        await lab.stay_up(source)
         await asyncio.sleep(1)
     else:
         raise LabError(f"the cluster acknowledged nothing: {state}")
@@ -40,8 +38,8 @@ async def warm(lab: Lab, case: Case, source) -> None:
         await asyncio.sleep(case.behind_seconds)
     if case.stalled:
         leader = await lab.ask(client, "load", "leader") if FOLLOWER in case.stalled else None
-        follower = next(n for n in case.nodes if n != leader and n not in case.stalled)
-        lab.stalled = [follower if n == FOLLOWER else n for n in case.stalled]
+        followers = (n for n in case.nodes if n != leader and n not in case.stalled)
+        lab.stalled = [next(followers) if n == FOLLOWER else n for n in case.stalled]
         await asyncio.gather(*(lab.ask(source.machines[n], "node", "stall", True) for n in lab.stalled))
         say(f"{', '.join(lab.stalled)} held still for {case.stalled_seconds:g} s, so the others wait for it at the freeze" + (f"; {leader} leads" if leader else ""))
         await asyncio.sleep(case.stalled_seconds)

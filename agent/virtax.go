@@ -19,10 +19,10 @@ import (
 // and three calls with a field or two each need no generated code.
 type virtaxDriver struct {
 	servers []string
-	mu             sync.Mutex
-	next           int
-	key            string // an operator's API key
-	marks          atomic.Int64
+	mu      sync.Mutex
+	next    int
+	key     string // an operator's API key
+	marks   atomic.Int64
 }
 
 var h2c = func() *http.Client {

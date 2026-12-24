@@ -5,6 +5,7 @@ import re
 import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 SUBNET = "10.200.0"
 CLIENT = "client"
@@ -32,6 +33,7 @@ class Case:
     stalled_seconds: float = 0
     add: dict[str, Path] = field(default_factory=dict)
     secret: tuple[str, ...] = field(default=())
+    calls: dict[str, Any] = field(default_factory=dict)
 
     @property
     def nodes(self) -> list[str]:
@@ -61,10 +63,14 @@ def load(path: str | Path, add: dict[str, Path] | None = None) -> Case:
         behind=tuple(freeze.get("behind", ())), behind_seconds=freeze.get("behind_seconds", 0),
         stalled=tuple(freeze.get("stalled", ())), stalled_seconds=freeze.get("stalled_seconds", 0),
         add={inside: here / Path(file).expanduser() for inside, file in db.get("add", {}).items()} | (add or {}),
-        secret=tuple(client.get("secret", ())),
+        secret=tuple(client.get("secret", ())), calls={k: client[k] for k in ("setup", "write", "read", "copy", "refused") if k in client},
     )
     if not 1 <= case.servers <= 7:
         raise ValueError("a case has 1 to 7 servers: every one more doubles the futures")
+    if not 1 <= case.writers <= 8:
+        raise ValueError("a case has 1 to 8 writers")
+    if case.driver == "http" and (lacks := {"write", "read", "copy"} - set(case.calls)):
+        raise ValueError(f"the driver http needs to know how to {', '.join(sorted(lacks))}")
     if unknown := (set(case.behind) | set(case.stalled) - {FOLLOWER}) - set(case.nodes):
         raise ValueError(f"behind and stalled name servers the case does not have: {sorted(unknown)}")
     if missing := [str(file) for file in case.add.values() if not file.is_file()]:

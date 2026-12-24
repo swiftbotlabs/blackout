@@ -1,7 +1,19 @@
 """Words and tables for people."""
 from __future__ import annotations
 
+import re
+
 from .case import smallest
+
+
+def telling(words: str) -> str:
+    """Of what a server last wrote, the line that most likely says why it ended."""
+    lines = [line for raw in re.sub(r"\x1b\[[0-9;]*m", "", words).splitlines() if (line := raw.strip())]
+    for sign in ("panic", "fatal", "error", ""):
+        for i in reversed(range(len(lines))):
+            if sign in lines[i].lower():
+                return " ".join(lines[i:i + 2] if lines[i].endswith(":") else lines[i:i + 1])
+    return "it wrote nothing"
 
 
 def faults(r: dict) -> list[str]:
@@ -19,8 +31,7 @@ def faults(r: dict) -> list[str]:
         elif own["more"]:
             found.append(f"{name} holds {own['more']} that the cluster does not")
     for name, end in r.get("ended", {}).items():
-        last = end.get("last_words", "").strip().splitlines()
-        found.append(f"{name} ended by itself {end['ended']} times ({end['how']})" + (f": {last[-1][:160]}" if last else ""))
+        found.append(f"{name} ended by itself {end['ended']} times ({end['how']}): {telling(end.get('last_words', ''))[:160]}")
     return found
 
 
