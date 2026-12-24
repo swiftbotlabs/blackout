@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/binary"
 	"net"
 	"net/netip"
 	"testing"
@@ -41,7 +42,7 @@ func bare(t *testing.T, self, here string) *overlay {
 	}
 	t.Cleanup(func() { udp.Close() })
 	o := &overlay{udp: udp, self: peer(self), block: 28, forked: func() {}, outer: map[netip.Addr]netip.Addr{},
-		inner: map[netip.Addr]netip.Addr{}, blocked: map[netip.Addr]bool{}, waiting: map[netip.Addr][][]byte{}, dirs: map[netip.Addr]*direction{}}
+		inner: map[netip.Addr]netip.Addr{}, lives: map[netip.Addr]nonce{}, blocked: map[netip.Addr]bool{}, waiting: map[netip.Addr][][]byte{}, dirs: map[netip.Addr]*direction{}}
 	o.moveTo(here)
 	return o
 }
@@ -108,9 +109,9 @@ func TestAMarkIsForgottenOnceItsPlaceIsTaken(t *testing.T) {
 // Who is where: only what the machines of this very network say counts, and a fork forgets where its source's peers are.
 func TestMeet(t *testing.T) {
 	o, n2, n3 := bare(t, "10.200.0.1", "10.96.0.1"), peer("10.200.0.2"), peer("10.200.0.3")
-	o.meet(peer("10.96.0.2"), n2)
-	o.meet(peer("10.96.0.40"), n3)                // outside the block
-	o.meet(peer("10.96.0.5"), peer("10.200.0.1")) // says it is this machine
+	o.meet(peer("10.96.0.2"), n2, nonce{1})
+	o.meet(peer("10.96.0.40"), n3, nonce{1})                // outside the block
+	o.meet(peer("10.96.0.5"), peer("10.200.0.1"), nonce{1}) // says it is this machine
 	if len(o.outer) != 1 || o.outer[n2] != peer("10.96.0.2") || o.inner[peer("10.96.0.2")] != n2 {
 		t.Fatalf("knows %v", o.outer)
 	}
@@ -119,13 +120,40 @@ func TestMeet(t *testing.T) {
 	if len(o.outer)+len(o.inner)+len(o.blocked) != 0 {
 		t.Fatalf("a fork still knows %v and %v", o.outer, o.blocked)
 	}
-	o.meet(peer("10.96.0.2"), n2) // a hello that lay in the socket when the machine was frozen
+	o.meet(peer("10.96.0.2"), n2, nonce{1}) // a hello that lay in the socket when the machine was frozen
 	if len(o.outer) != 0 {
 		t.Fatal("a fork took a hello of its source's peer")
 	}
-	o.meet(peer("10.97.0.2"), n2)
+	o.meet(peer("10.97.0.2"), n2, nonce{1})
 	if _, met := o.alone()["10.200.0.2"]; o.outer[n2] != peer("10.97.0.2") || !met {
 		t.Fatalf("knows %v, met %v", o.outer, o.alone())
+	}
+}
+
+// A peer that lost power counts its packets from one again, and one that woke up as a fork goes on counting.
+func TestAPeerThatLostPowerCountsAgain(t *testing.T) {
+	o, n2 := bare(t, "10.200.0.1", "10.96.0.1"), peer("10.200.0.2")
+	hears := func(from string, number uint64) uint64 {
+		framed := binary.BigEndian.AppendUint64([]byte{kindData}, number)
+		o.take(peer(from), append(append(framed, make([]byte, len(nonce{}))...), packet("10.200.0.2", "10.200.0.1")...))
+		return o.dir(n2).rx
+	}
+	o.meet(peer("10.96.0.2"), n2, nonce{1})
+	if got := hears("10.96.0.2", 900); got != 900 {
+		t.Fatalf("heard %d", got)
+	}
+	o.moveTo("10.97.0.1")
+	o.meet(peer("10.97.0.2"), n2, nonce{1})
+	if got := hears("10.97.0.2", 3); got != 900 {
+		t.Errorf("a fork of the peer began again at %d", got)
+	}
+	o.moveTo("10.98.0.1")
+	o.meet(peer("10.98.0.2"), n2, nonce{2})
+	if got := hears("10.98.0.2", 3); got != 3 {
+		t.Errorf("a peer that lost power goes on at %d", got)
+	}
+	if seen, err := o.seen("10.98.0.1"); err != nil || seen["10.200.0.2"].Number != 900 {
+		t.Errorf("what it had heard before is now %v, %v", seen, err)
 	}
 }
 
@@ -145,14 +173,14 @@ func TestNeighbours(t *testing.T) {
 func TestPacketsWaitForAPeer(t *testing.T) {
 	o, n2 := bare(t, "10.200.0.1", "10.96.0.1"), peer("10.200.0.2")
 	o.waiting[n2] = [][]byte{packet("10.200.0.1", "10.200.0.2"), packet("10.200.0.1", "10.200.0.2")}
-	o.meet(peer("10.96.0.2"), n2)
+	o.meet(peer("10.96.0.2"), n2, nonce{1})
 	if o.dir(n2).tx != 2 || len(o.waiting[n2]) != 0 {
 		t.Errorf("sent %d, %d still wait", o.dir(n2).tx, len(o.waiting[n2]))
 	}
 	o.moveTo("10.97.0.1")
 	o.waiting[n2] = [][]byte{packet("10.200.0.1", "10.200.0.2")}
 	o.since = o.since.Add(-fresh)
-	o.meet(peer("10.97.0.2"), n2)
+	o.meet(peer("10.97.0.2"), n2, nonce{1})
 	if o.dir(n2).tx != 2 || len(o.waiting[n2]) != 0 {
 		t.Error("a packet waited for a server that had lost power")
 	}

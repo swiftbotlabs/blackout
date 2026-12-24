@@ -49,6 +49,7 @@ class Lab:
         self.blocks: set[str] = set()
         self.calm = asyncio.Lock()  # held while machines start or go: forks that wake up in a crowd find each other late
         self.user = ""  # who the servers' image wants its program to run as
+        self.fixed: dict[str, bytes] = {}  # files that servers find on their disks only after a power cut
 
     # Inside a machine
 
@@ -216,6 +217,7 @@ class Lab:
         """Pause every machine, capture every machine, and only then let go. A paused machine sends nothing, so nobody
         can have received what its frozen past has not sent. With a gap the machines are captured one after another, that
         long apart, while the rest run on: wrong on purpose, so that the check has something to find."""
+        ended = {n: s["ended"] for n, s in (await self.servers(source)).items()}
         names, machines = list(source.machines), list(source.machines.values())
         clock, times = time.monotonic, {}
         t0 = clock()
@@ -240,7 +242,7 @@ class Lab:
             if p.failed:
                 raise LabError(f"a point could not be kept: {p.failed}")
         times["all_ready_after_ms"] = 1000 * (clock() - t0)
-        return Moment(dict(zip(names, points)), {n: self.disk(p.disks) for n, p in zip(names, points) if n != CLIENT}, times)
+        return Moment(dict(zip(names, points)), {n: self.disk(p.disks) for n, p in zip(names, points) if n != CLIENT}, times, ended=ended)
 
     async def copy_disks(self, source: Running) -> dict[str, str]:
         """The servers' disks as they are now. A flush on virtax returns once the worker has the write, and the worker
@@ -255,18 +257,33 @@ class Lab:
         return {"points": {n: p.id for n, p in moment.points.items()}, "disks": moment.disks, "stalled": moment.stalled,
                 "ended": moment.ended, "user": self.user}
 
-    async def back_to(self, held: dict[str, Any], add: dict[str, bytes]) -> Moment:
-        """A moment that an earlier run held. Files to add go on the disks that servers find after a power cut: a server
+    async def back_to(self, held: dict[str, Any], fixed: dict[str, bytes]) -> Moment:
+        """A moment that an earlier run held. Fixed files go on the disks that servers find after a power cut: a server
         that kept running has the old ones in its memory, and its disk has to match that."""
-        self.user, disks = held["user"], held["disks"]
+        self.user, self.fixed = held["user"], fixed
         points = await asyncio.gather(*(self.v.point.get(p) for p in held["points"].values()))
-        if add:
-            async def one(node: str) -> tuple[str, str]:
-                disk = await self.v.disk.copy(disks[node], labels=self.labels, wait=True)
-                await self.put(add, disk)
-                return node, disk.id
-            disks = dict(await asyncio.gather(*(one(n) for n in disks)))
-        return Moment(dict(zip(held["points"], points)), disks, stalled=held["stalled"], ended=held["ended"])
+        return Moment(dict(zip(held["points"], points)), await self.mended(held["disks"]), stalled=held["stalled"], ended=held["ended"])
+
+    async def mended(self, disks: dict[str, str]) -> dict[str, str]:
+        """These disks of servers, or copies of them with the fixed files."""
+        async def one(node: str) -> tuple[str, str]:
+            disk = await self.v.disk.copy(disks[node], labels=self.labels, wait=True)
+            await self.put(self.fixed, disk)
+            return node, disk.id
+        return dict(await asyncio.gather(*(one(n) for n in disks))) if self.fixed else disks
+
+    async def cut_again(self, moment: Moment, word: str, after: float) -> Moment:
+        """The power comes back and goes again: one future of a moment is lived through, with its client writing on, and
+        is frozen this many seconds after the servers that lost power started."""
+        network = await self.network(word)
+        cluster = await self.fork(moment, word, network)
+        await self.boot_again(moment, word, cluster)
+        await self.ask(cluster.machines[CLIENT], "load", "go on")
+        await asyncio.sleep(after)
+        second = await self.freeze(cluster)
+        second.disks = await self.mended(second.disks)
+        await self.drop(network)
+        return second
 
     # The futures
 

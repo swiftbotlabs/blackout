@@ -46,6 +46,7 @@ def arguments() -> argparse.Namespace:
     r.add_argument("--add", type=added, action="append", default=[], metavar="INSIDE=FILE", help="put this file in the servers' image, in place of what the case adds there: another build of the database, say")
     r.add_argument("--disks-back", type=float, metavar="SECONDS", help="a server that loses power also finds its disk as it was this long before, as when the virtax worker under it fails; such a server is marked B, not X")
     r.add_argument("--careless", type=int, metavar="MS", help="capture the machines one after another, this long apart, while they run: the check of the cut has to object")
+    r.add_argument("--then", type=float, metavar="SECONDS", help="the power goes a second time, this long after it came back: XKK-KXX is the future in which the first server loses it, and the two others when it is back")
     r.add_argument("--hold", action="store_true", help="leave the frozen moments in the cluster when the run ends, for --again")
     r.add_argument("--again", metavar="RESULT", help="start no cluster: go back to the moments that the run with this result held. A file given with --add is then what servers that lose power come back with: the fixed build, say, on the disk that the old one left behind")
     r.add_argument("--keep", action="store_true", help="leave the futures running, to look inside")

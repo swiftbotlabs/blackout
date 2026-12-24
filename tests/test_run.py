@@ -165,7 +165,7 @@ class Model:
 class Runs(unittest.TestCase):
     def go(self, model, **args):
         """One run of the NATS case, in no time. Returns its exit code and its result."""
-        args = {"only": None, "parallel": 2, "moments": 1, "between": 1, "times": 1, "add": [], "disks_back": None, "careless": None,
+        args = {"only": None, "parallel": 2, "moments": 1, "between": 1, "times": 1, "add": [], "disks_back": None, "careless": None, "then": None,
                 "hold": False, "again": None, "keep": False, "out": str(self.at / "out.json"), "agent": __file__} | args
         sleep = asyncio.sleep
         with (mock.patch("virtax.AsyncClient", lambda: model), mock.patch("asyncio.sleep", lambda _: sleep(0)),
@@ -199,17 +199,40 @@ class Runs(unittest.TestCase):
 
     def test_a_moment_that_is_held_can_be_gone_back_to(self):
         model, found = Model(), str(self.at / "found.json")
-        _, first = self.go(model, moments=2, hold=True, out=found, only="XXX")
+        _, first = self.go(model, moments=2, hold=True, out=found, only="KKK,XXX")
         self.assertEqual(self.left(model), {first["run"]: {"points": 8}})
         boots = len(model.calls)
         code, again = self.go(model, again=found, only="XXX@2,KKK@1", times=2)
         self.assertEqual([(r["future"], r["moment"], r["lost"]) for r in again["results"]], [("KKK", 1, 0)] * 2 + [("XXX", 2, 5)] * 2)
         self.assertEqual((code, len(model.calls)), (1, boots))  # nothing was frozen again
+        self.assertEqual(self.go(model, only="XXX")[0], 2)  # nobody is left who can be asked whether that was one instant
+        self.assertEqual(self.go(model, again=found, only="XXX")[0], 1)  # and here it was asked before
         self.assertEqual(self.left(model), {first["run"]: {"points": 8}})
         asyncio.run(sweep(model, {first["run"]}, print))
         self.assertEqual(self.left(model), {})
         with self.assertRaisesRegex(virtax.VirtaxError, "no such point"):
             self.go(model, again=found)
+
+    def test_two_cuts_that_are_harmless_alone_can_lose_together(self):
+        """In the model a server that lost power gets nothing back from the others, so once the power was gone at each of
+        them, at whatever time, what was not flushed is lost."""
+        model = Model(unflushed=5)
+        code, result = self.go(model, then=2)
+        gone = {r["future"]: {i for i, c in enumerate(r["future"].replace("-", "")) if c == "X"} for r in result["results"]}
+        self.assertEqual(len(gone), 56)
+        for r in result["results"]:
+            with self.subTest(r["future"]):
+                self.assertEqual(r["lost"], 5 if {i % 3 for i in gone[r["future"]]} == {0, 1, 2} else 0)
+        self.assertEqual((code, self.left(model)), (1, {}))
+        with self.assertRaisesRegex(ValueError, "neither"):
+            self.go(model, then=2, disks_back=5.0)
+
+    def test_a_future_that_cannot_be_frozen_again_spoils_no_other(self):
+        model = Model(unflushed=0)
+        model.broken = "KXK-n2"
+        code, result = self.go(model, then=0, only="XKK-KKK,KXK-KKK,KXK-XXX")
+        self.assertEqual({r["future"]: r["verdict"] for r in result["results"]}, {"XKK-KKK": "kept", "KXK-KKK": "failed", "KXK-XXX": "failed"})
+        self.assertEqual((code, self.left(model)), (2, {}))
 
     def test_disks_from_before_the_freeze_lose_more(self):
         _, result = self.go(Model(), disks_back=5, only="BBB")

@@ -98,6 +98,7 @@ func load(path string) {
 		}),
 		"state": with(func(struct{}) (any, error) { return l.state(), nil }),
 		"stop":  with(func(struct{}) (any, error) { l.stop(); return l.state(), nil }),
+		"go on": with(func(struct{}) (any, error) { l.goOn(); go whenForked(l.stop); return "ok", nil }),
 		"check": with(func(within struct{ Seconds, Settle float64 }) (any, error) {
 			return l.check(d, cfg.Names, seconds(within.Seconds), seconds(within.Settle)), nil
 		}),
@@ -108,13 +109,13 @@ func load(path string) {
 	}
 	for w := range cfg.Writers {
 		go func() {
-			tick := time.NewTicker(time.Duration(cfg.Every) * time.Millisecond)
-			for n := 1; ; n++ {
-				<-tick.C
+			n := 1
+			for range time.Tick(time.Duration(cfg.Every) * time.Millisecond) {
 				r := record(w, n)
 				if !l.begin(r) {
-					return
+					continue // it may go on later
 				}
+				n++
 				ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 				err := d.write(ctx, r)
 				cancel()
@@ -163,6 +164,7 @@ func (l *ledger) end(r string, err error) {
 
 func (l *ledger) refused(err error) { l.mu.Lock(); l.why = err.Error(); l.mu.Unlock() }
 func (l *ledger) stop()             { l.mu.Lock(); l.stopped = true; l.mu.Unlock() }
+func (l *ledger) goOn()             { l.mu.Lock(); l.stopped = false; l.mu.Unlock() }
 
 type ledgerState struct {
 	Acked   int    `json:"acked"`

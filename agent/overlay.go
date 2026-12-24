@@ -34,7 +34,7 @@ const (
 	remembers = 1 << 14
 
 	kindData  = 1
-	kindHello = 2 // followed by the sender's overlay address
+	kindHello = 2 // followed by the sender's overlay address and its life
 
 	lookEvery  = 20 * time.Millisecond
 	greetEvery = 250 * time.Millisecond
@@ -69,6 +69,7 @@ type overlay struct {
 	block  int               // how many leading bits the addresses of one virtax network share
 	here   func() netip.Addr // this machine's virtax address now, or no address while it has none
 	forked func()            // called each time this machine woke up as a fork
+	life   nonce             // drawn at the start: a fork has its source's, a machine that lost power a new one
 
 	mu      sync.Mutex
 	at      netip.Addr                // this machine's virtax address
@@ -76,6 +77,7 @@ type overlay struct {
 	looked  time.Time                 // when it last looked and still had it
 	outer   map[netip.Addr]netip.Addr // overlay address -> virtax address
 	inner   map[netip.Addr]netip.Addr // virtax address -> overlay address
+	lives   map[netip.Addr]nonce      // the lives of the peers
 	blocked map[netip.Addr]bool
 	waiting map[netip.Addr][][]byte // for peers not met yet
 	dirs    map[netip.Addr]*direction
@@ -97,8 +99,8 @@ func newOverlay(self string, block int, forked func()) (*overlay, error) {
 	if err != nil {
 		return nil, err
 	}
-	o := &overlay{tun: tun, udp: udp, self: addr, block: block, here: virtaxAddress, forked: forked, outer: map[netip.Addr]netip.Addr{},
-		inner: map[netip.Addr]netip.Addr{}, blocked: map[netip.Addr]bool{}, waiting: map[netip.Addr][][]byte{}, dirs: map[netip.Addr]*direction{}}
+	o := &overlay{tun: tun, udp: udp, self: addr, block: block, here: virtaxAddress, forked: forked, life: newMark(),
+		outer: map[netip.Addr]netip.Addr{}, inner: map[netip.Addr]netip.Addr{}, lives: map[netip.Addr]nonce{}, blocked: map[netip.Addr]bool{}, waiting: map[netip.Addr][][]byte{}, dirs: map[netip.Addr]*direction{}}
 	go o.out()
 	go o.in()
 	go o.attend()
@@ -199,20 +201,24 @@ func (o *overlay) neighbours() (all []netip.Addr) {
 
 func (o *overlay) greet(at ...netip.Addr) {
 	self := o.self.As4()
-	hello := append([]byte{kindHello}, self[:]...)
+	hello := append(append([]byte{kindHello}, self[:]...), o.life[:]...)
 	for _, a := range at {
 		o.udp.WriteToUDPAddrPort(hello, netip.AddrPortFrom(a, port)) // nobody there is no failure
 	}
 }
 
 // meet takes a hello. One from a machine that is new here is answered, so that both know at once.
-func (o *overlay) meet(from, who netip.Addr) {
+func (o *overlay) meet(from, who netip.Addr, life nonce) {
 	o.look() // a machine that is greeted may not have noticed yet that it woke up
 	o.mu.Lock()
 	news := who != o.self && o.at.IsValid() && netip.PrefixFrom(o.at, o.block).Contains(from) && o.outer[who] != from
 	if news {
 		delete(o.inner, o.outer[who])
 		o.outer[who], o.inner[from] = from, who
+		if d := o.dirs[who]; d != nil && o.lives[who] != life { // it lost power, and its packets count from one again
+			d.rx, d.rxMark = 0, nonce{}
+		}
+		o.lives[who] = life
 		if _, before := o.apart[who]; o.asleep != nil && !before {
 			o.apart[who] = time.Since(o.slept)
 		}
@@ -292,8 +298,8 @@ func (o *overlay) in() {
 			continue
 		}
 		switch from := sender.Addr().Unmap(); {
-		case n == 5 && buf[0] == kindHello:
-			o.meet(from, netip.AddrFrom4([4]byte(buf[1:5])))
+		case n == 5+len(o.life) && buf[0] == kindHello:
+			o.meet(from, netip.AddrFrom4([4]byte(buf[1:5])), nonce(buf[5:n]))
 		case n >= header+20 && buf[0] == kindData:
 			o.take(from, buf[:n])
 		}

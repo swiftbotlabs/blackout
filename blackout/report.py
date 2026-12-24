@@ -76,15 +76,19 @@ def listed(words: list[str]) -> str:
 
 
 def lost_power(word: str) -> str:
-    return listed([f"n{i}" for i, c in enumerate(word, 1) if c != "K"])
+    return ", then at ".join(listed([f"n{i}" for i, c in enumerate(cut, 1) if c != "K"]) or "none" for cut in word.split("-"))
 
 
 def servers(word: str) -> str:
-    return f"power cut at {lost_power(word)}" if set(word) != {"K"} else "no power cut"
+    return f"power cut at {lost_power(word)}" if set(word) - set("K-") else "no power cut"
 
 
 def crossed(run: dict) -> tuple[int, int]:
-    return (sum(len(r.get("orphans", [])) for r in run["results"]), sum(r.get("directions_checked", 0) for r in run["results"]))
+    """How many packets had been received and not sent, and how many directions were checked: also by the run that froze
+    the moments which this one only went back to."""
+    wrong, checked = run.get("crossed_before", (0, 0))
+    return (wrong + sum(len(r.get("orphans", [])) for r in run["results"]),
+            checked + sum(r.get("directions_checked", 0) for r in run["results"]))
 
 
 def by_future(run: dict) -> dict[str, list[dict]]:
@@ -112,14 +116,21 @@ def worst(results: list[dict]) -> str:
 
 def table(run: dict) -> str:
     groups = by_future(run)
-    width = max(len(servers(w)) for w in groups)
     acked = {r["moment"]: str(r["acked"]) for r in run["results"] if "acked" in r}
-    out = [plain(f"{run['case']}  ({run['servers']} servers, {run['image']})"),
-           f"  frozen after {listed([acked[m] for m in sorted(acked)] or ['?'])} acknowledged writes"
-           + (f", at {len(acked)} moments of one run" if len(acked) > 1 else "")]
+    out = [plain(f"{run['case']}  ({run['servers']} servers, {run['image']})")]
+    if (then := run.get("then_seconds")) is not None:
+        known = [r["acked"] for r in run["results"] if "acked" in r] or [0]
+        out.append(f"  the power goes twice, {then:g} s after it came back, with {min(known)} to {max(known)} acknowledged writes by then")
+    else:
+        out.append(f"  frozen after {listed([acked[m] for m in sorted(acked)] or ['?'])} acknowledged writes"
+                   + (f", at {len(acked)} moments of one run" if len(acked) > 1 else ""))
     if back := run["disks_back_seconds"]:
         out.append(f"  a server that loses power also finds its disk {back:g} s back in time")
-    out += [f"  {w}  {servers(w):<{width}}  {together(rs)}" for w, rs in groups.items()]
+    rows = {w: rs for w, rs in groups.items() if len(groups) <= 16 or worst(rs) != "kept"}  # what went well can be many
+    width = max((len(servers(w)) for w in rows), default=0)
+    out += [f"  {w}  {servers(w):<{width}}  {together(rs)}" for w, rs in rows.items()]
+    if rest := len(groups) - len(rows):
+        out.append(f"  {'the other' if rows else 'all'} {rest} futures kept all, each time")
     wrong, checked = crossed(run)
     if (lived := len(run["results"])) < run.get("planned", 0):
         out.append(f"  the run ended early: {lived} of {run['planned']} futures were lived through")

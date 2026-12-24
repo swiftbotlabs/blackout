@@ -75,6 +75,9 @@ class Cases(unittest.TestCase):
         self.assertEqual(f, ["KKK", "XKK", "KXK", "KKX", "XXK", "XKX", "KXX", "XXX"])
         self.assertEqual(len(set(futures(5))), 32)
         self.assertEqual(futures(2, "B"), ["KK", "BK", "KB", "BB"])
+        self.assertEqual(futures(1, twice=True), ["X-K", "X-X"])
+        self.assertEqual(futures(3, twice=True)[:3] + futures(3, twice=True)[-1:], ["XKK-KKK", "XKK-XKK", "XKK-KXK", "XXX-XXX"])
+        self.assertEqual(len(futures(3, twice=True)), 7 * 8)
 
     def test_only_names_futures_and_moments(self):
         every = futures(2)
@@ -87,6 +90,7 @@ class Cases(unittest.TestCase):
     def test_smallest(self):
         self.assertEqual(smallest(["XXK", "XXX"]), ["XXK"])
         self.assertEqual(smallest(["KKX", "XXK", "KXX"]), ["KKX", "XXK"])
+        self.assertEqual(smallest(["XK-KX", "XX-KX", "XK-XX", "KX-KK"]), ["XK-KX", "KX-KK"])
 
 
 SAME = {"lacks": 0, "more": 0}
@@ -155,8 +159,19 @@ class Report(unittest.TestCase):
         self.assertIn("smallest cuts that lose data: n1", table)
 
     def test_servers_are_listed_as_people_do(self):
-        self.assertEqual([report.servers(w) for w in ("KKK", "XKK", "XKB", "XXX")],
-                         ["no power cut", "power cut at n1", "power cut at n1 and n3", "power cut at n1, n2 and n3"])
+        self.assertEqual([report.servers(w) for w in ("KKK", "XKK", "XKB", "XXX", "XKK-KXX", "XKK-KKK")],
+                         ["no power cut", "power cut at n1", "power cut at n1 and n3", "power cut at n1, n2 and n3",
+                          "power cut at n1, then at n2 and n3", "power cut at n1, then at none"])
+
+    def test_of_many_futures_those_that_went_well_are_counted(self):
+        many = [result(word) for word in futures(3, twice=True)]
+        run = run_of(*many) | {"then_seconds": 2.0}
+        self.assertIn("the power goes twice, 2 s after it came back, with 5 to 5 acknowledged writes", report.table(run))
+        self.assertIn("  all 56 futures kept all, each time", report.table(run))
+        run["results"][9] = result(many[9]["future"], "lost", acked=8)
+        self.assertIn("  KXK-XKK  power cut at n2, then at n1  LOST 2 of 8", report.table(run))
+        self.assertIn("  the other 55 futures kept all, each time", report.table(run))
+        self.assertIn("smallest cuts that lose data: n2, then at n1", report.table(run))
 
 
 class Terminal(io.StringIO):

@@ -89,11 +89,13 @@ def load(path: str | Path, add: dict[str, Path] | None = None, made: bool = Fals
     return case
 
 
-def futures(servers: int, cut: str = "X") -> list[str]:
+def futures(servers: int, cut: str = "X", twice: bool = False) -> list[str]:
     """Every way to cut the power: one letter per server, K keeps running, X loses power. Fewest cuts first. A server
-    marked B loses power as X does, and its disk goes back in time as well."""
+    marked B loses power as X does, and its disk goes back in time as well. When the power goes twice, XKK-KXX is the
+    future in which the first server loses it, and the two others when it is back."""
     words = ["".join(cut if bits >> i & 1 else "K" for i in range(servers)) for bits in range(1 << servers)]
-    return sorted(words, key=lambda w: (servers - w.count("K"), [c == "K" for c in w]))
+    words.sort(key=lambda w: (servers - w.count("K"), [c == "K" for c in w]))
+    return [f"{first}-{then}" for first in words[1:] for then in words] if twice else words
 
 
 def chosen(only: str | None, every: list[str], moments: int) -> list[tuple[str, int]]:
@@ -103,7 +105,7 @@ def chosen(only: str | None, every: list[str], moments: int) -> list[tuple[str, 
     for wish in only.split(",") if only else every:
         word, at, moment = wish.partition("@")
         if word not in every:
-            raise ValueError(f"no such future: {word}; there are {', '.join(every)}")
+            raise ValueError(f"no such future: {word}; there are {', '.join(every[:16])}" + (f" and {len(every) - 16} more" if every[16:] else ""))
         if at and moment not in map(str, range(1, moments + 1)):
             raise ValueError(f"no such moment: {wish}; there are {moments}")
         tries += [(word, n) for n in ([int(moment)] if at else range(1, moments + 1))]
@@ -112,5 +114,5 @@ def chosen(only: str | None, every: list[str], moments: int) -> list[tuple[str, 
 
 def smallest(words: list[str]) -> list[str]:
     """Of these futures, those that hold no smaller one of them: the cuts that matter."""
-    cut = {w: {i for i, c in enumerate(w) if c != "K"} for w in words}
+    cut = {w: {i for i, c in enumerate(w) if c not in "K-"} for w in words}
     return [w for w in words if not any(cut[o] < cut[w] for o in words)]
