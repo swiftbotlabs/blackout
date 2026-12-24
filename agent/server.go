@@ -34,6 +34,7 @@ type serverState struct {
 	How    string `json:"how,omitempty"`        // how it ended the last time
 	Before string `json:"last_words,omitempty"` // what it said before that
 	Now    string `json:"says,omitempty"`       // what it says since
+	Waited int64  `json:"disk_waited_ms"`       // the longest time its disk had writes on their way and did none
 }
 
 func (s *server) keep() {
@@ -141,5 +142,5 @@ func (s *server) Write(b []byte) (int, error) {
 func (s *server) state() serverState {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	return serverState{s.ended, s.how, string(s.before), string(s.words)}
+	return serverState{Ended: s.ended, How: s.how, Before: string(s.before), Now: string(s.words)}
 }

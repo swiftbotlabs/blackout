@@ -14,6 +14,8 @@ COLOURS = {"lost": "31;1", "broken": "33;1", "unknown": "35", "kept": "32"}
 
 def say(text: str) -> None:
     try:
+        if Board.drawing:
+            Board.drawing.wipe()
         print(f"[{time.strftime('%H:%M:%S')}] {report.plain(text)}", file=sys.stderr, flush=True)
     except OSError:  # nobody listens any more; the run and its cleaning up matter more
         pass
@@ -21,6 +23,7 @@ def say(text: str) -> None:
 
 class Board:
     """`tries` has the word and the moment of each future that will be lived through."""
+    drawing: Board | None = None  # the one that is on the terminal now
 
     def __init__(self, tries: list[tuple[str, int]], out=sys.stderr) -> None:
         several = {moment for _, moment in tries} != {1}
@@ -56,15 +59,23 @@ class Board:
         self.out.flush()
         self.drawn = len(self.rows)
 
+    def wipe(self) -> None:
+        """Makes room for a line of text; the board is drawn again below it."""
+        if self.drawn:
+            self.out.write(f"\x1b[{self.drawn}A\x1b[J")
+            self.drawn = 0
+
     async def __aenter__(self) -> Board:
         async def again() -> None:
             while True:
                 self.draw()
                 await asyncio.sleep(0.2)
         self.task = asyncio.create_task(again()) if self.live else None
+        Board.drawing = self if self.live else None
         return self
 
     async def __aexit__(self, *_: object) -> None:
+        Board.drawing = None
         if self.task:
             self.task.cancel()
             self.draw()

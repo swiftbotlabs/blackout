@@ -18,6 +18,8 @@ HERE = Path(__file__).parent
 if importlib.util.find_spec("virtax"):
     import virtax
 
+    from blackout import clean, report
+    from blackout.__main__ import show
     from blackout.case import load
     from blackout.clean import left, sweep
     from blackout.run import run
@@ -28,6 +30,8 @@ class Model:
 
     def __init__(self, unflushed: int = 5) -> None:
         self.ids, self.unflushed, self.calls, self.broken = itertools.count(1), unflushed, [], None
+        self.ended, self.waited, self.stuck = {}, {}, None  # by the names of machines
+        self.careless = lambda points: False  # whether a cut was wrong, by the points of its machines
         self.machines, self.points, self.disks, self.networks = {}, {}, {}, {}
         self.cluster = Thing(version=self.answer(Thing(build="a model")))
         self.image = Thing(oci=self.oci)
@@ -68,6 +72,8 @@ class Model:
 
     def removes(self, there):
         async def remove(thing, disks=None):
+            if there is self.networks and any(m.network == thing.id for m in self.machines.values()):
+                raise virtax.VirtaxError("a model", "a machine is on it")
             if disks:
                 self.disks.pop(thing.shape.devices[0].disk, None)
             del there[thing.id]
@@ -103,8 +109,9 @@ class Model:
         held = set(frozen.memory if frozen else disk.held)
         net = next((d for d in devices if isinstance(d, virtax.NetDevice)), None)
         shape = Thing(devices=[Thing(name="boot", disk=disk.id), virtax.NetDevice(name="eth0", network="", address=f"10.99.0.{len(self.machines)}")])
-        return virtax.Arrived(machine=self.put(self.machines, name=name, labels=labels, phase="running", shape=shape, memory=held,
-                                               network=net and net.network, ledger=frozen.ledger if frozen else 0))
+        return virtax.Arrived(machine=self.put(
+            self.machines, name=name, labels=labels, phase="running", shape=shape, memory=held, network=net and net.network, waiting=None,
+            ledger=frozen.ledger if frozen else 0, life=frozen.life if frozen else f"life {next(self.ids)}", point=frozen and frozen.id))
 
     async def pause(self, machine, wait):
         self.calls.append(("pause", machine.name))
@@ -115,13 +122,16 @@ class Model:
     async def capture(self, machine, name, labels):
         self.calls.append(("capture", machine.name))
         disk = await self.new_disk(labels={}, held=self.disks[machine.shape.devices[0].disk].held)
-        return self.put(self.points, labels=labels, memory=set(machine.memory), ledger=machine.ledger, failed=None, disks=[Thing(name="boot", disk=disk.id)])
+        return self.put(self.points, labels=labels, memory=set(machine.memory), ledger=machine.ledger, life=machine.life, failed=None,
+                        disks=[Thing(name="boot", disk=disk.id)])
 
     async def resume(self, machine):
         self.calls.append(("resume", machine.name))
         machine.phase = "running"
 
     async def stop(self, machine, wait, force=False):
+        if self.stuck and self.stuck in machine.name:
+            await asyncio.Event().wait()
         machine.phase = "stopped"
 
     # What the agent in a machine says
@@ -153,28 +163,33 @@ class Model:
                 return {"verdict": "lost" if lost else "kept", "acked": machine.ledger, "lost": lost, "lost_span_seconds": lost / 10,
                         "holes": 0, "takes_writes": True, "copies": {}}
             case "server":
-                return {"ended": 0, "how": ""}
-            case "seen":
-                return {"10.200.0.100": {"number": 7, "mark": "m"}} if machine in servers else {}
+                return {"ended": self.ended.get(machine.name, 0), "how": "exit status 2", "disk_waited_ms": self.waited.get(machine.name, 0)}
+            case "seen":  # each server has had seven packets from the client
+                client = next(m for m in self.machines.values() if m.network == machine.network and m.name.endswith("client"))
+                got = {"10.200.0.100": {"number": 7, "mark": "m", "life": client.life}} if machine in servers else {}
+                return {"life": machine.life, "from": got}
             case "sent":
-                return {at: {"mark": "m", "last": n} for at, n in asked["arg"]["numbers"].items()}
+                mark = "" if self.careless({m.point for m in servers}) else "m"
+                return {at: {"mark": mark, "last": n} for at, n in asked["arg"]["numbers"].items()}
         return {}
 
 
 @unittest.skipUnless(importlib.util.find_spec("virtax"), "needs the virtax SDK")
 class Runs(unittest.TestCase):
-    def go(self, model, **args):
-        """One run of the NATS case, in no time. Returns its exit code and its result."""
+    def go(self, model, case="nats-default", **args):
+        """One run of a case with three servers, in no time. Returns its exit code and its result."""
         args = {"only": None, "parallel": 2, "moments": 1, "between": 1, "times": 1, "add": [], "disks_back": None, "careless": None, "then": None,
                 "hold": False, "again": None, "keep": False, "out": str(self.at / "out.json"), "agent": __file__} | args
         sleep = asyncio.sleep
         with (mock.patch("virtax.AsyncClient", lambda: model), mock.patch("asyncio.sleep", lambda _: sleep(0)),
               contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO())):
             async def whole():
-                model.run = asyncio.ensure_future(run(load(HERE.parent / "cases" / "nats-default.toml"), argparse.Namespace(**args)))
+                model.run = asyncio.ensure_future(run(load(HERE.parent / "cases" / f"{case}.toml"), argparse.Namespace(**args)))
                 return await model.run
             code = asyncio.run(whole())
-        return code, json.loads(Path(args["out"]).read_text())
+        result = json.loads(Path(args["out"]).read_text())
+        self.assertEqual(code, report.exit_code(result))
+        return code, result
 
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
@@ -205,9 +220,13 @@ class Runs(unittest.TestCase):
         code, again = self.go(model, again=found, only="XXX@2,KKK@1", times=2)
         self.assertEqual([(r["future"], r["moment"], r["lost"]) for r in again["results"]], [("KKK", 1, 0)] * 2 + [("XXX", 2, 5)] * 2)
         self.assertEqual((code, len(model.calls)), (1, boots))  # nothing was frozen again
-        self.assertEqual(self.go(model, only="XXX")[0], 2)  # nobody is left who can be asked whether that was one instant
-        self.assertEqual(self.go(model, again=found, only="XXX")[0], 1)  # and here it was asked before
         self.assertEqual(self.left(model), {first["run"]: {"points": 8}})
+        with self.assertRaisesRegex(ValueError, "nats-default with 3 servers of .*/nats"):  # what it held is another database
+            self.go(model, case="etcd-default", again=found)
+        other = self.at / "other.json"
+        other.write_text(json.dumps(first | {"image": "nats:0"}))
+        with self.assertRaisesRegex(ValueError, "nats:0"):
+            self.go(model, again=str(other))
         asyncio.run(sweep(model, {first["run"]}, print))
         self.assertEqual(self.left(model), {})
         with self.assertRaisesRegex(virtax.VirtaxError, "no such point"):
@@ -224,8 +243,19 @@ class Runs(unittest.TestCase):
             with self.subTest(r["future"]):
                 self.assertEqual(r["lost"], 5 if {i % 3 for i in gone[r["future"]]} == {0, 1, 2} else 0)
         self.assertEqual((code, self.left(model)), (1, {}))
-        with self.assertRaisesRegex(ValueError, "neither"):
+        with self.assertRaisesRegex(ValueError, "disks-back"):
             self.go(model, then=2, disks_back=5.0)
+
+    def test_what_a_second_cut_needed_is_given_back_before_the_next(self):
+        model, there = Model(), []
+
+        def agent(machine, asked, agent=model.agent):
+            if asked["do"] == "check":
+                there.append((len(model.networks), len(model.points)))
+            return agent(machine, asked)
+        model.agent = agent
+        self.go(model, then=2, only="XKK-KKK,KXK-KKK,KKX-KKK,KKX-XXX", parallel=1)
+        self.assertEqual(there, [(1, 8)] * 4)  # the future itself; the points of the first cut and of this second one
 
     def test_a_future_that_cannot_be_frozen_again_spoils_no_other(self):
         model = Model(unflushed=0)
@@ -233,6 +263,113 @@ class Runs(unittest.TestCase):
         code, result = self.go(model, then=0, only="XKK-KKK,KXK-KKK,KXK-XXX")
         self.assertEqual({r["future"]: r["verdict"] for r in result["results"]}, {"XKK-KKK": "kept", "KXK-KKK": "failed", "KXK-XXX": "failed"})
         self.assertEqual((code, self.left(model)), (2, {}))
+
+    def test_every_moment_is_checked_on_forks_of_all_its_machines(self):
+        """Also one of which only futures without a second survivor are lived through, who could be asked."""
+        model = Model(unflushed=0)
+        code, result = self.go(model, moments=2, only="XXX")
+        self.assertEqual([(i["moment"], i["after"], i["directions_checked"], i["orphans"]) for i in result["instants"]], [(1, "", 3, []), (2, "", 3, [])])
+        self.assertEqual(code, 0)
+        code, result = self.go(model, then=2, only="XXX-XXX,XKK-XXX")
+        self.assertEqual([(i["moment"], i["after"], i["directions_checked"]) for i in result["instants"]], [(1, "", 3), (1, "XXX", 3), (1, "XKK", 3)])
+        self.assertEqual(code, 0)
+
+    def test_one_moment_that_was_no_instant_is_named(self):
+        for which, name in (0, "moment 1 is"), (1, "moment 1 after XKK is"), (2, "moment 1 after KXK is"):
+            with self.subTest(name):
+                model, cuts = Model(unflushed=0), []
+
+                def careless(points):
+                    if points not in cuts:
+                        cuts.append(points)
+                    return cuts.index(points) == which
+                model.careless = careless
+                code, result = self.go(model, then=2, only="XKK-KKK,KXK-KKK")
+                table = report.table(result)
+                self.assertEqual((code, len(cuts), table.count("NOT ONE INSTANT")), (2, 3, 1))
+                self.assertIn(name + " NOT ONE INSTANT", table)
+
+    def test_a_moment_at_which_nobody_had_heard_of_anybody_is_not_checked(self):
+        model = Model(unflushed=0)
+
+        def agent(machine, asked, agent=model.agent):
+            return {"life": "", "from": {}} if asked["do"] == "seen" else agent(machine, asked)
+        model.agent = agent
+        code, result = self.go(model)
+        self.assertEqual((code, {r["verdict"] for r in result["results"]}), (2, {"kept"}))
+        self.assertIn("moment 1 is NOT CHECKED", report.table(result))
+
+    def test_a_server_that_ends_between_two_cuts_is_named(self):
+        model = Model(unflushed=0)
+        model.ended = {"XKK-n2": 1}  # in the first power cut, and after it; in the forks that come later it goes on
+        code, result = self.go(model, then=2, only="XKK-KXK,KXK-KKK")
+        said = {r["future"]: report.told(r) for r in result["results"]}
+        self.assertEqual((code, said["KXK-KKK"]), (1, f"kept all {result['results'][0]['acked']}"))
+        self.assertIn("n2 ended by itself 1 time between the two cuts (exit status 2)", said["XKK-KXK"])
+
+    def test_what_a_database_does_on_a_disk_that_writes_nothing_is_not_held_against_it(self):
+        model = Model(unflushed=5)
+        model.waited = {"XXX-n2": 9000, "KXX-n1": 9000}
+        code, result = self.go(model, only="KXX,XXX")
+        self.assertEqual([(r["future"], r["verdict"]) for r in result["results"]], [("KXX", "kept"), ("XXX", "failed")])
+        self.assertEqual((code, result["results"][1]["it_looked"][:6]), (2, "LOST 5"))
+        self.assertIn("the disk of n2 did no write for 9 s", report.table(result))
+        model.waited = {"XXX-n2": 9000}  # the same before the second of two cuts
+        _, result = self.go(model, then=2, only="XXX-KKK,XXX-XXX,XXK-XXX")
+        self.assertEqual({r["future"]: r["verdict"] for r in result["results"]}, {"XXX-KKK": "failed", "XXX-XXX": "failed", "XXK-XXX": "lost"})
+
+    def test_a_machine_that_does_not_stop_holds_up_nothing_else(self):
+        model = Model(unflushed=0)
+        model.stuck = "KXK-n2"
+        with mock.patch.object(clean, "PATIENCE", 0.05):
+            code, result = self.go(model)
+        self.assertEqual((code, len(result["results"])), (0, 8))
+        self.assertEqual(self.left(model), {result["run"]: {"machines": 1, "disks": 1, "networks": 1}})
+
+    def test_one_look_that_finds_nothing_is_not_enough(self):
+        model, looks = Model(), []
+        lists = model.network.list
+
+        async def late(**wanted):
+            found = await lists(**wanted)
+            looks.append(found)
+            if len(looks) == 1:
+                await model.new_network("late", "", {"blackout.run": "r"})
+            return found
+        model.network.list = late
+        with mock.patch("asyncio.sleep", lambda _, sleep=asyncio.sleep: sleep(0)):
+            self.assertTrue(asyncio.run(sweep(model, {"r"}, print)))
+        self.assertEqual((len(looks), self.left(model)), (3, {}))
+
+    def test_what_cannot_be_listed_now_does_not_end_the_clean_up(self):
+        model = Model(unflushed=0)
+        lists, fails = model.disk.list, iter([True, True])
+
+        async def sometimes(**wanted):
+            if wanted.get("unused") and next(fails, False):
+                raise virtax.VirtaxError("a model", "not now")
+            return await lists(**wanted)
+        model.disk.list = sometimes
+        self.assertEqual((self.go(model, only="XXX")[0], self.left(model)), (0, {}))
+
+    def test_a_result_that_can_no_longer_be_written_ends_nothing(self):
+        model = Model(unflushed=0)
+
+        def agent(machine, asked, agent=model.agent, out=self.at / "out.json"):
+            if asked["do"] == "check" and out.is_file():  # from the first future on
+                out.unlink()
+                out.mkdir()
+            return agent(machine, asked)
+        model.agent = agent
+        with self.assertRaises(IsADirectoryError):  # the test's own look at the file, after the run ended well
+            self.go(model)
+        self.assertEqual((model.run.result(), self.left(model)), (0, {}))
+
+    def test_a_file_that_is_no_result_is_told_in_a_sentence(self):
+        for text in ("", "[]", "{}", '{"results": 3}', '{"case": "a", "servers": 1, "image": "b", "results": [{"future": "K", "moment": 1}]}'):
+            (self.at / "other.json").write_text(text)
+            with self.subTest(text), self.assertRaisesRegex(ValueError, "is not a result of blackout"):
+                show(str(self.at / "other.json"))
 
     def test_disks_from_before_the_freeze_lose_more(self):
         _, result = self.go(Model(), disks_back=5, only="BBB")

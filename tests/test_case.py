@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest import mock
 
 from blackout import report
-from blackout.board import Board
+from blackout.board import Board, say
 from blackout.case import chosen, futures, load, smallest
 
 CASES = Path(__file__).parent.parent / "cases"
@@ -98,12 +98,13 @@ SAME = {"lacks": 0, "more": 0}
 
 def result(future="K", verdict="kept", **more):
     return {"future": future, "verdict": verdict, "acked": 5, "lost": 2 if verdict == "lost" else 0, "lost_span_seconds": 1.0,
-            "holes": False, "why": "", "takes_writes": verdict != "no-answer", "copies": {"n1": SAME}, "ended": {},
-            "orphans": [], "directions_checked": 2, "moment": 1} | more
+            "holes": False, "why": "", "takes_writes": verdict != "no-answer", "copies": {"n1": SAME}, "ended": {}, "moment": 1} | more
 
 
-def run_of(*results):
-    return {"case": "c", "servers": 1, "image": "i", "disks_back_seconds": None, "results": list(results)}
+def run_of(*results, instants=({},)):
+    checked = {"moment": 1, "after": "", "directions_checked": 12, "orphans": []}
+    return {"case": "c", "servers": 1, "image": "i", "added": {}, "added_after_a_cut": {}, "disks_back_seconds": None, "then_seconds": None,
+            "instants": [checked | i for i in instants], "planned": len(results), "results": list(results)}
 
 
 class Report(unittest.TestCase):
@@ -115,18 +116,24 @@ class Report(unittest.TestCase):
             (1, result("X", takes_writes=False)),
             (1, result("X", copies={"n1": SAME | {"lacks": 3}})),
             (1, result("X", ended={"n1": {"ended": 4, "how": "exit status 2"}})),
+            (1, result("X", ended_between={"n1": {"ended": 1, "how": "exit status 2"}})),
             (2, result("X", "failed")),
-            (2, result("X", orphans=[{}])),
         ]:
             with self.subTest(second):
                 run = run_of(result(), second)
                 self.assertEqual(report.exit_code(run), code)
                 self.assertEqual("no cut lost" in report.table(run), code == 0)
 
-    def test_a_cut_that_nobody_checked_is_not_judged(self):
-        run = run_of(result("X", directions_checked=0))
-        self.assertEqual(report.exit_code(run), 2)
-        self.assertIn("NOT CHECKED", report.table(run))
+    def test_a_moment_that_was_no_instant_is_not_judged(self):
+        well, wrong, nobody = {}, {"after": "XKK", "orphans": [{}]}, {"moment": 2, "directions_checked": 0}
+        self.assertIn("  one instant: in 12 directions between machines, all", report.table(run_of(result())))
+        self.assertIn("  each of 2 moments is one instant: in 24 directions", report.table(run_of(result(), instants=[well, well])))
+        for instants, said in ([well, wrong], "moment 1 after XKK is NOT ONE INSTANT: in 1 of 12 directions"), ([nobody, well], "moment 2 is NOT CHECKED"):
+            run = run_of(result(), instants=instants)
+            self.assertEqual(report.exit_code(run), 2)
+            self.assertIn(said, report.table(run))
+            self.assertNotIn("no cut lost", report.table(run))
+        self.assertEqual(report.exit_code(run_of(result(), instants=[])), 2)
 
     def test_a_run_that_ended_early_is_not_judged(self):
         run = run_of(result(), result("X")) | {"planned": 8}
@@ -136,11 +143,12 @@ class Report(unittest.TestCase):
     def test_nothing_a_machine_says_moves_the_cursor(self):
         ended = {"n1": {"ended": 1, "how": "exit\x1b[8m", "last_words": "panic: \x1b]52;c;eA==\x07\x1b[1A\x9b2Kkept all\u202e"}}
         for r in (result("X", ended=ended), result("X", "no-answer", why="503\r\n\x1b[2J"), result("X", "failed", why="\x1b]0;x\x07")):
-            table = report.table(run_of(r))
+            table = report.table(run_of(r) | {"image": "\x1b[2Ji"})
             self.assertTrue(all(c.isprintable() or c == "\n" for c in table), repr(table))
 
-    def test_an_inconsistent_cut_is_told(self):
-        self.assertIn("NOT ONE INSTANT", report.table(run_of(result(), result("X", orphans=[{}]))))
+    def test_another_build_is_named_with_its_digest(self):
+        run = run_of(result()) | {"added": {"/bin/db": {"file": "old/db", "sha256": "0a" * 32}}, "added_after_a_cut": {"/bin/db": {"file": "new/db", "sha256": "0b" * 32}}}
+        self.assertIn("  /bin/db: old/db, sha256 0a0a0a0a0a0a\n  /bin/db for the servers that lose power: new/db, sha256 0b0b0b0b0b0b\n", report.table(run))
 
     def test_a_server_that_looks_well_and_is_not_is_told(self):
         table = report.table(run_of(result(), result("X", copies={"n1": {"lacks": 3, "more": 0}})))
@@ -150,6 +158,7 @@ class Report(unittest.TestCase):
     def test_a_server_that_ends_again_and_again_is_told_with_its_last_words(self):
         ended = {"n1": {"ended": 4, "how": "exit status 2", "last_words": "starting\npanic: the log is broken\n"}}
         self.assertIn("n1 ended by itself 4 times (exit status 2): panic: the log is broken", report.told(result("X", ended=ended)))
+        self.assertIn("4 times between the two cuts (exit status 2): panic", report.told(result("X", ended_between=ended)))
 
     def test_a_loss_in_one_of_many_tries_is_told(self):
         table = report.table(run_of(result(), result(moment=2, acked=7), result("X"), result("X"), result("X", "lost")))
@@ -193,6 +202,18 @@ class OnScreen(unittest.TestCase):
         self.assertIn("no power cut, moment 1     waits for its turn", first)
         self.assertIn("LOST 2 of 5", last)
         self.assertEqual(last.count("\n"), 2)
+
+    def test_what_is_said_meanwhile_stands_above_the_board(self):
+        async def some():
+            async with Board([("K", 1), ("X", 1)], out) as board:
+                await asyncio.sleep(0.05)
+                say("something")
+                board.end(0, result())
+            say("the end")
+        out = Terminal()
+        with mock.patch.dict("os.environ", {"TERM": "dumb-not", "COLUMNS": "200", "LINES": "50"}), mock.patch("sys.stderr", out):
+            asyncio.run(some())
+        self.assertRegex(out.getvalue(), r"(?s)waits.*waits.*\n\x1b\[2A\x1b\[J\[..:..:..\] something\n\x1b\[2K.*kept all 5.*waits[^\n]*\n\[..:..:..\] the end\n$")
 
 
 if __name__ == "__main__":

@@ -60,6 +60,8 @@ type direction struct {
 	marks  [remembers]nonce // what the last packets were sent with, packet n at n modulo remembers
 	rx     uint64           // the highest number received
 	rxMark nonce
+	life   nonce      // of the peer, when it sent that
+	before *direction // as it was when this machine woke up last: older marks are only there
 }
 
 type overlay struct {
@@ -77,7 +79,6 @@ type overlay struct {
 	looked  time.Time                 // when it last looked and still had it
 	outer   map[netip.Addr]netip.Addr // overlay address -> virtax address
 	inner   map[netip.Addr]netip.Addr // virtax address -> overlay address
-	lives   map[netip.Addr]nonce      // the lives of the peers
 	blocked map[netip.Addr]bool
 	waiting map[netip.Addr][][]byte // for peers not met yet
 	dirs    map[netip.Addr]*direction
@@ -100,7 +101,7 @@ func newOverlay(self string, block int, forked func()) (*overlay, error) {
 		return nil, err
 	}
 	o := &overlay{tun: tun, udp: udp, self: addr, block: block, here: virtaxAddress, forked: forked, life: newMark(),
-		outer: map[netip.Addr]netip.Addr{}, inner: map[netip.Addr]netip.Addr{}, lives: map[netip.Addr]nonce{}, blocked: map[netip.Addr]bool{}, waiting: map[netip.Addr][][]byte{}, dirs: map[netip.Addr]*direction{}}
+		outer: map[netip.Addr]netip.Addr{}, inner: map[netip.Addr]netip.Addr{}, blocked: map[netip.Addr]bool{}, waiting: map[netip.Addr][][]byte{}, dirs: map[netip.Addr]*direction{}}
 	go o.out()
 	go o.in()
 	go o.attend()
@@ -125,8 +126,8 @@ func (o *overlay) attend() {
 // look compares the machine's virtax address with the one it had. Another one means that it is a fork that woke up: it
 // puts aside what it knew, and forgets where its peers were, because that is where its source's peers are.
 func (o *overlay) look() {
-	now := o.here()
 	o.mu.Lock()
+	now := o.here()
 	if now == o.at {
 		o.looked = time.Now()
 	}
@@ -142,7 +143,7 @@ func (o *overlay) look() {
 	if fork {
 		o.slept, o.apart, o.asleep, o.dirs = o.looked, map[netip.Addr]time.Duration{}, o.dirs, map[netip.Addr]*direction{}
 		for peer, d := range o.asleep { // not a copy: a fork reads its memory in as it touches it, and is in a hurry now
-			o.dirs[peer] = &direction{tx: d.tx, rx: d.rx, rxMark: d.rxMark}
+			o.dirs[peer] = &direction{tx: d.tx, rx: d.rx, rxMark: d.rxMark, life: d.life, before: d}
 		}
 		clear(o.blocked)
 	}
@@ -215,10 +216,9 @@ func (o *overlay) meet(from, who netip.Addr, life nonce) {
 	if news {
 		delete(o.inner, o.outer[who])
 		o.outer[who], o.inner[from] = from, who
-		if d := o.dirs[who]; d != nil && o.lives[who] != life { // it lost power, and its packets count from one again
-			d.rx, d.rxMark = 0, nonce{}
+		if d := o.dir(who); d.life != life { // it lost power, and its packets count from one again
+			d.rx, d.rxMark, d.life = 0, nonce{}, life
 		}
-		o.lives[who] = life
 		if _, before := o.apart[who]; o.asleep != nil && !before {
 			o.apart[who] = time.Since(o.slept)
 		}
@@ -346,14 +346,20 @@ func (o *overlay) past(at string) (map[netip.Addr]*direction, error) {
 type received struct {
 	Number uint64 `json:"number"`
 	Mark   string `json:"mark"`
+	Life   string `json:"life"` // the peer's; one that lost power since then cannot vouch for what it had sent
+}
+
+type memory struct {
+	Life string              `json:"life"`
+	From map[string]received `json:"from"` // by peer
 }
 
 // seen says, for each peer, the last packet this machine had got from it when it was frozen.
-func (o *overlay) seen(at string) (map[string]received, error) {
+func (o *overlay) seen(at string) (memory, error) {
 	past, err := o.past(at)
-	r := map[string]received{}
+	r := memory{hex.EncodeToString(o.life[:]), map[string]received{}}
 	for peer, d := range past {
-		r[peer.String()] = received{d.rx, hex.EncodeToString(d.rxMark[:])}
+		r.From[peer.String()] = received{d.rx, hex.EncodeToString(d.rxMark[:]), hex.EncodeToString(d.life[:])}
 	}
 	return r, err
 }
@@ -382,6 +388,9 @@ func (o *overlay) sent(q sentQuestion) (map[string]sentMark, error) {
 		m := sentMark{}
 		if d := past[peer]; d != nil {
 			m.Last = d.tx
+			for d.before != nil && number <= d.before.tx { // it was sent before an earlier freeze, and none since
+				d = d.before
+			}
 			if number <= d.tx && number+remembers > d.tx {
 				x := d.marks[number%remembers]
 				m.Mark = hex.EncodeToString(x[:])
@@ -392,12 +401,17 @@ func (o *overlay) sent(q sentQuestion) (map[string]sentMark, error) {
 	return r, err
 }
 
-// alone says for how long this machine was without each peer it met again, in milliseconds by its own clock.
+// alone says for how long this machine was without each peer it knew when it was frozen, in milliseconds by its own
+// clock: until they met again or, if they did not, until now.
 func (o *overlay) alone() map[string]int64 {
 	o.mu.Lock()
 	defer o.mu.Unlock()
 	r := map[string]int64{}
-	for peer, t := range o.apart {
+	for peer := range o.asleep {
+		t, met := o.apart[peer]
+		if !met {
+			t = time.Since(o.slept)
+		}
 		r[peer.String()] = t.Milliseconds()
 	}
 	return r

@@ -35,8 +35,9 @@ def faults(r: dict) -> list[str]:
             found.append(f"{name} stays behind by {own['lacks']}")
         elif own["more"]:
             found.append(f"{name} holds {own['more']} that the cluster does not")
-    for name, end in r.get("ended", {}).items():
-        found.append(f"{name} ended by itself {end['ended']} times ({end['how']}): {telling(end.get('last_words', ''))[:240]}")
+    for when, ended in (" between the two cuts", r.get("ended_between", {})), ("", r.get("ended", {})):
+        for name, end in ended.items():
+            found.append(f"{name} ended by itself {count(end['ended'], 'time')}{when} ({end['how']}): {telling(end.get('last_words', ''))[:240]}")
     return found
 
 
@@ -63,7 +64,7 @@ def verdict(r: dict) -> str:
         case "no-answer":
             words = f"NO ANSWER any more: {r['why'][:120]}"
         case _:
-            return f"not judged: {r.get('why', '')[:160]}"
+            return f"not judged: {r.get('why', '')[:240]}"
     return "; BUT ".join([words, *faults(r)]) if r["verdict"] == "kept" else "; ".join([words, *faults(r)])
 
 
@@ -83,12 +84,24 @@ def servers(word: str) -> str:
     return f"power cut at {lost_power(word)}" if set(word) - set("K-") else "no power cut"
 
 
-def crossed(run: dict) -> tuple[int, int]:
-    """How many packets had been received and not sent, and how many directions were checked: also by the run that froze
-    the moments which this one only went back to."""
-    wrong, checked = run.get("crossed_before", (0, 0))
-    return (wrong + sum(len(r.get("orphans", [])) for r in run["results"]),
-            checked + sum(r.get("directions_checked", 0) for r in run["results"]))
+def instant(i: dict) -> str:
+    return f"moment {i['moment']}" + (f" after {i['after']}" if i["after"] else "")
+
+
+def cuts(run: dict) -> list[str]:
+    """What the checks found: was every moment that this run judges by one instant?"""
+    lines = []
+    for i in run["instants"]:
+        if wrong := i["orphans"]:
+            lines.append(f"{instant(i)} is NOT ONE INSTANT: in {len(wrong)} of {count(i['directions_checked'], 'direction')} between machines "
+                         "something had been received that was not sent yet")
+        elif not i["directions_checked"]:
+            lines.append(f"{instant(i)} is NOT CHECKED: no machine had received anything from another one")
+    if not lines and run["instants"]:
+        checked = sum(i["directions_checked"] for i in run["instants"])
+        lines = [("one instant" if len(run["instants"]) == 1 else f"each of {len(run['instants'])} moments is one instant")
+                 + f": in {count(checked, 'direction')} between machines, all that had been received had been sent"]
+    return lines
 
 
 def by_future(run: dict) -> dict[str, list[dict]]:
@@ -117,7 +130,9 @@ def worst(results: list[dict]) -> str:
 def table(run: dict) -> str:
     groups = by_future(run)
     acked = {r["moment"]: str(r["acked"]) for r in run["results"] if "acked" in r}
-    out = [plain(f"{run['case']}  ({run['servers']} servers, {run['image']})")]
+    out = [f"{run['case']}  ({count(run['servers'], 'server')}, {run['image']})"]
+    for when, added in ("", run["added"]), (" for the servers that lose power", run["added_after_a_cut"]):
+        out += [f"  {inside}{when}: {file['file']}, sha256 {file['sha256'][:12]}" for inside, file in added.items()]
     if (then := run.get("then_seconds")) is not None:
         known = [r["acked"] for r in run["results"] if "acked" in r] or [0]
         out.append(f"  the power goes twice, {then:g} s after it came back, with {min(known)} to {max(known)} acknowledged writes by then")
@@ -131,12 +146,10 @@ def table(run: dict) -> str:
     out += [f"  {w}  {servers(w):<{width}}  {together(rs)}" for w, rs in rows.items()]
     if rest := len(groups) - len(rows):
         out.append(f"  {'the other' if rows else 'all'} {rest} futures kept all, each time")
-    wrong, checked = crossed(run)
-    if (lived := len(run["results"])) < run.get("planned", 0):
+    if (lived := len(run["results"])) < run["planned"]:
         out.append(f"  the run ended early: {lived} of {run['planned']} futures were lived through")
-    out.append(f"  {checked} directions between machines checked, {wrong} received something its sender had not sent"
-               + ("  <- NOT ONE INSTANT" if wrong else "" if checked else "  <- NOT CHECKED: no two machines kept their memory in any future"))
-    if apart := [ms for r in run["results"] if (ms := r.get("apart_ms")) is not None]:
+    out += [f"  {line}" for line in cuts(run)]
+    if apart := [ms for r in [*run["results"], *run["instants"]] if (ms := r.get("apart_ms")) is not None]:
         out.append(f"  servers that kept running were without each other for at most {max(apart) / 1000:.1f} s")
     ends = {w: worst(rs) for w, rs in groups.items()}
     for what, words in (("lost", "smallest cuts that lose data"), ("broken", "smallest cuts it does not recover from")):
@@ -144,13 +157,13 @@ def table(run: dict) -> str:
             out.append(f"  {words}: " + "; ".join(lost_power(w) if set(w) != {"K"} else "none at all" for w in those))
     if exit_code(run) == 0:
         out.append("  no cut lost an acknowledged write, and the cluster recovered from each")
-    return "\n".join(out)
+    return "\n".join(map(plain, out))
 
 
 def exit_code(run: dict) -> int:
     """0 all well, 1 something was lost or did not recover, 2 not judged in full."""
     ends = {outcome(r) for r in run["results"]}
-    wrong, checked = crossed(run)
-    if "unknown" in ends or wrong or not checked or len(run["results"]) < run.get("planned", 0):
+    sound = all(i["directions_checked"] and not i["orphans"] for i in run["instants"])
+    if "unknown" in ends or not sound or not run["instants"] or len(run["results"]) < run["planned"]:
         return 2
     return 0 if ends == {"kept"} else 1

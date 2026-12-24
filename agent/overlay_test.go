@@ -2,9 +2,11 @@ package main
 
 import (
 	"encoding/binary"
+	"encoding/hex"
 	"net"
 	"net/netip"
 	"testing"
+	"time"
 )
 
 func packet(from, to string) []byte {
@@ -42,7 +44,7 @@ func bare(t *testing.T, self, here string) *overlay {
 	}
 	t.Cleanup(func() { udp.Close() })
 	o := &overlay{udp: udp, self: peer(self), block: 28, forked: func() {}, outer: map[netip.Addr]netip.Addr{},
-		inner: map[netip.Addr]netip.Addr{}, lives: map[netip.Addr]nonce{}, blocked: map[netip.Addr]bool{}, waiting: map[netip.Addr][][]byte{}, dirs: map[netip.Addr]*direction{}}
+		inner: map[netip.Addr]netip.Addr{}, blocked: map[netip.Addr]bool{}, waiting: map[netip.Addr][][]byte{}, dirs: map[netip.Addr]*direction{}}
 	o.moveTo(here)
 	return o
 }
@@ -80,7 +82,7 @@ func TestAForkAnswersForItsPast(t *testing.T) {
 	d.tx, d.marks[7], d.marks[8], d.rx, d.rxMark = 8, nonce{4}, nonce{5}, 6, nonce{6}
 
 	seen, err := o.seen("10.97.0.1")
-	if got := seen["10.200.0.2"]; err != nil || got.Number != 5 || got.Mark[:2] != "09" {
+	if got := seen.From["10.200.0.2"]; err != nil || got.Number != 5 || got.Mark[:2] != "09" {
 		t.Errorf("had received %+v, %v", got, err)
 	}
 	sent, err := o.sent(sentQuestion{"10.97.0.1", map[string]uint64{"10.200.0.2": 7}})
@@ -125,8 +127,26 @@ func TestMeet(t *testing.T) {
 		t.Fatal("a fork took a hello of its source's peer")
 	}
 	o.meet(peer("10.97.0.2"), n2, nonce{1})
-	if _, met := o.alone()["10.200.0.2"]; o.outer[n2] != peer("10.97.0.2") || !met {
-		t.Fatalf("knows %v, met %v", o.outer, o.alone())
+	if o.outer[n2] != peer("10.97.0.2") {
+		t.Fatalf("knows %v", o.outer)
+	}
+}
+
+func TestHowLongAPeerWasMissing(t *testing.T) {
+	o, n2 := bare(t, "10.200.0.1", "10.96.0.1"), peer("10.200.0.2")
+	o.meet(peer("10.96.0.2"), n2, nonce{1})
+	o.moveTo("10.97.0.1")
+	time.Sleep(20 * time.Millisecond)
+	first := o.alone()["10.200.0.2"]
+	time.Sleep(20 * time.Millisecond)
+	if again := o.alone()["10.200.0.2"]; first < 20 || again <= first {
+		t.Errorf("a peer that did not come back was missing for %d ms, and later for %d", first, again)
+	}
+	o.meet(peer("10.97.0.2"), n2, nonce{1})
+	first = o.alone()["10.200.0.2"]
+	time.Sleep(20 * time.Millisecond)
+	if again := o.alone()["10.200.0.2"]; again != first {
+		t.Errorf("a peer that came back after %d ms was missing for %d", first, again)
 	}
 }
 
@@ -152,9 +172,72 @@ func TestAPeerThatLostPowerCountsAgain(t *testing.T) {
 	if got := hears("10.98.0.2", 3); got != 3 {
 		t.Errorf("a peer that lost power goes on at %d", got)
 	}
-	if seen, err := o.seen("10.98.0.1"); err != nil || seen["10.200.0.2"].Number != 900 {
+	if seen, err := o.seen("10.98.0.1"); err != nil || seen.From["10.200.0.2"].Number != 900 {
 		t.Errorf("what it had heard before is now %v, %v", seen, err)
 	}
+}
+
+// Two cuts, as blackout checks them: what n1 had got from n2, against what n2 says that it had sent.
+func TestTheCheckOfASecondCut(t *testing.T) {
+	n1, n2 := bare(t, "10.200.0.1", "10.96.0.1"), bare(t, "10.200.0.2", "10.96.0.2")
+	n1.life, n2.life = nonce{1}, nonce{2}
+	meet := func(a, b *overlay) { a.meet(b.at, b.self, b.life); b.meet(a.at, a.self, a.life) }
+	sends := func(from, to *overlay) { // one packet that arrives
+		from.mu.Lock()
+		from.send(to.self, packet(from.self.String(), to.self.String()))
+		d := from.dir(to.self)
+		framed := binary.BigEndian.AppendUint64([]byte{kindData}, d.tx)
+		framed = append(append(framed, d.marks[d.tx%remembers][:]...), packet(from.self.String(), to.self.String())...)
+		from.mu.Unlock()
+		to.take(from.at, framed)
+	}
+	fork := func(network string, all ...*overlay) {
+		for _, o := range all {
+			o.moveTo(network + o.self.String()[len("10.200.0"):])
+		}
+	}
+	judge := func(want string) {
+		t.Helper()
+		seen, _ := n1.seen(n1.at.String())
+		got := seen.From["10.200.0.2"]
+		sent, _ := n2.sent(sentQuestion{n2.at.String(), map[string]uint64{"10.200.0.1": got.Number}})
+		is := "one instant"
+		if got.Life != hex.EncodeToString(n2.life[:]) {
+			is = "nobody can say"
+		} else if sent["10.200.0.1"].Mark != got.Mark {
+			is = "not one instant"
+		}
+		if is != want {
+			t.Errorf("%s, want %s: got number %d with %s, the sender's last is %d", is, want, got.Number, got.Mark, sent["10.200.0.1"].Last)
+		}
+	}
+	meet(n1, n2)
+	for range 5 {
+		sends(n2, n1)
+	}
+	fork("10.97.0", n1, n2)
+	judge("one instant")
+	meet(n1, n2)
+	fork("10.98.0", n1, n2) // and not one packet between the two cuts
+	judge("one instant")
+	meet(n1, n2)
+	sends(n2, n1)
+	fork("10.99.0", n1, n2)
+	judge("one instant")
+
+	meet(n1, n2)
+	fork("10.100.0", n2)
+	n2.meet(n1.at, n1.self, n1.life) // carelessly: n2 is captured first, and n1 hears more from the one that runs on
+	d := n1.dir(n2.self)
+	d.rx, d.rxMark = d.rx+1, newMark()
+	fork("10.100.0", n1)
+	judge("not one instant")
+
+	n2 = bare(t, "10.200.0.2", "10.101.0.2") // it lost power, and the power goes again before n1 has met it
+	n2.life = nonce{3}
+	fork("10.101.0", n1)
+	fork("10.102.0", n1, n2)
+	judge("nobody can say")
 }
 
 func TestNeighbours(t *testing.T) {

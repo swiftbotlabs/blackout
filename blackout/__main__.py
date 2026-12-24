@@ -45,8 +45,8 @@ def arguments() -> argparse.Namespace:
     r.add_argument("--times", type=at_least_one, default=1, metavar="N", help="live through each future of a moment this often: the same cut can end in more than one way (1)")
     r.add_argument("--add", type=added, action="append", default=[], metavar="INSIDE=FILE", help="put this file in the servers' image, in place of what the case adds there: another build of the database, say")
     r.add_argument("--disks-back", type=float, metavar="SECONDS", help="a server that loses power also finds its disk as it was this long before, as when the virtax worker under it fails; such a server is marked B, not X")
-    r.add_argument("--careless", type=int, metavar="MS", help="capture the machines one after another, this long apart, while they run: the check of the cut has to object")
-    r.add_argument("--then", type=float, metavar="SECONDS", help="the power goes a second time, this long after it came back: XKK-KXX is the future in which the first server loses it, and the two others when it is back")
+    r.add_argument("--careless", type=int, metavar="MS", help="capture the machines one after another, this long apart, while they run: the check of that moment has to object")
+    r.add_argument("--then", type=float, metavar="SECONDS", help="the power goes a second time, this long after the servers that had lost it started again: XKK-KXX is the future in which the first server loses it, and then the two others")
     r.add_argument("--hold", action="store_true", help="leave the frozen moments in the cluster when the run ends, for --again")
     r.add_argument("--again", metavar="RESULT", help="start no cluster: go back to the moments that the run with this result held. A file given with --add is then what servers that lose power come back with: the fixed build, say, on the disk that the old one left behind")
     r.add_argument("--keep", action="store_true", help="leave the futures running, to look inside")
@@ -59,6 +59,8 @@ def arguments() -> argparse.Namespace:
     s = sub.add_parser("show", help="print the table of a result")
     s.add_argument("result")
     args = top.parse_args()
+    if args.what == "run" and args.then is not None and args.then < 0:
+        top.error("--then takes 0 seconds or more")
     if args.what == "run" and args.again and (args.moments > 1 or args.careless or args.disks_back or args.hold):
         top.error("--again freezes nothing, so --moments, --careless, --disks-back and --hold say nothing there")
     return args
@@ -82,8 +84,14 @@ async def clean(runs: list[str], images: bool, yes: bool) -> int:
                 raise ValueError("say --yes to remove this")
             if input("Remove all of it? A run that is still going on would break. [y/N] ").strip().lower() not in ("y", "yes"):
                 return 0
-        await sweep(client, set(going), say)
-    return 0
+        return 0 if await sweep(client, set(going), say) else 1
+
+
+def show(file: str) -> None:
+    try:
+        print(report.table(json.loads(Path(file).read_text())))
+    except (LookupError, TypeError, AttributeError, ValueError) as error:
+        raise ValueError(f"{file} is not a result of blackout: {type(error).__name__}: {error}") from None
 
 
 async def stopping(work) -> int:
@@ -98,7 +106,7 @@ def main() -> None:
     args = arguments()
     try:
         if args.what == "show":
-            print(report.table(json.loads(Path(args.result).read_text())))
+            show(args.result)
         elif args.what == "clean":
             sys.exit(asyncio.run(clean(args.runs, args.images, args.yes)))
         else:
