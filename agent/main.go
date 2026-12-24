@@ -19,6 +19,7 @@ import (
 type nodeConfig struct {
 	Inner string            `json:"inner"` // this machine's address on the overlay
 	Files map[string]string `json:"files"` // configuration files, by path
+	User  string            `json:"user"`  // who the image wants its program to run as
 }
 
 func main() {
@@ -47,7 +48,9 @@ func run(command []string) {
 	// Nobody is reachable until the controller says who is where.
 	ov, err := newOverlay(cfg.Inner)
 	must(err)
-	srv := &server{command: command}
+	who, err := credential(cfg.User)
+	must(err)
+	srv := &server{command: command, as: who}
 	serveControl("node", map[string]func(json.RawMessage) (any, error){
 		"peers":  with(func(peers map[string]string) any { ov.setPeers(peers); return "ok" }),
 		"block":  with(func(peers []string) any { ov.block(peers); return "ok" }),

@@ -2,10 +2,12 @@ package main
 
 import (
 	"errors"
+	"fmt"
 	"io"
 	"os"
 	"os/exec"
 	"os/signal"
+	"strings"
 	"sync"
 	"syscall"
 	"time"
@@ -15,6 +17,7 @@ import (
 // How often it ended, and its last words, are what a person needs when a server does not come back after a cut.
 type server struct {
 	command []string
+	as      *syscall.Credential // nil for root, as this program is
 
 	mu     sync.Mutex
 	on     *os.Process
@@ -40,6 +43,7 @@ func (s *server) keep() {
 		cmd := exec.Command(s.command[0], s.command[1:]...)
 		out := io.MultiWriter(os.Stdout, s)
 		cmd.Stdout, cmd.Stderr = out, out
+		cmd.SysProcAttr = &syscall.SysProcAttr{Credential: s.as}
 		ended := make(chan error, 1)
 		s.mu.Lock()
 		err := cmd.Start()
@@ -62,6 +66,41 @@ func (s *server) keep() {
 		}
 		time.Sleep(time.Second)
 	}
+}
+
+// credential reads the user an image names: NAME, NAME:GROUP, or numbers in place of either. The overlay needs root, so
+// this program runs as root whatever the image says, and only the database runs as the image wants.
+func credential(user string) (*syscall.Credential, error) {
+	name, group, hasGroup := strings.Cut(user, ":")
+	if name == "" {
+		return nil, nil
+	}
+	uid, gid := name, "0"
+	if line := entry("/etc/passwd", name); line != nil {
+		uid, gid = line[2], line[3]
+	}
+	if hasGroup {
+		gid = group
+		if line := entry("/etc/group", group); line != nil {
+			gid = line[2]
+		}
+	}
+	var c syscall.Credential
+	if _, err := fmt.Sscan(uid+" "+gid, &c.Uid, &c.Gid); err != nil {
+		return nil, fmt.Errorf("the image runs as %q, who is nobody in it", user)
+	}
+	return &c, nil
+}
+
+// entry finds a name's line in a file like /etc/passwd.
+func entry(file, name string) []string {
+	text, _ := os.ReadFile(file)
+	for line := range strings.Lines(string(text)) {
+		if part := strings.Split(strings.TrimSpace(line), ":"); len(part) > 3 && part[0] == name {
+			return part
+		}
+	}
+	return nil
 }
 
 // stall holds the database still, or lets it go on. Its machine still answers for it, so its peers wait instead of

@@ -1,0 +1,23 @@
+# One InfluxDB 3 Core server that keeps its data in files. Its documentation says of a write: "Waits for data to be
+# written to the Object store before acknowledging the write", and of the store used here: "persist data to disk".
+# https://docs.influxdata.com/influxdb3/core/write-data/http-api/v3-write-lp/
+# https://docs.influxdata.com/influxdb3/core/get-started/setup/
+name = "influxdb3"
+
+[database]
+image = "docker.io/library/influxdb:3.12.4-core"
+servers = 1
+memory_mb = 1024
+command = ["influxdb3", "serve", "--node-id", "{name}", "--object-store", "file", "--data-dir", "/var/lib/influxdb3/data",
+  "--wal-flush-interval", "100ms", "--without-auth"]
+
+[client]
+driver = "http"
+url = "http://{ip}:8181"
+setup = ['POST /api/v3/configure/database {"db": "ledger"}']
+write = 'POST /api/v3/write_lp?db=ledger&no_sync=false ledger,record={record} v=1i'
+read = 'GET /api/v3/query_sql?db=ledger&format=json&q=SELECT%20record%20FROM%20ledger'
+copy = 'GET /api/v3/query_sql?db=ledger&format=json&q=SELECT%20record%20FROM%20ledger'
+
+[freeze]
+after_seconds = 60

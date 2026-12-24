@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 	"time"
@@ -28,5 +29,20 @@ func TestOnlyTheEndOfWhatAServerSaysIsKept(t *testing.T) {
 	s.over(nil)
 	if got := s.state(); len(got.Before) != lastWords || !strings.HasSuffix(got.Before, "the end") {
 		t.Fatalf("kept %d bytes, ending %q", len(got.Before), got.Before[len(got.Before)-10:])
+	}
+}
+
+func TestTheUserAnImageNames(t *testing.T) {
+	for user, want := range map[string]string{"": "root as is", "root": "0:0", "1500:1501": "1500:1501", "1500": "1500:0", "root:7": "0:7", "nobody-here": "an error"} {
+		c, err := credential(user)
+		got := "root as is"
+		if err != nil {
+			got = "an error"
+		} else if c != nil {
+			got = fmt.Sprint(c.Uid, ":", c.Gid)
+		}
+		if got != want {
+			t.Errorf("%q: got %s, want %s", user, got, want)
+		}
 	}
 }

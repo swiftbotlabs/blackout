@@ -44,6 +44,7 @@ class Lab:
         self.v, self.case, self.agent, self.run, self.say = client, case, agent.read_bytes(), run, say
         self.labels = {"blackout": run}
         self.blocks: set[str] = set()
+        self.user = ""  # who the servers' image wants its program to run as
 
     # Inside a machine
 
@@ -123,13 +124,14 @@ class Lab:
         else:
             files = {p: case.fill(t, node) for p, t in case.files.items()}
             command, memory = [case.fill(c, node) for c in case.command], case.memory_mb
-        env = {"BLACKOUT_NODE": json.dumps({"inner": case.inner(node), "files": files})}
-        return {"command": [AGENT], "args": ["run", "--", *command], "env": env, "memory": memory * virtax.MiB}
+        env = {"BLACKOUT_NODE": json.dumps({"inner": case.inner(node), "files": files, "user": "" if node == CLIENT else self.user})}
+        return {"command": [AGENT], "args": ["run", "--", *command], "user": "root", "env": env, "memory": memory * virtax.MiB}
 
     async def boot(self) -> Running:
         """The cluster and its client, on machines that all start now."""
         client = await self.prepared(HELPER_IMAGE)
         servers = await self.prepared(self.case.image, {inside: file.read_bytes() for inside, file in self.case.add.items()})
+        self.user = servers.says and servers.says.user or ""
         network = await self.network("source")
 
         async def one(node: str) -> tuple[str, virtax.Placed]:
