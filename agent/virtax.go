@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"slices"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -18,11 +19,11 @@ import (
 // Virtax's own control nodes: a record is a network of that name, made through the API that vx uses. The API is gRPC,
 // and three calls with a field or two each need no generated code.
 type virtaxDriver struct {
-	servers []string
-	mu      sync.Mutex
-	next    int
-	key     string // an operator's API key
-	marks   atomic.Int64
+	names, servers []string
+	mu             sync.Mutex
+	next           int    // the server that every call goes to, until one fails
+	key            string // an operator's API key
+	marks          atomic.Int64
 }
 
 var h2c = func() *http.Client {
@@ -92,22 +93,23 @@ func (d *virtaxDriver) call(ctx context.Context, server, method string, in []byt
 }
 
 // leader asks for the stream of leaders, which begins with the one there is.
-func (d *virtaxDriver) leader(ctx context.Context) (string, error) {
-	resp, err := d.ask(ctx, d.one(), "cluster.Cluster/Leadership", nil)
+func (d *virtaxDriver) leader(ctx context.Context) (leading, error) {
+	server := d.one()
+	resp, err := d.ask(ctx, server, "cluster.Cluster/Leadership", nil)
 	if err != nil {
-		return "", err
+		return leading{}, err
 	}
 	defer resp.Body.Close()
 	answer, err := message(resp.Body)
 	if err != nil {
-		return "", err
+		return leading{}, err
 	}
 	// Its field 1 is a Control, whose field 1 is its name.
 	var name string
 	err = fields(answer, 1, func(control []byte) error {
 		return fields(control, 1, func(is []byte) error { name = string(is); return nil })
 	})
-	return name, err
+	return leading{name, d.names[slices.Index(d.servers, server)]}, err
 }
 
 func (d *virtaxDriver) one() string {

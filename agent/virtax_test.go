@@ -1,7 +1,10 @@
 package main
 
 import (
+	"encoding/binary"
 	"maps"
+	"net/http"
+	"net/http/httptest"
 	"testing"
 
 	"google.golang.org/protobuf/encoding/protowire"
@@ -24,5 +27,21 @@ func TestNetworks(t *testing.T) {
 	}
 	if _, err := networks(answer[:len(answer)-3]); err == nil {
 		t.Fatal("an answer cut short was read as if it were whole")
+	}
+}
+
+func TestWhoLeadsAndWhoWasAsked(t *testing.T) {
+	control := protowire.AppendString(protowire.AppendTag(nil, 1, protowire.BytesType), "n3")
+	answer := protowire.AppendBytes(protowire.AppendTag(nil, 1, protowire.BytesType), control)
+	s := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Write(append(binary.BigEndian.AppendUint32([]byte{0}, uint32(len(answer))), answer...))
+	}))
+	s.Config.Protocols = new(http.Protocols)
+	s.Config.Protocols.SetUnencryptedHTTP2(true)
+	s.Start()
+	defer s.Close()
+	d := &virtaxDriver{names: []string{"n1", "n2", "n3"}, servers: []string{"http://127.0.0.1:1", s.URL, "http://127.0.0.1:3"}, next: 4, key: "a key"}
+	if got, err := d.leader(t.Context()); err != nil || got != (leading{"n3", "n2"}) {
+		t.Fatalf("got %v, %v", got, err)
 	}
 }

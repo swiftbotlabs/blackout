@@ -1,4 +1,5 @@
 import asyncio
+import contextlib
 import io
 import re
 import tempfile
@@ -54,6 +55,14 @@ class Cases(unittest.TestCase):
             for file in ("../key", f"{at}/key", "link", "/proc/self/environ"):
                 case.write_text(text.replace("[client]", f'[database.add]\n"/bin/mine" = "{file}"\n\n[client]'))
                 with self.assertRaisesRegex(ValueError, "not in the case's folder"):
+                    load(case)
+
+    def test_not_every_server_is_a_follower(self):
+        with tempfile.TemporaryDirectory() as at:
+            case, text = Path(at) / "c.toml", (CASES / "nats-default.toml").read_text()
+            for stalled, fine in ('["follower", "follower"]', True), ('["n1", "n2", "n3"]', True), ('["follower", "n2", "n3"]', False):
+                case.write_text(text.replace("[freeze]", f"[freeze]\nstalled = {stalled}"))
+                with self.subTest(stalled), contextlib.nullcontext() if fine else self.assertRaisesRegex(ValueError, "fewer than 3 followers"):
                     load(case)
 
     def test_a_case_says_what_it_needs(self):

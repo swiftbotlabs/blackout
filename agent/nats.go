@@ -64,16 +64,17 @@ func (d *natsDriver) copyOf(ctx context.Context, server int) (map[string]int, er
 	return d.from(ctx, d.names[server])
 }
 
-func (d *natsDriver) leader(ctx context.Context) (string, error) {
+func (d *natsDriver) leader(ctx context.Context) (leading, error) {
 	js, err := d.connect()
 	if err != nil {
-		return "", err
+		return leading{}, err
 	}
 	s, err := js.Stream(ctx, stream)
 	if err != nil {
-		return "", err
+		return leading{}, err
 	}
-	return leads(s)
+	name, err := leads(s)
+	return leading{name, js.Conn().ConnectedServerName()}, err
 }
 
 func leads(s jetstream.Stream) (string, error) {

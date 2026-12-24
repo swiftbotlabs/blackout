@@ -21,7 +21,7 @@ if importlib.util.find_spec("virtax"):
     from blackout import clean, lab, report
     from blackout.case import load
     from blackout.clean import left, sweep
-    from blackout.run import run
+    from blackout.run import held_still, run
 
 
 class Model:
@@ -212,6 +212,17 @@ class Runs(unittest.TestCase):
         model = Model()
         self.go(model, only="KKK")
         self.assertEqual([what for what, _ in model.calls], ["pause"] * 4 + ["capture"] * 4 + ["resume"] * 4)
+
+    def test_who_is_held_still_is_not_whom_the_client_writes_through(self):
+        for now, wished, held in [
+            ({"leads": "n2", "through": "n1"}, ("follower",), ["n3"]),
+            ({"leads": "n2", "through": "n2"}, ("follower",), ["n1"]),
+            ({"leads": "n2", "through": "n1"}, ("follower", "follower"), ["n3", "n1"]),  # there is nobody else
+            ({"leads": "n2", "through": "n1"}, ("follower", "n3"), ["n1", "n3"]),
+            ({}, ("n2",), ["n2"]),
+        ]:
+            with self.subTest(now=now, wished=wished):
+                self.assertEqual(held_still(Thing(nodes=["n1", "n2", "n3"], stalled=wished), **now), held)
 
     def test_a_moment_that_is_held_can_be_gone_back_to(self):
         model, found = Model(), str(self.at / "found.json")

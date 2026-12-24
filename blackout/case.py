@@ -9,7 +9,7 @@ from typing import Any
 
 SUBNET = "10.200.0"
 CLIENT = "client"
-FOLLOWER = "follower"  # in `stalled`: whichever server does not lead at that moment
+FOLLOWER = "follower"  # in `stalled`: a server that does not lead at that moment
 
 
 @dataclass(frozen=True)
@@ -84,6 +84,8 @@ def load(path: str | Path, add: dict[str, Path] | None = None, made: bool = Fals
         raise ValueError(f"the driver http needs to know how to {', '.join(sorted(untold))}")
     if unknown := (set(case.behind) | set(case.stalled) - {FOLLOWER}) - set(case.nodes):
         raise ValueError(f"behind and stalled name servers the case does not have: {sorted(unknown)}")
+    if FOLLOWER in case.stalled and len(case.stalled) >= case.servers:
+        raise ValueError(f"{case.servers} servers have fewer than {len(case.stalled)} followers")
     if missing := [str(file) for file in case.add.values() if not file.is_file()]:
         raise ValueError(f"no such file to add: {', '.join(missing)}")
     return case

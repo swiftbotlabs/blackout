@@ -31,9 +31,14 @@ type loadConfig struct {
 	Calls   httpCalls `json:"calls"`    // for the driver http
 }
 
-// A driver that can tell which server leads lets a case ask for a follower.
+// A driver that can tell which server leads, and which one it writes through, lets a case ask for a follower.
 type knowsLeader interface {
-	leader(ctx context.Context) (string, error)
+	leader(ctx context.Context) (leading, error)
+}
+
+type leading struct {
+	Leads   string `json:"leads"`
+	Through string `json:"through"`
 }
 
 // A driver that needs a secret, such as an API key the cluster makes once it runs, is given it before the first call.
@@ -46,7 +51,7 @@ func newDriver(cfg loadConfig) driver {
 	case "http":
 		return newHTTPDriver(cfg.Servers, cfg.Calls)
 	case "virtax":
-		return &virtaxDriver{servers: cfg.Servers}
+		return &virtaxDriver{names: cfg.Names, servers: cfg.Servers}
 	}
 	fail("no such driver: " + cfg.Driver)
 	return nil
