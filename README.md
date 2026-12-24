@@ -38,7 +38,7 @@ blackout run cases/nats-default.toml
 | `--only XXK,XXX` | only these futures; `XXK@2` is that future of the second moment |
 | `--moments 5` | freezes the same running cluster five times, and lives through every future of each moment |
 | `--times 3` | lives through each future more than once: the same cut can end in more than one way |
-| `--parallel 4` | more futures alive at the same time, if the workers have the room |
+| `--parallel 4` | more futures alive at the same time. They share the workers, so leave it at 1 for a fault that hangs on time-outs |
 | `--disks-back 5` | a server that loses power also finds its disk as it was 5 seconds before (**B** instead of X), see [below](#when-a-virtax-worker-fails) |
 | `--add /path/in/image=FILE` | tests another build of the database without another image |
 | `--careless 1500` | freezes the machines one after another on purpose: the check has to object |
@@ -91,7 +91,7 @@ copy = 'POST /v3/kv/range {"key": "AA==", "range_end": "AA==", "keys_only": true
 
 | virtax gives | blackout uses it for |
 |---|---|
-| point (memory and disk of one instant) | both futures of a server, from one capture |
+| point (memory and disk of one instant) | both futures of a server, from one capture, and a moment to go back to |
 | pause, then capture while paused | one instant for the whole cluster |
 | copy-on-write memory and disks | many futures of a cluster on a small server |
 | networks, with `egress` off | no future can reach another, or anything else |
@@ -105,7 +105,7 @@ A flush inside a machine returns once the worker has the write, and [a worker th
 
 - **What a power cut means here:** memory is gone, and the disk holds what the machine had given it. A drive that loses writes it had confirmed is only modelled by `--disks-back`.
 - One moment is one moment. Another one can end in another way, so use `--moments` and `--times`.
-- Servers that kept running lose sight of each other while their forks wake up: @@APART@@ A database that elects a new leader faster than that will do so.
+- Servers that kept running lose sight of each other while their forks wake up: @@APART@@ A database that elects a new leader faster than that will do so. Every run prints the longest such time. Forks wake up faster when little else goes on, so blackout starts the machines of one future at a time.
 - A fork's wall clock jumps to the present. A database that trusts the clock sees the pause.
 - The runs above were made on one worker inside a virtual machine. They say nothing about the speed of virtax or of the databases.
 
