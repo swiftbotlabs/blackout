@@ -100,7 +100,7 @@ async def run(case: Case, args) -> int:
         lab = Lab(client, case, Path(args.agent), name, say)
         done = {"case": case.name, "image": case.image, "servers": case.servers, "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                 "virtax": {"build": (await client.cluster.version()).build, "sdk": virtax.__version__},
-                "behind": list(case.behind), "careless_ms": args.careless, "disks_back_seconds": args.disks_back, "moments": [], "results": []}
+                "behind": list(case.behind), "careless_ms": args.careless, "disks_back_seconds": args.disks_back, "freezes": [], "results": []}
 
         def write() -> None:
             out.write_text(json.dumps(done, indent=1) + "\n")
@@ -116,7 +116,7 @@ async def run(case: Case, args) -> int:
                 if n:
                     await asyncio.sleep(args.between)
                 moments.append(await freeze(lab, case, source, args.careless, args.disks_back))
-                done["moments"].append({"stalled": moments[n].stalled, **{k: round(v, 1) for k, v in moments[n].times.items()}})
+                done["freezes"].append({"stalled": moments[n].stalled, **{k: round(v, 1) for k, v in moments[n].times.items()}})
             await lab.drop(source.network)
 
             gate = asyncio.Semaphore(args.parallel)

@@ -62,11 +62,11 @@ SAME = {"lacks": 0, "more": 0}
 def result(future="K", verdict="kept", **more):
     return {"future": future, "verdict": verdict, "acked": 5, "lost": 2 if verdict == "lost" else 0, "lost_span_seconds": 1.0,
             "holes": False, "why": "", "takes_writes": verdict != "no-answer", "copies": {"n1": SAME}, "ended": {},
-            "orphans": [], "directions_checked": 2} | more
+            "orphans": [], "directions_checked": 2, "moment": 1} | more
 
 
 def run_of(*results):
-    return {"case": "c", "servers": 1, "image": "i", "moments": [{}], "disks_back_seconds": None, "results": list(results)}
+    return {"case": "c", "servers": 1, "image": "i", "disks_back_seconds": None, "results": list(results)}
 
 
 class Report(unittest.TestCase):
@@ -87,7 +87,7 @@ class Report(unittest.TestCase):
                 self.assertEqual("no cut lost" in report.table(run), code == 0)
 
     def test_an_inconsistent_cut_is_told(self):
-        self.assertIn("NOT CONSISTENT", report.table(run_of(result(), result("X", orphans=[{}]))))
+        self.assertIn("NOT ONE INSTANT", report.table(run_of(result(), result("X", orphans=[{}]))))
 
     def test_a_server_that_looks_well_and_is_not_is_told(self):
         table = report.table(run_of(result(), result("X", copies={"n1": {"lacks": 3, "more": 0}})))
@@ -99,9 +99,15 @@ class Report(unittest.TestCase):
         self.assertIn("n1 ended by itself 4 times (exit status 2): panic: the log is broken", report.told(result("X", ended=ended)))
 
     def test_a_loss_in_one_of_many_tries_is_told(self):
-        table = report.table(run_of(result(), result("X"), result("X"), result("X", "lost")))
+        table = report.table(run_of(result(), result(moment=2, acked=7), result("X"), result("X"), result("X", "lost")))
+        self.assertIn("frozen after 5 and 7 acknowledged writes, at 2 moments of one run", table)
+        self.assertIn("kept all, 2 of 2 times", table)
         self.assertIn("1 of 3 times LOST 2 of 5", table)
         self.assertIn("smallest cuts that lose data: n1", table)
+
+    def test_servers_are_listed_as_people_do(self):
+        self.assertEqual([report.servers(w) for w in ("KKK", "XKK", "XKB", "XXX")],
+                         ["no power cut", "power cut at n1", "power cut at n1 and n3", "power cut at n1, n2 and n3"])
 
 
 class Terminal(io.StringIO):

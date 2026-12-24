@@ -58,9 +58,16 @@ def told(r: dict) -> str:
     return "; BUT ".join([words, *faults(r)]) if r["verdict"] == "kept" else "; ".join([words, *faults(r)])
 
 
+def listed(words: list[str]) -> str:
+    return " and ".join([", ".join(words[:-1]), words[-1]] if len(words) > 1 else words)
+
+
+def lost_power(word: str) -> str:
+    return listed([f"n{i}" for i, c in enumerate(word, 1) if c != "K"])
+
+
 def servers(word: str) -> str:
-    cut = [f"n{i}" for i, c in enumerate(word, 1) if c != "K"]
-    return "power cut at " + ", ".join(cut) if cut else "no power cut"
+    return f"power cut at {lost_power(word)}" if set(word) != {"K"} else "no power cut"
 
 
 def crossed(run: dict) -> tuple[int, int]:
@@ -78,12 +85,11 @@ def together(results: list[dict]) -> str:
     """One line for every time a future was lived through: how often each thing happened, the worst of it in full."""
     if len(results) == 1:
         return told(results[0])
-    parts: list[str] = []
-    for what in ("lost", "broken", "unknown", "kept"):
-        those = [r for r in results if outcome(r) == what]
-        if those and (what != "kept" or not parts):
-            parts.append(f"{len(those)} of {len(results)} times {told(max(those, key=lambda r: r.get('lost', 0)))}")
-    return "; ".join(parts)
+    ends = {what: [r for r in results if outcome(r) == what] for what in ("lost", "broken", "unknown", "kept")}
+    if len(ends["kept"]) == len(results):
+        return f"kept all, {len(results)} of {len(results)} times"
+    return "; ".join(f"{len(those)} of {len(results)} times {told(max(those, key=lambda r: r.get('lost', 0)))}"
+                     for what, those in ends.items() if those and what != "kept")
 
 
 def worst(results: list[dict]) -> str:
@@ -94,18 +100,20 @@ def worst(results: list[dict]) -> str:
 def table(run: dict) -> str:
     groups = by_future(run)
     width = max(len(servers(w)) for w in groups)
-    out = [f"{run['case']}  ({run['servers']} servers, {run['image']})"]
-    if len(run["moments"]) > 1:
-        out.append(f"  frozen at {len(run['moments'])} moments of one run")
+    acked = {r["moment"]: str(r["acked"]) for r in run["results"] if "acked" in r}
+    out = [f"{run['case']}  ({run['servers']} servers, {run['image']})",
+           f"  frozen after {listed([acked[m] for m in sorted(acked)] or ['?'])} acknowledged writes"
+           + (f", at {len(acked)} moments of one run" if len(acked) > 1 else "")]
     if back := run["disks_back_seconds"]:
         out.append(f"  a server that loses power also finds its disk {back:g} s back in time")
     out += [f"  {w}  {servers(w):<{width}}  {together(rs)}" for w, rs in groups.items()]
     wrong, checked = crossed(run)
-    out.append(f"  each moment is one instant: {checked} directions checked, {wrong} received something its sender had not sent" + ("  <- NOT CONSISTENT" if wrong else ""))
+    out.append(f"  {checked} directions between machines checked, {wrong} received something its sender had not sent"
+               + ("  <- NOT ONE INSTANT" if wrong else ""))
     ends = {w: worst(rs) for w, rs in groups.items()}
     for what, words in (("lost", "smallest cuts that lose data"), ("broken", "smallest cuts it does not recover from")):
         if those := smallest([w for w, end in ends.items() if end == what]):
-            out.append(f"  {words}: " + "; ".join(servers(w).removeprefix("power cut at ") for w in those))
+            out.append(f"  {words}: " + "; ".join(lost_power(w) if set(w) != {"K"} else "none at all" for w in those))
     if exit_code(run) == 0:
         out.append("  no cut lost an acknowledged write, and the cluster recovered from each")
     return "\n".join(out)
