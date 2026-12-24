@@ -1,5 +1,6 @@
 import asyncio
 import io
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -17,10 +18,22 @@ class Cases(unittest.TestCase):
         for path in CASES.glob("*.toml"):
             with mock.patch.object(Path, "is_file", return_value=True):  # a file to add is on the computer that runs the case
                 case = load(path)
-            text = " ".join([case.fill(t, "n2") for t in [*case.command, *case.files.values()]])
+            text = " ".join([case.fill(t, "n1") for t in [case.urls, *case.command, *case.files.values()]])
             for left in ("{each", "{ip}", "{name}", "<ip>", "<name>"):
                 self.assertNotIn(left, text, path.name)
-            self.assertIn("10.200.0.3", text, path.name)
+            self.assertIn("10.200.0.1", text, path.name)
+            if case.driver == "http":
+                self.assertIn("{record", case.calls["write"], path.name)
+
+    def test_the_http_driver_has_to_know_its_calls(self):
+        with tempfile.TemporaryDirectory() as at:
+            case = Path(at) / "c.toml"
+            text = (CASES / "etcd-default.toml").read_text()
+            case.write_text(re.sub("(?m)^copy = .*$", "", text))
+            with self.assertRaisesRegex(ValueError, "needs to know how to copy"):
+                load(case)
+            case.write_text(text)
+            self.assertEqual(load(case).calls["setup"][0]["call"][:4], "POST")
 
     def test_a_file_to_add_is_found_beside_the_case(self):
         with tempfile.TemporaryDirectory() as at:

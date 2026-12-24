@@ -27,11 +27,14 @@ type httpDriver struct {
 
 // Each call is one string: a method, a path and a body.
 type httpCalls struct {
-	Setup   []string `json:"setup"`
-	Write   string   `json:"write"`
-	Read    string   `json:"read"`
-	Copy    string   `json:"copy"`
-	Refused string   `json:"refused"` // an answer that has this is a refusal, whatever its status says
+	Setup []struct {
+		Call  string `json:"call"`
+		Until string `json:"until"` // made again until the answer has this
+	} `json:"setup"`
+	Write   string `json:"write"`
+	Read    string `json:"read"`
+	Copy    string `json:"copy"`
+	Refused string `json:"refused"` // an answer that has this is a refusal, whatever its status says
 }
 
 func newHTTPDriver(servers []string, calls httpCalls) *httpDriver {
@@ -86,11 +89,15 @@ func (d *httpDriver) any(ctx context.Context, call, record string) ([]byte, erro
 }
 
 func (d *httpDriver) setup(ctx context.Context) error {
-	for d.made < len(d.calls.Setup) {
-		if _, err := d.any(ctx, d.calls.Setup[d.made], ""); err != nil {
+	for ; d.made < len(d.calls.Setup); d.made++ {
+		step := d.calls.Setup[d.made]
+		answer, err := d.any(ctx, step.Call, "")
+		if err != nil {
 			return err
 		}
-		d.made++
+		if step.Until != "" && !regexp.MustCompile("(?s)"+step.Until).Match(answer) {
+			return fmt.Errorf("%s is not so far yet: %s", step.Call, bytes.TrimSpace(answer[:min(300, len(answer))]))
+		}
 	}
 	return nil
 }

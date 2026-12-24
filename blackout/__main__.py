@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import signal
 import sys
 import time
 from pathlib import Path
@@ -137,6 +138,14 @@ async def run(args) -> int:
     return report.exit_code(done)
 
 
+async def stopping(work) -> int:
+    """A run that is told to stop, or whose terminal is closed, first removes what it made, as it does on Ctrl-C."""
+    task = asyncio.ensure_future(work)
+    for sign in (signal.SIGTERM, signal.SIGHUP):
+        asyncio.get_running_loop().add_signal_handler(sign, task.cancel)
+    return await task
+
+
 async def clean(images: bool) -> None:
     async with virtax.AsyncClient() as client:
         say(f"removed {await sweep(client, None, say, images)} things that earlier runs left")
@@ -168,9 +177,11 @@ def main() -> None:
         print(report.table(json.loads(Path(args.result).read_text())))
         return
     try:
-        sys.exit(asyncio.run(run(args)))
-    except LabError as error:
+        sys.exit(asyncio.run(stopping(run(args))))
+    except (LabError, ValueError, OSError, virtax.VirtaxError) as error:
         sys.exit(f"blackout: {error}")
+    except (KeyboardInterrupt, asyncio.CancelledError):
+        sys.exit(130)
 
 
 if __name__ == "__main__":

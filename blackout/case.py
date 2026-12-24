@@ -55,6 +55,8 @@ def load(path: str | Path, add: dict[str, Path] | None = None) -> Case:
     raw = tomllib.loads(Path(path).read_text())
     db, client, freeze = raw["database"], raw["client"], raw["freeze"]
     here = Path(path).resolve().parent
+    calls = {k: client[k] for k in ("write", "read", "copy", "refused") if k in client}
+    calls["setup"] = [{"call": step} if isinstance(step, str) else step for step in client.get("setup", ())]
     case = Case(
         name=raw["name"], image=db["image"], servers=db.get("servers", 3), memory_mb=db.get("memory_mb", 256),
         command=tuple(db["command"]), files=dict(db.get("files", {})), driver=client["driver"], urls=client["url"],
@@ -63,7 +65,7 @@ def load(path: str | Path, add: dict[str, Path] | None = None) -> Case:
         behind=tuple(freeze.get("behind", ())), behind_seconds=freeze.get("behind_seconds", 0),
         stalled=tuple(freeze.get("stalled", ())), stalled_seconds=freeze.get("stalled_seconds", 0),
         add={inside: here / Path(file).expanduser() for inside, file in db.get("add", {}).items()} | (add or {}),
-        secret=tuple(client.get("secret", ())), calls={k: client[k] for k in ("setup", "write", "read", "copy", "refused") if k in client},
+        secret=tuple(client.get("secret", ())), calls=calls,
     )
     if not 1 <= case.servers <= 7:
         raise ValueError("a case has 1 to 7 servers: every one more doubles the futures")

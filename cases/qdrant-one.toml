@@ -1,0 +1,21 @@
+# One Qdrant server as it comes, and a client that waits for each point to be stored (wait=true). The documentation says
+# of the write-ahead log: "Once a change has been added to the WAL, it will not be lost even if a power loss occurs."
+# https://qdrant.tech/documentation/concepts/storage/#versioning
+name = "qdrant-one"
+
+[database]
+image = "docker.io/qdrant/qdrant:v1.21.0"
+servers = 1
+memory_mb = 512
+command = ["./qdrant"]
+
+[client]
+driver = "http"
+url = "http://{ip}:6333"
+setup = ['PUT /collections/ledger {"vectors": {"size": 1, "distance": "Dot"}}']
+write = 'PUT /collections/ledger/points?wait=true {"points": [{"id": {number}, "vector": [1], "payload": {"record": "{record}"}}]}'
+read = 'POST /collections/ledger/points/scroll {"limit": 1000000}'
+copy = 'POST /collections/ledger/points/scroll {"limit": 1000000}'
+
+[freeze]
+after_seconds = 60

@@ -1,0 +1,26 @@
+# Three Qdrant servers, each with a replica of everything. A write counts once two of them have it (Qdrant's own default
+# is one) and it is stored (wait=true). The documentation says of the write-ahead log: "Once a change has been added to
+# the WAL, it will not be lost even if a power loss occurs."
+# https://qdrant.tech/documentation/concepts/storage/#versioning
+name = "qdrant"
+
+[database]
+image = "docker.io/qdrant/qdrant:v1.21.0"
+servers = 3
+memory_mb = 384
+command = ["sh", "-c", "exec env QDRANT__CLUSTER__ENABLED=true ./qdrant --uri http://{ip}:6335 $([ {name} = n1 ] || echo --bootstrap http://10.200.0.1:6335)"]
+
+[client]
+driver = "http"
+url = "http://{ip}:6333"
+setup = [
+  { call = "GET /cluster", until = '("uri".*){3}' },
+  { call = 'PUT /collections/ledger {"vectors": {"size": 1, "distance": "Dot"}, "shard_number": 1, "replication_factor": 3, "write_consistency_factor": 2}' },
+]
+write = 'PUT /collections/ledger/points?wait=true {"points": [{"id": {number}, "vector": [1], "payload": {"record": "{record}"}}]}'
+# What a majority of the replicas hold; and what a reader of one server gets, which is what its own replica holds.
+read = 'POST /collections/ledger/points/scroll?consistency=majority {"limit": 1000000}'
+copy = 'POST /collections/ledger/points/scroll {"limit": 1000000}'
+
+[freeze]
+after_seconds = 60
