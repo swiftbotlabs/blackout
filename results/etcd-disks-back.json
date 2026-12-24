@@ -1,0 +1,344 @@
+{
+ "run": "etcd-default-1224-112335-a225",
+ "case": "etcd-default",
+ "image": "gcr.io/etcd-development/etcd:v3.6.6",
+ "servers": 3,
+ "at": "2026-12-24T11:23:35Z",
+ "virtax": {
+  "build": "f4b34be023851dd2",
+  "sdk": "0.1.19"
+ },
+ "behind": [],
+ "added": {},
+ "careless_ms": null,
+ "disks_back_seconds": 5.0,
+ "no_writeback": false,
+ "added_after_a_cut": {},
+ "then_seconds": null,
+ "instants": [
+  {
+   "moment": 1,
+   "after": "",
+   "stalled": [],
+   "all_paused_after_ms": 97.6,
+   "all_captured_after_ms": 21.2,
+   "all_ready_after_ms": 3231.7,
+   "directions_checked": 12,
+   "orphans": []
+  }
+ ],
+ "planned": 8,
+ "results": [
+  {
+   "future": "KKK",
+   "moment": 1,
+   "acked": 2644,
+   "answered_after_seconds": 15.050222216,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 2,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 2,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 8,
+   "apart_ms": 5546,
+   "disk_waited_ms": {
+    "n1": 5,
+    "n2": 0,
+    "n3": 0
+   }
+  },
+  {
+   "future": "BKK",
+   "moment": 1,
+   "acked": 2644,
+   "answered_after_seconds": 20.840797106,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 2,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 0,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 8,
+   "apart_ms": 2238,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 0,
+    "n3": 5
+   }
+  },
+  {
+   "future": "KBK",
+   "moment": 1,
+   "acked": 2644,
+   "answered_after_seconds": 3.401281909,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0,
+     "why": "Post \"http://10.200.0.2:2379/v3/kv/range\": read tcp 10.200.0.100:33714->10.200.0.2:2379: read: connection reset by peer"
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 41,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 1,
+   "verdict": "kept",
+   "ended": {
+    "n2": {
+     "disk_waited_ms": 98,
+     "ended": 33,
+     "how": "exit status 2",
+     "last_words": "el\":\"info\",\"ts\":\"2026-12-24T11:27:56.431996Z\",\"caller\":\"rafthttp/transport.go:317\",\"msg\":\"added remote peer\",\"local-member-id\":\"e6b122bd70f43921\",\"remote-peer-id\":\"9628315d5235df17\",\"remote-peer-urls\":[\"http://10.200.0.3:2380\"]}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:27:56.432030Z\",\"caller\":\"etcdserver/server.go:589\",\"msg\":\"starting etcd server\",\"local-member-id\":\"e6b122bd70f43921\",\"local-server-version\":\"3.6.6\",\"cluster-id\":\"fd3323d1fcce5e5b\",\"cluster-version\":\"3.6\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:27:56.432259Z\",\"caller\":\"embed/etcd.go:292\",\"msg\":\"now serving peer/client/metrics\",\"local-member-id\":\"e6b122bd70f43921\",\"initial-advertise-peer-urls\":[\"http://10.200.0.2:2380\"],\"listen-peer-urls\":[\"http://0.0.0.0:2380\"],\"advertise-client-urls\":[\"http://10.200.0.2:2379\"],\"listen-client-urls\":[\"http://0.0.0.0:2379\"],\"listen-metrics-urls\":[]}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:27:56.454256Z\",\"caller\":\"rafthttp/stream.go:394\",\"msg\":\"started stream reader with remote peer\",\"stream-reader-type\":\"stream MsgApp v2\",\"local-member-id\":\"e6b122bd70f43921\",\"remote-peer-id\":\"9628315d5235df17\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:27:56.454739Z\",\"caller\":\"rafthttp/stream.go:394\",\"msg\":\"started stream reader with remote peer\",\"stream-reader-type\":\"stream Message\",\"local-member-id\":\"e6b122bd70f43921\",\"remote-peer-id\":\"9628315d5235df17\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:27:56.455127Z\",\"caller\":\"etcdserver/server.go:499\",\"msg\":\"starting initial election tick advance\",\"election-ticks\":10}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:27:56.455265Z\",\"caller\":\"fileutil/purge.go:49\",\"msg\":\"started to purge file\",\"dir\":\"/data/member/snap\",\"suffix\":\"snap.db\",\"max\":5,\"interval\":\"30s\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:27:56.456219Z\",\"caller\":\"fileutil/purge.go:49\",\"msg\":\"started to purge file\",\"dir\":\"/data/member/snap\",\"suffix\":\"snap\",\"max\":5,\"interval\":\"30s\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:27:56.456241Z\",\"caller\":\"fileutil/purge.go:49\",\"msg\":\"started to purge file\",\"dir\":\"/data/member/wal\",\"suffix\":\"wal\",\"max\":5,\"interval\":\"30s\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:27:56.542191Z\",\"logger\":\"raft\",\"caller\":\"v3@v3.6.0/raft.go:1981\",\"msg\":\"e6b122bd70f43921 switched to configuration voters=(3644350106648881805)\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:27:56.546939Z\",\"caller\":\"membership/cluster.go:433\",\"msg\":\"ignore already added member\",\"cluster-id\":\"fd3323d1fcce5e5b\",\"local-member-id\":\"e6b122bd70f43921\",\"added-peer-id\":\"3293551d07f6aa8d\",\"added-peer-peer-urls\":[\"http://10.200.0.1:2380\"],\"added-peer-is-learner\":false}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:27:56.547059Z\",\"logger\":\"raft\",\"caller\":\"v3@v3.6.0/raft.go:1981\",\"msg\":\"e6b122bd70f43921 switched to configuration voters=(3644350106648881805 10819952381638598423)\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:27:56.547106Z\",\"caller\":\"membership/cluster.go:433\",\"msg\":\"ignore already added member\",\"cluster-id\":\"fd3323d1fcce5e5b\",\"local-member-id\":\"e6b122bd70f43921\",\"added-peer-id\":\"9628315d5235df17\",\"added-peer-peer-urls\":[\"http://10.200.0.3:2380\"],\"added-peer-is-learner\":false}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:27:56.547147Z\",\"logger\":\"raft\",\"caller\":\"v3@v3.6.0/raft.go:1981\",\"msg\":\"e6b122bd70f43921 switched to configuration voters=(3644350106648881805 10819952381638598423 16623105896640428321)\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:27:56.547160Z\",\"caller\":\"membership/cluster.go:433\",\"msg\":\"ignore already added member\",\"cluster-id\":\"fd3323d1fcce5e5b\",\"local-member-id\":\"e6b122bd70f43921\",\"added-peer-id\":\"e6b122bd70f43921\",\"added-peer-peer-urls\":[\"http://10.200.0.2:2380\"],\"added-peer-is-learner\":false}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:27:56.547224Z\",\"caller\":\"membership/cluster.go:674\",\"msg\":\"updated cluster version\",\"cluster-id\":\"fd3323d1fcce5e5b\",\"local-member-id\":\"e6b122bd70f43921\",\"from\":\"3.6\",\"to\":\"3.6\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:27:56.521157Z\",\"caller\":\"embed/etcd.go:640\",\"msg\":\"serving peer traffic\",\"address\":\"[::]:2380\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:27:56.604752Z\",\"caller\":\"embed/etcd.go:611\",\"msg\":\"cmux::serve\",\"address\":\"[::]:2380\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:27:56.629022Z\",\"caller\":\"rafthttp/stream.go:248\",\"msg\":\"set message encoder\",\"from\":\"e6b122bd70f43921\",\"to\":\"9628315d5235df17\",\"stream-type\":\"stream Message\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:27:56.629048Z\",\"caller\":\"rafthttp/peer_status.go:53\",\"msg\":\"peer became active\",\"peer-id\":\"9628315d5235df17\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:27:56.629114Z\",\"caller\":\"rafthttp/stream.go:273\",\"msg\":\"established TCP streaming connection with remote peer\",\"stream-writer-type\":\"stream Message\",\"local-member-id\":\"e6b122bd70f43921\",\"remote-peer-id\":\"9628315d5235df17\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:27:56.635938Z\",\"caller\":\"rafthttp/stream.go:248\",\"msg\":\"set message encoder\",\"from\":\"e6b122bd70f43921\",\"to\":\"3293551d07f6aa8d\",\"stream-type\":\"stream Message\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:27:56.635961Z\",\"caller\":\"rafthttp/peer_status.go:53\",\"msg\":\"peer became active\",\"peer-id\":\"3293551d07f6aa8d\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:27:56.635986Z\",\"caller\":\"rafthttp/stream.go:273\",\"msg\":\"established TCP streaming connection with remote peer\",\"stream-writer-type\":\"stream Message\",\"local-member-id\":\"e6b122bd70f43921\",\"remote-peer-id\":\"3293551d07f6aa8d\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:27:56.636156Z\",\"caller\":\"rafthttp/stream.go:248\",\"msg\":\"set message encoder\",\"from\":\"e6b122bd70f43921\",\"to\":\"3293551d07f6aa8d\",\"stream-type\":\"stream MsgApp v2\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:27:56.636169Z\",\"caller\":\"rafthttp/stream.go:273\",\"msg\":\"established TCP streaming connection with remote peer\",\"stream-writer-type\":\"stream MsgApp v2\",\"local-member-id\":\"e6b122bd70f43921\",\"remote-peer-id\":\"3293551d07f6aa8d\"}\n{\"level\":\"panic\",\"ts\":\"2026-12-24T11:27:56.636684Z\",\"logger\":\"raft\",\"caller\":\"v3@v3.6.0/log.go:324\",\"msg\":\"tocommit(2653) is out of range [lastIndex(2482)]. Was the raft log corrupted, truncated, or lost?\",\"stacktrace\":\"go.etcd.io/raft/v3.(*raftLog).commitTo\\n\\tgo.etcd.io/raft/v3@v3.6.0/log.go:324\\ngo.etcd.io/raft/v3.(*raft).handleHeartbeat\\n\\tgo.etcd.io/raft/v3@v3.6.0/raft.go:1831\\ngo.etcd.io/raft/v3.stepFollower\\n\\tgo.etcd.io/raft/v3@v3.6.0/raft.go:1732\\ngo.etcd.io/raft/v3.(*raft).Step\\n\\tgo.etcd.io/raft/v3@v3.6.0/raft.go:1257\\ngo.etcd.io/raft/v3.(*node).run\\n\\tgo.etcd.io/raft/v3@v3.6.0/node.go:399\"}\npanic: tocommit(2653) is out of range [lastIndex(2482)]. Was the raft log corrupted, truncated, or lost?\n\ngoroutine 118 [running]:\ngo.uber.org/zap/zapcore.CheckWriteAction.OnWrite(0x0?, 0xc0003d4240?, {0x0?, 0x0?, 0xc0003d4260?})\n\tgo.uber.org/zap@v1.27.0/zapcore/entry.go:196 +0x54\ngo.uber.org/zap/zapcore.(*CheckedEntry).Write(0xc0002d40d0, {0x0, 0x0, 0x0})\n\tgo.uber.org/zap@v1.27.0/zapcore/entry.go:262 +0x24a\ngo.uber.org/zap.(*SugaredLogger).log(0xc000052368, 0x4, {0x129f331?, 0x476afb?}, {0xc0003d5d40?, 0x102eb20?, 0x0?}, {0x0, 0x0, 0x0})\n\tgo.uber.org/zap@v1.27.0/sugar.go:355 +0xec\ngo.uber.org/zap.(*SugaredLogger).Panicf(...)\n\tgo.uber.org/zap@v1.27.0/sugar.go:229\ngo.etcd.io/etcd/server/v3/etcdserver.(*zapRaftLogger).Panicf(0x9b2?, {0x129f331?, 0x0?}, {0xc0003d5d40?, 0x0?, 0x0?})\n\tgo.etcd.io/etcd/server/v3/etcdserver/zap_raft.go:102 +0x45\ngo.etcd.io/raft/v3.(*raftLog).commitTo(0xc00042ad20, 0xa5d)\n\tgo.etcd.io/raft/v3@v3.6.0/log.go:324 +0xf2\ngo.etcd.io/raft/v3.(*raft).handleHeartbeat(0xc000394f00, {0x8, 0xe6b122bd70f43921, 0x3293551d07f6aa8d, 0x2, 0x0, 0x0, {0x0, 0x0, 0x0}, ...})\n\tgo.etcd.io/raft/v3@v3.6.0/raft.go:1831 +0x36\ngo.etcd.io/raft/v3.stepFollower(0xc000394f00, {0x8, 0xe6b122bd70f43921, 0x3293551d07f6aa8d, 0x2, 0x0, 0x0, {0x0, 0x0, 0x0}, ...})\n\tgo.etcd.io/raft/v3@v3.6.0/raft.go:1732 +0x378\ngo.etcd.io/raft/v3.(*raft).Step(0xc000394f00, {0x8, 0xe6b122bd70f43921, 0x3293551d07f6aa8d, 0x2, 0x0, 0x0, {0x0, 0x0, 0x0}, ...})\n\tgo.etcd.io/raft/v3@v3.6.0/raft.go:1257 +0xdf5\ngo.etcd.io/raft/v3.(*node).run(0xc0003fe9c0)\n\tgo.etcd.io/raft/v3@v3.6.0/node.go:399 +0x825\ncreated by go.etcd.io/raft/v3.RestartNode in goroutine 1\n\tgo.etcd.io/raft/v3@v3.6.0/node.go:287 +0x239\n"
+    }
+   },
+   "unknown_at_cut": 8,
+   "apart_ms": 2884,
+   "disk_waited_ms": {
+    "n1": 22,
+    "n2": 98,
+    "n3": 6
+   },
+   "servers_said": {
+    "n1": ",\"heartbeat-interval\":\"100ms\",\"expected-duration\":\"200ms\",\"exceeded-duration\":\"18.70129ms\"}\n{\"level\":\"warn\",\"ts\":\"2026-12-24T11:27:58.411345Z\",\"caller\":\"etcdserver/raft.go:387\",\"msg\":\"leader failed to send out heartbeat on time; took too long, leader is overloaded likely from slow disk\",\"to\":\"9628315d5235df17\",\"heartbeat-interval\":\"100ms\",\"expected-duration\":\"200ms\",\"exceeded-duration\":\"18.98887ms\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:27:59.099457Z\",\"caller\":\"rafthttp/stream.go:248\",\"msg\":\"set message encoder\",\"from\":\"3293551d07f6aa8d\",\"to\":\"e6b122bd70f43921\",\"stream-type\":\"stream MsgApp v2\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:27:59.100421Z\",\"caller\":\"rafthttp/peer_status.go:53\",\"msg\":\"peer became active\",\"peer-id\":\"e6b122bd70f43921\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:27:59.098779Z\",\"caller\":\"rafthttp/stream.go:248\",\"msg\":\"set message encoder\",\"from\":\"3293551d07f6aa8d\",\"to\":\"e6b122bd70f43921\",\"stream-type\":\"stream Message\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:27:59.117982Z\",\"caller\":\"rafthttp/stream.go:273\",\"msg\":\"established TCP streaming connection with remote peer\",\"stream-writer-type\":\"stream Message\",\"local-member-id\":\"3293551d07f6aa8d\",\"remote-peer-id\":\"e6b122bd70f43921\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:27:59.129918Z\",\"caller\":\"rafthttp/stream.go:411\",\"msg\":\"established TCP streaming connection with remote peer\",\"stream-reader-type\":\"stream MsgApp v2\",\"local-member-id\":\"3293551d07f6aa8d\",\"remote-peer-id\":\"e6b122bd70f43921\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:27:59.130286Z\",\"caller\":\"rafthttp/stream.go:411\",\"msg\":\"established TCP streaming connection with remote peer\",\"stream-reader-type\":\"stream Message\",\"local-member-id\":\"3293551d07f6aa8d\",\"remote-peer-id\":\"e6b122bd70f43921\"}\n{\"level\":\"warn\",\"ts\":\"2026-12-24T11:27:59.130300Z\",\"caller\":\"rafthttp/stream.go:264\",\"msg\":\"closed TCP streaming connection with remote peer\",\"stream-writer-type\":\"stream MsgApp v2\",\"local-member-id\":\"3293551d07f6aa8d\",\"remote-peer-id\":\"e6b122bd70f43921\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:27:59.130311Z\",\"caller\":\"rafthttp/stream.go:273\",\"msg\":\"established TCP streaming connection with remote peer\",\"stream-writer-type\":\"stream MsgApp v2\",\"local-member-id\":\"3293551d07f6aa8d\",\"remote-peer-id\":\"e6b122bd70f43921\"}\n{\"level\":\"warn\",\"ts\":\"2026-12-24T11:27:59.174085Z\",\"caller\":\"rafthttp/peer_status.go:66\",\"msg\":\"peer became inactive (message send to peer failed)\",\"peer-id\":\"e6b122bd70f43921\",\"error\":\"failed to write e6b122bd70f43921 on pipeline (read tcp 10.200.0.1:60526->10.200.0.2:2380: read: connection reset by peer)\"}\n{\"level\":\"warn\",\"ts\":\"2026-12-24T11:27:59.211629Z\",\"caller\":\"rafthttp/stream.go:420\",\"msg\":\"lost TCP streaming connection with remote peer\",\"stream-reader-type\":\"stream MsgApp v2\",\"local-member-id\":\"3293551d07f6aa8d\",\"remote-peer-id\":\"e6b122bd70f43921\",\"error\":\"unexpected EOF\"}\n{\"level\":\"warn\",\"ts\":\"2026-12-24T11:27:59.224761Z\",\"caller\":\"rafthttp/stream.go:420\",\"msg\":\"lost TCP streaming connection with remote peer\",\"stream-reader-type\":\"stream Message\",\"local-member-id\":\"3293551d07f6aa8d\",\"remote-peer-id\":\"e6b122bd70f43921\",\"error\":\"unexpected EOF\"}\n{\"level\":\"warn\",\"ts\":\"2026-12-24T11:27:59.431982Z\",\"caller\":\"rafthttp/stream.go:222\",\"msg\":\"lost TCP streaming connection with remote peer\",\"stream-writer-type\":\"stream Message\",\"local-member-id\":\"3293551d07f6aa8d\",\"remote-peer-id\":\"e6b122bd70f43921\"}\n{\"level\":\"warn\",\"ts\":\"2026-12-24T11:28:00.484151Z\",\"caller\":\"rafthttp/probing_status.go:82\",\"msg\":\"prober found high clock drift\",\"round-tripper-name\":\"ROUND_TRIPPER_SNAPSHOT\",\"remote-peer-id\":\"9628315d5235df17\",\"clock-drift\":\"1.100941706s\",\"rtt\":\"121.412038ms\"}\n{\"level\":\"warn\",\"ts\":\"2026-12-24T11:28:00.484208Z\",\"caller\":\"rafthttp/probing_status.go:82\",\"msg\":\"prober found high clock drift\",\"round-tripper-name\":\"ROUND_TRIPPER_RAFT_MESSAGE\",\"remote-peer-id\":\"9628315d5235df17\",\"clock-drift\":\"1.078743266s\",\"rtt\":\"153.509099ms\"}\n{\"level\":\"warn\",\"ts\":\"2026-12-24T11:28:00.584161Z\",\"caller\":\"rafthttp/probing_status.go:68\",\"msg\":\"prober detected unhealthy status\",\"round-tripper-name\":\"ROUND_TRIPPER_RAFT_MESSAGE\",\"remote-peer-id\":\"e6b122bd70f43921\",\"rtt\":\"661.901781ms\",\"error\":\"dial tcp 10.200.0.2:2380: connect: connection refused\"}\n{\"level\":\"warn\",\"ts\":\"2026-12-24T11:28:00.584235Z\",\"caller\":\"rafthttp/probing_status.go:82\",\"msg\":\"prober found high clock drift\",\"round-tripper-name\":\"ROUND_TRIPPER_RAFT_MESSAGE\",\"remote-peer-id\":\"e6b122bd70f43921\",\"clock-drift\":\"2.247367515s\",\"rtt\":\"661.901781ms\",\"error\":\"dial tcp 10.200.0.2:2380: connect: connection refused\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:28:02.803778Z\",\"caller\":\"rafthttp/stream.go:248\",\"msg\":\"set message encoder\",\"from\":\"3293551d07f6aa8d\",\"to\":\"e6b122bd70f43921\",\"stream-type\":\"stream Message\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:28:02.803807Z\",\"caller\":\"rafthttp/peer_status.go:53\",\"msg\":\"peer became active\",\"peer-id\":\"e6b122bd70f43921\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:28:02.804143Z\",\"caller\":\"rafthttp/stream.go:273\",\"msg\":\"established TCP streaming connection with remote peer\",\"stream-writer-type\":\"stream Message\",\"local-member-id\":\"3293551d07f6aa8d\",\"remote-peer-id\":\"e6b122bd70f43921\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:28:02.860409Z\",\"caller\":\"rafthttp/stream.go:411\",\"msg\":\"established TCP streaming connection with remote peer\",\"stream-reader-type\":\"stream MsgApp v2\",\"local-member-id\":\"3293551d07f6aa8d\",\"remote-peer-id\":\"e6b122bd70f43921\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:28:02.939259Z\",\"caller\":\"rafthttp/stream.go:411\",\"msg\":\"established TCP streaming connection with remote peer\",\"stream-reader-type\":\"stream Message\",\"local-member-id\":\"3293551d07f6aa8d\",\"remote-peer-id\":\"e6b122bd70f43921\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:28:02.939561Z\",\"caller\":\"rafthttp/stream.go:248\",\"msg\":\"set message encoder\",\"from\":\"3293551d07f6aa8d\",\"to\":\"e6b122bd70f43921\",\"stream-type\":\"stream MsgApp v2\"}\n{\"level\":\"warn\",\"ts\":\"2026-12-24T11:28:02.939578Z\",\"caller\":\"rafthttp/stream.go:264\",\"msg\":\"closed TCP streaming connection with remote peer\",\"stream-writer-type\":\"stream MsgApp v2\",\"local-member-id\":\"3293551d07f6aa8d\",\"remote-peer-id\":\"e6b122bd70f43921\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:28:02.939586Z\",\"caller\":\"rafthttp/stream.go:273\",\"msg\":\"established TCP streaming connection with remote peer\",\"stream-writer-type\":\"stream MsgApp v2\",\"local-member-id\":\"3293551d07f6aa8d\",\"remote-peer-id\":\"e6b122bd70f43921\"}\n{\"level\":\"warn\",\"ts\":\"2026-12-24T11:28:02.939786Z\",\"caller\":\"rafthttp/stream.go:420\",\"msg\":\"lost TCP streaming connection with remote peer\",\"stream-reader-type\":\"stream Message\",\"local-member-id\":\"3293551d07f6aa8d\",\"remote-peer-id\":\"e6b122bd70f43921\",\"error\":\"unexpected EOF\"}\n{\"level\":\"warn\",\"ts\":\"2026-12-24T11:28:02.939815Z\",\"caller\":\"rafthttp/peer_status.go:66\",\"msg\":\"peer became inactive (message send to peer failed)\",\"peer-id\":\"e6b122bd70f43921\",\"error\":\"failed to read e6b122bd70f43921 on stream Message (unexpected EOF)\"}\n{\"level\":\"warn\",\"ts\":\"2026-12-24T11:28:03.012042Z\",\"caller\":\"rafthttp/stream.go:420\",\"msg\":\"lost TCP streaming connection with remote peer\",\"stream-reader-type\":\"stream MsgApp v2\",\"local-member-id\":\"3293551d07f6aa8d\",\"remote-peer-id\":\"e6b122bd70f43921\",\"error\":\"unexpected EOF\"}\n{\"level\":\"warn\",\"ts\":\"2026-12-24T11:28:03.072931Z\",\"caller\":\"etcdserver/cluster_util.go:261\",\"msg\":\"failed to reach the peer URL\",\"address\":\"http://10.200.0.2:2380/version\",\"remote-member-id\":\"e6b122bd70f43921\",\"error\":\"Get \\\"http://10.200.0.2:2380/version\\\": dial tcp 10.200.0.2:2380: connect: connection refused\"}\n{\"level\":\"warn\",\"ts\":\"2026-12-24T11:28:03.072965Z\",\"caller\":\"etcdserver/cluster_util.go:162\",\"msg\":\"failed to get version\",\"remote-member-id\":\"e6b122bd70f43921\",\"error\":\"Get \\\"http://10.200.0.2:2380/version\\\": dial tcp 10.200.0.2:2380: connect: connection refused\"}\n{\"level\":\"warn\",\"ts\":\"2026-12-24T11:28:03.185615Z\",\"caller\":\"rafthttp/stream.go:222\",\"msg\":\"lost TCP streaming connection with remote peer\",\"stream-writer-type\":\"stream Message\",\"local-member-id\":\"3293551d07f6aa8d\",\"remote-peer-id\":\"e6b122bd70f43921\"}\n",
+    "n2": "",
+    "n3": "eam.go:273\",\"msg\":\"established TCP streaming connection with remote peer\",\"stream-writer-type\":\"stream Message\",\"local-member-id\":\"9628315d5235df17\",\"remote-peer-id\":\"e6b122bd70f43921\"}\n{\"level\":\"warn\",\"ts\":\"2026-12-24T11:27:51.009436Z\",\"caller\":\"rafthttp/peer_status.go:66\",\"msg\":\"peer became inactive (message send to peer failed)\",\"peer-id\":\"e6b122bd70f43921\",\"error\":\"failed to dial e6b122bd70f43921 on stream Message (dial tcp 10.200.0.2:2380: connect: connection refused)\"}\n{\"level\":\"warn\",\"ts\":\"2026-12-24T11:27:51.125036Z\",\"caller\":\"rafthttp/stream.go:420\",\"msg\":\"lost TCP streaming connection with remote peer\",\"stream-reader-type\":\"stream MsgApp v2\",\"local-member-id\":\"9628315d5235df17\",\"remote-peer-id\":\"e6b122bd70f43921\",\"error\":\"unexpected EOF\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:27:51.277777Z\",\"caller\":\"rafthttp/stream.go:248\",\"msg\":\"set message encoder\",\"from\":\"9628315d5235df17\",\"to\":\"e6b122bd70f43921\",\"stream-type\":\"stream MsgApp v2\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:27:51.284030Z\",\"caller\":\"rafthttp/peer_status.go:53\",\"msg\":\"peer became active\",\"peer-id\":\"e6b122bd70f43921\"}\n{\"level\":\"warn\",\"ts\":\"2026-12-24T11:27:51.284176Z\",\"caller\":\"rafthttp/stream.go:264\",\"msg\":\"closed TCP streaming connection with remote peer\",\"stream-writer-type\":\"stream MsgApp v2\",\"local-member-id\":\"9628315d5235df17\",\"remote-peer-id\":\"e6b122bd70f43921\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:27:51.285593Z\",\"caller\":\"rafthttp/stream.go:273\",\"msg\":\"established TCP streaming connection with remote peer\",\"stream-writer-type\":\"stream MsgApp v2\",\"local-member-id\":\"9628315d5235df17\",\"remote-peer-id\":\"e6b122bd70f43921\"}\n{\"level\":\"warn\",\"ts\":\"2026-12-24T11:27:51.286943Z\",\"caller\":\"rafthttp/peer_status.go:66\",\"msg\":\"peer became inactive (message send to peer failed)\",\"peer-id\":\"e6b122bd70f43921\",\"error\":\"failed to dial e6b122bd70f43921 on stream Message (dial tcp 10.200.0.2:2380: connect: connection refused)\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:27:52.598777Z\",\"caller\":\"rafthttp/peer_status.go:53\",\"msg\":\"peer became active\",\"peer-id\":\"e6b122bd70f43921\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:27:52.598965Z\",\"caller\":\"rafthttp/stream.go:411\",\"msg\":\"established TCP streaming connection with remote peer\",\"stream-reader-type\":\"stream MsgApp v2\",\"local-member-id\":\"9628315d5235df17\",\"remote-peer-id\":\"e6b122bd70f43921\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:27:52.719937Z\",\"caller\":\"rafthttp/stream.go:411\",\"msg\":\"established TCP streaming connection with remote peer\",\"stream-reader-type\":\"stream Message\",\"local-member-id\":\"9628315d5235df17\",\"remote-peer-id\":\"e6b122bd70f43921\"}\n{\"level\":\"warn\",\"ts\":\"2026-12-24T11:27:52.724526Z\",\"caller\":\"rafthttp/stream.go:420\",\"msg\":\"lost TCP streaming connection with remote peer\",\"stream-reader-type\":\"stream Message\",\"local-member-id\":\"9628315d5235df17\",\"remote-peer-id\":\"e6b122bd70f43921\",\"error\":\"unexpected EOF\"}\n{\"level\":\"warn\",\"ts\":\"2026-12-24T11:27:52.725467Z\",\"caller\":\"rafthttp/peer_status.go:66\",\"msg\":\"peer became inactive (message send to peer failed)\",\"peer-id\":\"e6b122bd70f43921\",\"error\":\"failed to read e6b122bd70f43921 on stream Message (unexpected EOF)\"}\n{\"level\":\"warn\",\"ts\":\"2026-12-24T11:27:52.780461Z\",\"caller\":\"rafthttp/stream.go:420\",\"msg\":\"lost TCP streaming connection with remote peer\",\"stream-reader-type\":\"stream MsgApp v2\",\"local-member-id\":\"9628315d5235df17\",\"remote-peer-id\":\"e6b122bd70f43921\",\"error\":\"unexpected EOF\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:27:54.183575Z\",\"caller\":\"rafthttp/peer_status.go:53\",\"msg\":\"peer became active\",\"peer-id\":\"e6b122bd70f43921\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:27:54.184079Z\",\"caller\":\"rafthttp/stream.go:411\",\"msg\":\"established TCP streaming connection with remote peer\",\"stream-reader-type\":\"stream MsgApp v2\",\"local-member-id\":\"9628315d5235df17\",\"remote-peer-id\":\"e6b122bd70f43921\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:27:54.206482Z\",\"caller\":\"rafthttp/stream.go:411\",\"msg\":\"established TCP streaming connection with remote peer\",\"stream-reader-type\":\"stream Message\",\"local-member-id\":\"9628315d5235df17\",\"remote-peer-id\":\"e6b122bd70f43921\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:27:54.221864Z\",\"caller\":\"rafthttp/stream.go:248\",\"msg\":\"set message encoder\",\"from\":\"9628315d5235df17\",\"to\":\"e6b122bd70f43921\",\"stream-type\":\"stream MsgApp v2\"}\n{\"level\":\"warn\",\"ts\":\"2026-12-24T11:27:54.223940Z\",\"caller\":\"rafthttp/stream.go:264\",\"msg\":\"closed TCP streaming connection with remote peer\",\"stream-writer-type\":\"stream MsgApp v2\",\"local-member-id\":\"9628315d5235df17\",\"remote-peer-id\":\"e6b122bd70f43921\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:27:54.223949Z\",\"caller\":\"rafthttp/stream.go:273\",\"msg\":\"established TCP streaming connection with remote peer\",\"stream-writer-type\":\"stream MsgApp v2\",\"local-member-id\":\"9628315d5235df17\",\"remote-peer-id\":\"e6b122bd70f43921\"}\n{\"level\":\"warn\",\"ts\":\"2026-12-24T11:27:54.271949Z\",\"caller\":\"rafthttp/stream.go:420\",\"msg\":\"lost TCP streaming connection with remote peer\",\"stream-reader-type\":\"stream Message\",\"local-member-id\":\"9628315d5235df17\",\"remote-peer-id\":\"e6b122bd70f43921\",\"error\":\"unexpected EOF\"}\n{\"level\":\"warn\",\"ts\":\"2026-12-24T11:27:54.271984Z\",\"caller\":\"rafthttp/peer_status.go:66\",\"msg\":\"peer became inactive (message send to peer failed)\",\"peer-id\":\"e6b122bd70f43921\",\"error\":\"failed to read e6b122bd70f43921 on stream Message (unexpected EOF)\"}\n{\"level\":\"warn\",\"ts\":\"2026-12-24T11:27:54.289616Z\",\"caller\":\"rafthttp/stream.go:420\",\"msg\":\"lost TCP streaming connection with remote peer\",\"stream-reader-type\":\"stream MsgApp v2\",\"local-member-id\":\"9628315d5235df17\",\"remote-peer-id\":\"e6b122bd70f43921\",\"error\":\"unexpected EOF\"}\n{\"level\":\"warn\",\"ts\":\"2026-12-24T11:27:55.469824Z\",\"caller\":\"rafthttp/stream.go:193\",\"msg\":\"lost TCP streaming connection with remote peer\",\"stream-writer-type\":\"stream Message\",\"local-member-id\":\"9628315d5235df17\",\"remote-peer-id\":\"e6b122bd70f43921\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:27:57.919417Z\",\"caller\":\"rafthttp/peer_status.go:53\",\"msg\":\"peer became active\",\"peer-id\":\"e6b122bd70f43921\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:27:57.919895Z\",\"caller\":\"rafthttp/stream.go:411\",\"msg\":\"established TCP streaming connection with remote peer\",\"stream-reader-type\":\"stream Message\",\"local-member-id\":\"9628315d5235df17\",\"remote-peer-id\":\"e6b122bd70f43921\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:27:57.920125Z\",\"caller\":\"rafthttp/stream.go:248\",\"msg\":\"set message encoder\",\"from\":\"9628315d5235df17\",\"to\":\"e6b122bd70f43921\",\"stream-type\":\"stream MsgApp v2\"}\n{\"level\":\"warn\",\"ts\":\"2026-12-24T11:27:57.920140Z\",\"caller\":\"rafthttp/stream.go:264\",\"msg\":\"closed TCP streaming connection with remote peer\",\"stream-writer-type\":\"stream MsgApp v2\",\"local-member-id\":\"9628315d5235df17\",\"remote-peer-id\":\"e6b122bd70f43921\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:27:57.920146Z\",\"caller\":\"rafthttp/stream.go:273\",\"msg\":\"established TCP streaming connection with remote peer\",\"stream-writer-type\":\"stream MsgApp v2\",\"local-member-id\":\"9628315d5235df17\",\"remote-peer-id\":\"e6b122bd70f43921\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:27:57.945781Z\",\"caller\":\"rafthttp/stream.go:248\",\"msg\":\"set message encoder\",\"from\":\"9628315d5235df17\",\"to\":\"e6b122bd70f43921\",\"stream-type\":\"stream Message\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:27:57.953528Z\",\"caller\":\"rafthttp/stream.go:273\",\"msg\":\"established TCP streaming connection with remote peer\",\"stream-writer-type\":\"stream Message\",\"local-member-id\":\"9628315d5235df17\",\"remote-peer-id\":\"e6b122bd70f43921\"}\n{\"level\":\"warn\",\"ts\":\"2026-12-24T11:27:58.014420Z\",\"caller\":\"rafthttp/peer_status.go:66\",\"msg\":\"peer became inactive (message send to peer failed)\",\"peer-id\":\"e6b122bd70f43921\",\"error\":\"failed to dial e6b122bd70f43921 on stream MsgApp v2 (read tcp 10.200.0.3:56786->10.200.0.2:2380: read: connection reset by peer)\"}\n{\"level\":\"warn\",\"ts\":\"2026-12-24T11:27:58.060012Z\",\"caller\":\"rafthttp/stream.go:420\",\"msg\":\"lost TCP streaming connection with remote peer\",\"stream-reader-type\":\"stream Message\",\"local-member-id\":\"9628315d5235df17\",\"remote-peer-id\":\"e6b122bd70f43921\",\"error\":\"unexpected EOF\"}\n"
+   }
+  },
+  {
+   "future": "KKB",
+   "moment": 1,
+   "acked": 2644,
+   "answered_after_seconds": 4.947019829,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 3,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 3,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "apart_ms": 6591,
+   "disk_waited_ms": {
+    "n1": 113,
+    "n2": 0,
+    "n3": 0
+   }
+  },
+  {
+   "future": "BBK",
+   "moment": 1,
+   "acked": 2644,
+   "answered_after_seconds": 26.478010165,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 3,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 0,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "apart_ms": null,
+   "disk_waited_ms": {
+    "n1": 5,
+    "n2": 3,
+    "n3": 0
+   }
+  },
+  {
+   "future": "BKB",
+   "moment": 1,
+   "acked": 2644,
+   "answered_after_seconds": 29.265247601,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 2,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 0,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "apart_ms": null,
+   "disk_waited_ms": {
+    "n1": 4,
+    "n2": 0,
+    "n3": 0
+   }
+  },
+  {
+   "future": "KBB",
+   "moment": 1,
+   "acked": 2644,
+   "answered_after_seconds": 25.017489749,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 2,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 1,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "apart_ms": null,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 9,
+    "n3": 0
+   }
+  },
+  {
+   "future": "BBB",
+   "moment": 1,
+   "acked": 2644,
+   "answered_after_seconds": 8.643650282,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 171,
+   "lost_span_seconds": 7.687006959,
+   "reads": 16,
+   "sample": [
+    "w0-0000620",
+    "w0-0000621",
+    "w0-0000622"
+   ],
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 0,
+   "verdict": "lost",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "apart_ms": null,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 0,
+    "n3": 0
+   },
+   "servers_said": {
+    "n1": "rge.go:49\",\"msg\":\"started to purge file\",\"dir\":\"/data/member/wal\",\"suffix\":\"wal\",\"max\":5,\"interval\":\"30s\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.212506Z\",\"caller\":\"embed/etcd.go:292\",\"msg\":\"now serving peer/client/metrics\",\"local-member-id\":\"3293551d07f6aa8d\",\"initial-advertise-peer-urls\":[\"http://10.200.0.1:2380\"],\"listen-peer-urls\":[\"http://0.0.0.0:2380\"],\"advertise-client-urls\":[\"http://10.200.0.1:2379\"],\"listen-client-urls\":[\"http://0.0.0.0:2379\"],\"listen-metrics-urls\":[]}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.239362Z\",\"caller\":\"embed/etcd.go:640\",\"msg\":\"serving peer traffic\",\"address\":\"[::]:2380\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.264528Z\",\"caller\":\"embed/etcd.go:611\",\"msg\":\"cmux::serve\",\"address\":\"[::]:2380\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.293344Z\",\"logger\":\"raft\",\"caller\":\"v3@v3.6.0/raft.go:1981\",\"msg\":\"3293551d07f6aa8d switched to configuration voters=(3644350106648881805)\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.307318Z\",\"caller\":\"rafthttp/stream.go:248\",\"msg\":\"set message encoder\",\"from\":\"3293551d07f6aa8d\",\"to\":\"e6b122bd70f43921\",\"stream-type\":\"stream Message\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.307337Z\",\"caller\":\"rafthttp/peer_status.go:53\",\"msg\":\"peer became active\",\"peer-id\":\"e6b122bd70f43921\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.319607Z\",\"caller\":\"membership/cluster.go:433\",\"msg\":\"ignore already added member\",\"cluster-id\":\"fd3323d1fcce5e5b\",\"local-member-id\":\"3293551d07f6aa8d\",\"added-peer-id\":\"3293551d07f6aa8d\",\"added-peer-peer-urls\":[\"http://10.200.0.1:2380\"],\"added-peer-is-learner\":false}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.325751Z\",\"logger\":\"raft\",\"caller\":\"v3@v3.6.0/raft.go:1981\",\"msg\":\"3293551d07f6aa8d switched to configuration voters=(3644350106648881805 10819952381638598423)\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.332257Z\",\"caller\":\"membership/cluster.go:433\",\"msg\":\"ignore already added member\",\"cluster-id\":\"fd3323d1fcce5e5b\",\"local-member-id\":\"3293551d07f6aa8d\",\"added-peer-id\":\"9628315d5235df17\",\"added-peer-peer-urls\":[\"http://10.200.0.3:2380\"],\"added-peer-is-learner\":false}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.336263Z\",\"logger\":\"raft\",\"caller\":\"v3@v3.6.0/raft.go:1981\",\"msg\":\"3293551d07f6aa8d switched to configuration voters=(3644350106648881805 10819952381638598423 16623105896640428321)\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.341298Z\",\"caller\":\"membership/cluster.go:433\",\"msg\":\"ignore already added member\",\"cluster-id\":\"fd3323d1fcce5e5b\",\"local-member-id\":\"3293551d07f6aa8d\",\"added-peer-id\":\"e6b122bd70f43921\",\"added-peer-peer-urls\":[\"http://10.200.0.2:2380\"],\"added-peer-is-learner\":false}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.351779Z\",\"caller\":\"membership/cluster.go:674\",\"msg\":\"updated cluster version\",\"cluster-id\":\"fd3323d1fcce5e5b\",\"local-member-id\":\"3293551d07f6aa8d\",\"from\":\"3.6\",\"to\":\"3.6\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.364513Z\",\"caller\":\"rafthttp/stream.go:248\",\"msg\":\"set message encoder\",\"from\":\"3293551d07f6aa8d\",\"to\":\"e6b122bd70f43921\",\"stream-type\":\"stream MsgApp v2\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.369561Z\",\"caller\":\"rafthttp/stream.go:273\",\"msg\":\"established TCP streaming connection with remote peer\",\"stream-writer-type\":\"stream MsgApp v2\",\"local-member-id\":\"3293551d07f6aa8d\",\"remote-peer-id\":\"e6b122bd70f43921\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.373203Z\",\"caller\":\"rafthttp/stream.go:273\",\"msg\":\"established TCP streaming connection with remote peer\",\"stream-writer-type\":\"stream Message\",\"local-member-id\":\"3293551d07f6aa8d\",\"remote-peer-id\":\"e6b122bd70f43921\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.397483Z\",\"caller\":\"rafthttp/stream.go:411\",\"msg\":\"established TCP streaming connection with remote peer\",\"stream-reader-type\":\"stream MsgApp v2\",\"local-member-id\":\"3293551d07f6aa8d\",\"remote-peer-id\":\"e6b122bd70f43921\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.405439Z\",\"caller\":\"rafthttp/stream.go:411\",\"msg\":\"established TCP streaming connection with remote peer\",\"stream-reader-type\":\"stream Message\",\"local-member-id\":\"3293551d07f6aa8d\",\"remote-peer-id\":\"e6b122bd70f43921\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:57.182539Z\",\"caller\":\"rafthttp/stream.go:248\",\"msg\":\"set message encoder\",\"from\":\"3293551d07f6aa8d\",\"to\":\"9628315d5235df17\",\"stream-type\":\"stream Message\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:57.182582Z\",\"caller\":\"rafthttp/peer_status.go:53\",\"msg\":\"peer became active\",\"peer-id\":\"9628315d5235df17\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:57.182620Z\",\"caller\":\"rafthttp/stream.go:273\",\"msg\":\"established TCP streaming connection with remote peer\",\"stream-writer-type\":\"stream Message\",\"local-member-id\":\"3293551d07f6aa8d\",\"remote-peer-id\":\"9628315d5235df17\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:57.199888Z\",\"caller\":\"rafthttp/stream.go:248\",\"msg\":\"set message encoder\",\"from\":\"3293551d07f6aa8d\",\"to\":\"9628315d5235df17\",\"stream-type\":\"stream MsgApp v2\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:57.199915Z\",\"caller\":\"rafthttp/stream.go:273\",\"msg\":\"established TCP streaming connection with remote peer\",\"stream-writer-type\":\"stream MsgApp v2\",\"local-member-id\":\"3293551d07f6aa8d\",\"remote-peer-id\":\"9628315d5235df17\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:57.213489Z\",\"caller\":\"etcdserver/server.go:522\",\"msg\":\"initialized peer connections; fast-forwarding election ticks\",\"local-member-id\":\"3293551d07f6aa8d\",\"forward-ticks\":8,\"forward-duration\":\"800ms\",\"election-ticks\":10,\"election-timeout\":\"1s\",\"active-remote-members\":2}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:57.231719Z\",\"caller\":\"rafthttp/stream.go:411\",\"msg\":\"established TCP streaming connection with remote peer\",\"stream-reader-type\":\"stream MsgApp v2\",\"local-member-id\":\"3293551d07f6aa8d\",\"remote-peer-id\":\"9628315d5235df17\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:57.234257Z\",\"caller\":\"rafthttp/stream.go:411\",\"msg\":\"established TCP streaming connection with remote peer\",\"stream-reader-type\":\"stream Message\",\"local-member-id\":\"3293551d07f6aa8d\",\"remote-peer-id\":\"9628315d5235df17\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:57.283414Z\",\"logger\":\"raft\",\"caller\":\"v3@v3.6.0/raft.go:1233\",\"msg\":\"3293551d07f6aa8d [logterm: 2, index: 2482, vote: 3293551d07f6aa8d] cast MsgPreVote for e6b122bd70f43921 [logterm: 2, index: 2482] at term 2\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:57.359899Z\",\"logger\":\"raft\",\"caller\":\"v3@v3.6.0/raft.go:1116\",\"msg\":\"3293551d07f6aa8d [term: 2] received a MsgVote message with higher term from e6b122bd70f43921 [term: 3]\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:57.360377Z\",\"logger\":\"raft\",\"caller\":\"v3@v3.6.0/raft.go:897\",\"msg\":\"3293551d07f6aa8d became follower at term 3\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:57.360391Z\",\"logger\":\"raft\",\"caller\":\"v3@v3.6.0/raft.go:1233\",\"msg\":\"3293551d07f6aa8d [logterm: 2, index: 2482, vote: 0] cast MsgVote for e6b122bd70f43921 [logterm: 2, index: 2482] at term 3\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:57.400000Z\",\"logger\":\"raft\",\"caller\":\"v3@v3.6.0/node.go:370\",\"msg\":\"raft.node: 3293551d07f6aa8d elected leader e6b122bd70f43921 at term 3\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:57.487301Z\",\"caller\":\"etcdserver/server.go:1820\",\"msg\":\"published local member to cluster through raft\",\"local-member-id\":\"3293551d07f6aa8d\",\"local-member-attributes\":\"{Name:n1 ClientURLs:[http://10.200.0.1:2379]}\",\"cluster-id\":\"fd3323d1fcce5e5b\",\"publish-timeout\":\"7s\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:57.493378Z\",\"caller\":\"embed/serve.go:138\",\"msg\":\"ready to serve client requests\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:57.515772Z\",\"caller\":\"etcdmain/main.go:44\",\"msg\":\"notifying init daemon\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:57.516334Z\",\"caller\":\"etcdmain/main.go:50\",\"msg\":\"successfully notified init daemon\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:57.671298Z\",\"caller\":\"v3rpc/health.go:63\",\"msg\":\"grpc service status changed\",\"service\":\"\",\"status\":\"SERVING\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:57.688836Z\",\"caller\":\"embed/serve.go:220\",\"msg\":\"serving client traffic insecurely; this is strongly discouraged!\",\"traffic\":\"grpc+http\",\"address\":\"[::]:2379\"}\n",
+    "n2": "itial-advertise-peer-urls\":[\"http://10.200.0.2:2380\"],\"listen-peer-urls\":[\"http://0.0.0.0:2380\"],\"advertise-client-urls\":[\"http://10.200.0.2:2379\"],\"listen-client-urls\":[\"http://0.0.0.0:2379\"],\"listen-metrics-urls\":[]}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:55.677067Z\",\"caller\":\"membership/cluster.go:674\",\"msg\":\"updated cluster version\",\"cluster-id\":\"fd3323d1fcce5e5b\",\"local-member-id\":\"e6b122bd70f43921\",\"from\":\"3.6\",\"to\":\"3.6\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.028974Z\",\"caller\":\"rafthttp/peer_status.go:53\",\"msg\":\"peer became active\",\"peer-id\":\"3293551d07f6aa8d\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.033290Z\",\"caller\":\"rafthttp/stream.go:411\",\"msg\":\"established TCP streaming connection with remote peer\",\"stream-reader-type\":\"stream Message\",\"local-member-id\":\"e6b122bd70f43921\",\"remote-peer-id\":\"3293551d07f6aa8d\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.066396Z\",\"caller\":\"rafthttp/stream.go:248\",\"msg\":\"set message encoder\",\"from\":\"e6b122bd70f43921\",\"to\":\"3293551d07f6aa8d\",\"stream-type\":\"stream MsgApp v2\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.104264Z\",\"caller\":\"rafthttp/stream.go:273\",\"msg\":\"established TCP streaming connection with remote peer\",\"stream-writer-type\":\"stream MsgApp v2\",\"local-member-id\":\"e6b122bd70f43921\",\"remote-peer-id\":\"3293551d07f6aa8d\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.080278Z\",\"caller\":\"rafthttp/stream.go:248\",\"msg\":\"set message encoder\",\"from\":\"e6b122bd70f43921\",\"to\":\"3293551d07f6aa8d\",\"stream-type\":\"stream Message\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.136632Z\",\"caller\":\"rafthttp/stream.go:273\",\"msg\":\"established TCP streaming connection with remote peer\",\"stream-writer-type\":\"stream Message\",\"local-member-id\":\"e6b122bd70f43921\",\"remote-peer-id\":\"3293551d07f6aa8d\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.095486Z\",\"caller\":\"rafthttp/stream.go:411\",\"msg\":\"established TCP streaming connection with remote peer\",\"stream-reader-type\":\"stream MsgApp v2\",\"local-member-id\":\"e6b122bd70f43921\",\"remote-peer-id\":\"3293551d07f6aa8d\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.859862Z\",\"caller\":\"rafthttp/stream.go:248\",\"msg\":\"set message encoder\",\"from\":\"e6b122bd70f43921\",\"to\":\"9628315d5235df17\",\"stream-type\":\"stream MsgApp v2\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.860115Z\",\"caller\":\"rafthttp/peer_status.go:53\",\"msg\":\"peer became active\",\"peer-id\":\"9628315d5235df17\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.877706Z\",\"caller\":\"rafthttp/stream.go:273\",\"msg\":\"established TCP streaming connection with remote peer\",\"stream-writer-type\":\"stream MsgApp v2\",\"local-member-id\":\"e6b122bd70f43921\",\"remote-peer-id\":\"9628315d5235df17\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.889468Z\",\"caller\":\"rafthttp/stream.go:248\",\"msg\":\"set message encoder\",\"from\":\"e6b122bd70f43921\",\"to\":\"9628315d5235df17\",\"stream-type\":\"stream Message\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.889506Z\",\"caller\":\"rafthttp/stream.go:273\",\"msg\":\"established TCP streaming connection with remote peer\",\"stream-writer-type\":\"stream Message\",\"local-member-id\":\"e6b122bd70f43921\",\"remote-peer-id\":\"9628315d5235df17\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.906383Z\",\"caller\":\"etcdserver/server.go:522\",\"msg\":\"initialized peer connections; fast-forwarding election ticks\",\"local-member-id\":\"e6b122bd70f43921\",\"forward-ticks\":8,\"forward-duration\":\"800ms\",\"election-ticks\":10,\"election-timeout\":\"1s\",\"active-remote-members\":2}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.926385Z\",\"logger\":\"raft\",\"caller\":\"v3@v3.6.0/raft.go:988\",\"msg\":\"e6b122bd70f43921 is starting a new election at term 2\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.934138Z\",\"logger\":\"raft\",\"caller\":\"v3@v3.6.0/raft.go:930\",\"msg\":\"e6b122bd70f43921 became pre-candidate at term 2\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.938681Z\",\"logger\":\"raft\",\"caller\":\"v3@v3.6.0/raft.go:1064\",\"msg\":\"e6b122bd70f43921 [logterm: 2, index: 2482] sent MsgPreVote request to 3293551d07f6aa8d at term 2\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.945515Z\",\"logger\":\"raft\",\"caller\":\"v3@v3.6.0/raft.go:1064\",\"msg\":\"e6b122bd70f43921 [logterm: 2, index: 2482] sent MsgPreVote request to 9628315d5235df17 at term 2\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.932184Z\",\"caller\":\"rafthttp/stream.go:411\",\"msg\":\"established TCP streaming connection with remote peer\",\"stream-reader-type\":\"stream Message\",\"local-member-id\":\"e6b122bd70f43921\",\"remote-peer-id\":\"9628315d5235df17\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.962710Z\",\"logger\":\"raft\",\"caller\":\"v3@v3.6.0/raft.go:1077\",\"msg\":\"e6b122bd70f43921 received MsgPreVoteResp from e6b122bd70f43921 at term 2\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.966837Z\",\"logger\":\"raft\",\"caller\":\"v3@v3.6.0/raft.go:1693\",\"msg\":\"e6b122bd70f43921 has received 1 MsgPreVoteResp votes and 0 vote rejections\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.993445Z\",\"logger\":\"raft\",\"caller\":\"v3@v3.6.0/raft.go:1077\",\"msg\":\"e6b122bd70f43921 received MsgPreVoteResp from 3293551d07f6aa8d at term 2\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:57.003411Z\",\"logger\":\"raft\",\"caller\":\"v3@v3.6.0/raft.go:1693\",\"msg\":\"e6b122bd70f43921 has received 2 MsgPreVoteResp votes and 0 vote rejections\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:57.016737Z\",\"logger\":\"raft\",\"caller\":\"v3@v3.6.0/raft.go:912\",\"msg\":\"e6b122bd70f43921 became candidate at term 3\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:57.020993Z\",\"logger\":\"raft\",\"caller\":\"v3@v3.6.0/raft.go:1064\",\"msg\":\"e6b122bd70f43921 [logterm: 2, index: 2482] sent MsgVote request to 3293551d07f6aa8d at term 3\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:57.031459Z\",\"logger\":\"raft\",\"caller\":\"v3@v3.6.0/raft.go:1064\",\"msg\":\"e6b122bd70f43921 [logterm: 2, index: 2482] sent MsgVote request to 9628315d5235df17 at term 3\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:57.031424Z\",\"caller\":\"rafthttp/stream.go:411\",\"msg\":\"established TCP streaming connection with remote peer\",\"stream-reader-type\":\"stream MsgApp v2\",\"local-member-id\":\"e6b122bd70f43921\",\"remote-peer-id\":\"9628315d5235df17\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:57.054841Z\",\"logger\":\"raft\",\"caller\":\"v3@v3.6.0/raft.go:1077\",\"msg\":\"e6b122bd70f43921 received MsgVoteResp from e6b122bd70f43921 at term 3\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:57.054863Z\",\"logger\":\"raft\",\"caller\":\"v3@v3.6.0/raft.go:1693\",\"msg\":\"e6b122bd70f43921 has received 1 MsgVoteResp votes and 0 vote rejections\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:57.077113Z\",\"logger\":\"raft\",\"caller\":\"v3@v3.6.0/raft.go:1077\",\"msg\":\"e6b122bd70f43921 received MsgVoteResp from 3293551d07f6aa8d at term 3\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:57.080671Z\",\"logger\":\"raft\",\"caller\":\"v3@v3.6.0/raft.go:1693\",\"msg\":\"e6b122bd70f43921 has received 2 MsgVoteResp votes and 0 vote rejections\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:57.082638Z\",\"logger\":\"raft\",\"caller\":\"v3@v3.6.0/raft.go:970\",\"msg\":\"e6b122bd70f43921 became leader at term 3\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:57.082680Z\",\"logger\":\"raft\",\"caller\":\"v3@v3.6.0/node.go:370\",\"msg\":\"raft.node: e6b122bd70f43921 elected leader e6b122bd70f43921 at term 3\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:57.161466Z\",\"caller\":\"etcdserver/server.go:1820\",\"msg\":\"published local member to cluster through raft\",\"local-member-id\":\"e6b122bd70f43921\",\"local-member-attributes\":\"{Name:n2 ClientURLs:[http://10.200.0.2:2379]}\",\"cluster-id\":\"fd3323d1fcce5e5b\",\"publish-timeout\":\"7s\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:57.183404Z\",\"caller\":\"embed/serve.go:138\",\"msg\":\"ready to serve client requests\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:57.207375Z\",\"caller\":\"etcdmain/main.go:44\",\"msg\":\"notifying init daemon\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:57.212017Z\",\"caller\":\"etcdmain/main.go:50\",\"msg\":\"successfully notified init daemon\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:57.322197Z\",\"caller\":\"v3rpc/health.go:63\",\"msg\":\"grpc service status changed\",\"service\":\"\",\"status\":\"SERVING\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:57.344803Z\",\"caller\":\"embed/serve.go:220\",\"msg\":\"serving client traffic insecurely; this is strongly discouraged!\",\"traffic\":\"grpc+http\",\"address\":\"[::]:2379\"}\n",
+    "n3": "active\",\"peer-id\":\"e6b122bd70f43921\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.539076Z\",\"caller\":\"rafthttp/stream.go:273\",\"msg\":\"established TCP streaming connection with remote peer\",\"stream-writer-type\":\"stream Message\",\"local-member-id\":\"9628315d5235df17\",\"remote-peer-id\":\"e6b122bd70f43921\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.546700Z\",\"caller\":\"rafthttp/stream.go:248\",\"msg\":\"set message encoder\",\"from\":\"9628315d5235df17\",\"to\":\"3293551d07f6aa8d\",\"stream-type\":\"stream MsgApp v2\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.546790Z\",\"caller\":\"rafthttp/stream.go:248\",\"msg\":\"set message encoder\",\"from\":\"9628315d5235df17\",\"to\":\"3293551d07f6aa8d\",\"stream-type\":\"stream Message\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.548793Z\",\"caller\":\"rafthttp/stream.go:411\",\"msg\":\"established TCP streaming connection with remote peer\",\"stream-reader-type\":\"stream MsgApp v2\",\"local-member-id\":\"9628315d5235df17\",\"remote-peer-id\":\"e6b122bd70f43921\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.563773Z\",\"caller\":\"rafthttp/peer_status.go:53\",\"msg\":\"peer became active\",\"peer-id\":\"3293551d07f6aa8d\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.567097Z\",\"caller\":\"rafthttp/stream.go:411\",\"msg\":\"established TCP streaming connection with remote peer\",\"stream-reader-type\":\"stream Message\",\"local-member-id\":\"9628315d5235df17\",\"remote-peer-id\":\"3293551d07f6aa8d\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.567113Z\",\"caller\":\"rafthttp/stream.go:411\",\"msg\":\"established TCP streaming connection with remote peer\",\"stream-reader-type\":\"stream MsgApp v2\",\"local-member-id\":\"9628315d5235df17\",\"remote-peer-id\":\"3293551d07f6aa8d\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.574755Z\",\"caller\":\"etcdserver/server.go:522\",\"msg\":\"initialized peer connections; fast-forwarding election ticks\",\"local-member-id\":\"9628315d5235df17\",\"forward-ticks\":8,\"forward-duration\":\"800ms\",\"election-ticks\":10,\"election-timeout\":\"1s\",\"active-remote-members\":2}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.565128Z\",\"caller\":\"rafthttp/stream.go:411\",\"msg\":\"established TCP streaming connection with remote peer\",\"stream-reader-type\":\"stream Message\",\"local-member-id\":\"9628315d5235df17\",\"remote-peer-id\":\"e6b122bd70f43921\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.575303Z\",\"caller\":\"rafthttp/stream.go:273\",\"msg\":\"established TCP streaming connection with remote peer\",\"stream-writer-type\":\"stream MsgApp v2\",\"local-member-id\":\"9628315d5235df17\",\"remote-peer-id\":\"3293551d07f6aa8d\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.575327Z\",\"caller\":\"rafthttp/stream.go:273\",\"msg\":\"established TCP streaming connection with remote peer\",\"stream-writer-type\":\"stream Message\",\"local-member-id\":\"9628315d5235df17\",\"remote-peer-id\":\"3293551d07f6aa8d\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.558432Z\",\"caller\":\"membership/cluster.go:674\",\"msg\":\"updated cluster version\",\"cluster-id\":\"fd3323d1fcce5e5b\",\"local-member-id\":\"9628315d5235df17\",\"from\":\"3.6\",\"to\":\"3.6\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.615113Z\",\"logger\":\"raft\",\"caller\":\"v3@v3.6.0/raft.go:1233\",\"msg\":\"9628315d5235df17 [logterm: 2, index: 2482, vote: 3293551d07f6aa8d] cast MsgPreVote for e6b122bd70f43921 [logterm: 2, index: 2482] at term 2\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.627122Z\",\"caller\":\"rafthttp/stream.go:248\",\"msg\":\"set message encoder\",\"from\":\"9628315d5235df17\",\"to\":\"e6b122bd70f43921\",\"stream-type\":\"stream MsgApp v2\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.673269Z\",\"caller\":\"rafthttp/stream.go:273\",\"msg\":\"established TCP streaming connection with remote peer\",\"stream-writer-type\":\"stream MsgApp v2\",\"local-member-id\":\"9628315d5235df17\",\"remote-peer-id\":\"e6b122bd70f43921\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.692334Z\",\"logger\":\"raft\",\"caller\":\"v3@v3.6.0/raft.go:1116\",\"msg\":\"9628315d5235df17 [term: 2] received a MsgVote message with higher term from e6b122bd70f43921 [term: 3]\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.692377Z\",\"logger\":\"raft\",\"caller\":\"v3@v3.6.0/raft.go:897\",\"msg\":\"9628315d5235df17 became follower at term 3\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.692386Z\",\"logger\":\"raft\",\"caller\":\"v3@v3.6.0/raft.go:1233\",\"msg\":\"9628315d5235df17 [logterm: 2, index: 2482, vote: 0] cast MsgVote for e6b122bd70f43921 [logterm: 2, index: 2482] at term 3\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:56.735007Z\",\"logger\":\"raft\",\"caller\":\"v3@v3.6.0/node.go:370\",\"msg\":\"raft.node: 9628315d5235df17 elected leader e6b122bd70f43921 at term 3\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:57.025667Z\",\"caller\":\"etcdserver/server.go:1820\",\"msg\":\"published local member to cluster through raft\",\"local-member-id\":\"9628315d5235df17\",\"local-member-attributes\":\"{Name:n3 ClientURLs:[http://10.200.0.3:2379]}\",\"cluster-id\":\"fd3323d1fcce5e5b\",\"publish-timeout\":\"7s\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:57.027793Z\",\"caller\":\"embed/serve.go:138\",\"msg\":\"ready to serve client requests\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:57.037049Z\",\"caller\":\"etcdmain/main.go:44\",\"msg\":\"notifying init daemon\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:57.073554Z\",\"caller\":\"etcdmain/main.go:50\",\"msg\":\"successfully notified init daemon\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:57.124127Z\",\"caller\":\"v3rpc/health.go:63\",\"msg\":\"grpc service status changed\",\"service\":\"\",\"status\":\"SERVING\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:57.248426Z\",\"caller\":\"embed/serve.go:220\",\"msg\":\"serving client traffic insecurely; this is strongly discouraged!\",\"traffic\":\"grpc+http\",\"address\":\"[::]:2379\"}\n{\"level\":\"warn\",\"ts\":\"2026-12-24T11:29:57.504032Z\",\"caller\":\"txn/util.go:93\",\"msg\":\"apply request took too long\",\"took\":\"131.848898ms\",\"expected-duration\":\"100ms\",\"prefix\":\"read-only range \",\"request\":\"key:\\\"\\\\000\\\" range_end:\\\"\\\\000\\\" keys_only:true \",\"response\":\"range_response_count:2474 size:54179\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:57.508459Z\",\"caller\":\"traceutil/trace.go:172\",\"msg\":\"trace[1045731960] range\",\"detail\":\"{range_begin:\\u0000; range_end:\\u0000; response_count:2474; response_revision:2475; }\",\"duration\":\"137.897908ms\",\"start\":\"2026-12-24T11:29:57.370096Z\",\"end\":\"2026-12-24T11:29:57.508011Z\",\"steps\":[\"trace[1045731960] 'agreement among raft nodes before linearized reading'  (duration: 16.198527ms)\",\"trace[1045731960] 'range keys from in-memory index tree'  (duration: 38.63376ms)\",\"trace[1045731960] 'range keys from bolt db'  (duration: 74.380291ms)\"],\"step_count\":3}\n{\"level\":\"warn\",\"ts\":\"2026-12-24T11:29:59.239125Z\",\"caller\":\"txn/util.go:93\",\"msg\":\"apply request took too long\",\"took\":\"179.45021ms\",\"expected-duration\":\"100ms\",\"prefix\":\"read-only range \",\"request\":\"key:\\\"\\\\000\\\" range_end:\\\"\\\\000\\\" keys_only:true \",\"response\":\"range_response_count:2474 size:54179\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:29:59.244352Z\",\"caller\":\"traceutil/trace.go:172\",\"msg\":\"trace[485380219] range\",\"detail\":\"{range_begin:\\u0000; range_end:\\u0000; response_count:2474; response_revision:2475; }\",\"duration\":\"184.68016ms\",\"start\":\"2026-12-24T11:29:59.059642Z\",\"end\":\"2026-12-24T11:29:59.244322Z\",\"steps\":[\"trace[485380219] 'range keys from in-memory index tree'  (duration: 48.02879ms)\",\"trace[485380219] 'range keys from bolt db'  (duration: 118.46176ms)\"],\"step_count\":2}\n{\"level\":\"warn\",\"ts\":\"2026-12-24T11:30:00.983968Z\",\"caller\":\"txn/util.go:93\",\"msg\":\"apply request took too long\",\"took\":\"153.2847ms\",\"expected-duration\":\"100ms\",\"prefix\":\"read-only range \",\"request\":\"key:\\\"\\\\000\\\" range_end:\\\"\\\\000\\\" keys_only:true \",\"response\":\"range_response_count:2474 size:54179\"}\n{\"level\":\"info\",\"ts\":\"2026-12-24T11:30:00.984705Z\",\"caller\":\"traceutil/trace.go:172\",\"msg\":\"trace[457520680] range\",\"detail\":\"{range_begin:\\u0000; range_end:\\u0000; response_count:2474; response_revision:2475; }\",\"duration\":\"153.72493ms\",\"start\":\"2026-12-24T11:30:00.830657Z\",\"end\":\"2026-12-24T11:30:00.984382Z\",\"steps\":[\"trace[457520680] 'agreement among raft nodes before linearized reading'  (duration: 19.98851ms)\",\"trace[457520680] 'range keys from in-memory index tree'  (duration: 41.02021ms)\",\"trace[457520680] 'range keys from bolt db'  (duration: 88.88813ms)\"],\"step_count\":3}\n"
+   }
+  }
+ ]
+}
