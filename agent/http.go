@@ -5,6 +5,7 @@ import (
 	"cmp"
 	"context"
 	"encoding/base64"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -70,10 +71,18 @@ func (d *httpDriver) call(ctx context.Context, server, call, record string) ([]b
 		return nil, err
 	}
 	if resp.StatusCode/100 != 2 || d.refused != nil && d.refused.Match(answer) {
-		return nil, fmt.Errorf("%s: %s", resp.Status, bytes.TrimSpace(answer[:min(300, len(answer))]))
+		return nil, refusal{resp.StatusCode, fmt.Sprintf("%s: %s", resp.Status, bytes.TrimSpace(answer[:min(300, len(answer))]))}
 	}
 	return answer, nil
 }
+
+// refusal is an answer that says no.
+type refusal struct {
+	status int
+	says   string
+}
+
+func (r refusal) Error() string { return r.says }
 
 // number is another name for a record, for databases that want one: w2-0000013 is 20000013.
 func number(record string) string {
@@ -99,6 +108,9 @@ func (d *httpDriver) setup(ctx context.Context) error {
 	for ; d.made < len(d.calls.Setup); d.made++ {
 		step := d.calls.Setup[d.made]
 		answer, err := d.any(ctx, step.Call, "")
+		if no, ok := errors.AsType[refusal](err); ok && no.status == http.StatusConflict && step.Until == "" {
+			continue // it is there already: an earlier try made it, and the answer came too late
+		}
 		if err != nil {
 			return err
 		}

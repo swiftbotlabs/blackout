@@ -1,0 +1,23 @@
+# Three Consul servers, frozen a few seconds after their first start instead of a minute: does what they wrote at the
+# start outlive a power cut that comes so early?
+name = "consul-first-seconds"
+
+[database]
+image = "docker.io/hashicorp/consul:2.1.1"
+servers = 3
+memory_mb = 256
+command = ["consul", "agent", "-server", "-node={name}", "-bind={ip}", "-client=0.0.0.0", "-data-dir=/consul/data",
+  "-bootstrap-expect=3", "-retry-join=10.200.0.1", "-retry-join=10.200.0.2", "-retry-join=10.200.0.3"]
+
+[client]
+driver = "http"
+url = "http://{ip}:8500"
+setup = ["PUT /v1/kv/ready 1"]
+write = "PUT /v1/kv/{record} 1"
+# Every key there is: the first asks the leader, who asks a majority first; the other is what one server holds.
+read = "GET /v1/kv/?keys&consistent"
+copy = "GET /v1/kv/?keys&stale"
+refused = "^false"
+
+[freeze]
+after_seconds = 3
