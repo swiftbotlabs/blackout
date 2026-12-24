@@ -66,7 +66,7 @@ def result(future="K", verdict="kept", **more):
 
 
 def run_of(*results):
-    return {"case": "c", "servers": 1, "image": "i", "results": list(results)}
+    return {"case": "c", "servers": 1, "image": "i", "moments": [{}], "disks_back_seconds": None, "results": list(results)}
 
 
 class Report(unittest.TestCase):
@@ -96,7 +96,7 @@ class Report(unittest.TestCase):
 
     def test_a_server_that_ends_again_and_again_is_told_with_its_last_words(self):
         ended = {"n1": {"ended": 4, "how": "exit status 2", "last_words": "starting\npanic: the log is broken\n"}}
-        self.assertIn("n1 ended by itself 4 times (exit status 2): panic: the log is broken", report.line(result("X", ended=ended)))
+        self.assertIn("n1 ended by itself 4 times (exit status 2): panic: the log is broken", report.told(result("X", ended=ended)))
 
     def test_a_loss_in_one_of_many_tries_is_told(self):
         table = report.table(run_of(result(), result("X"), result("X"), result("X", "lost")))
@@ -112,7 +112,7 @@ class Terminal(io.StringIO):
 class OnScreen(unittest.TestCase):
     def test_a_terminal_shows_every_future_in_place(self):
         async def some():
-            async with Board(["K", "X"], out) as board:
+            async with Board([("K", 1), ("X", 2)], out) as board:
                 board.now(1, "boots")
                 await asyncio.sleep(0.3)
                 board.end(1, result("X", "lost"))
@@ -120,7 +120,7 @@ class OnScreen(unittest.TestCase):
         with mock.patch.dict("os.environ", {"TERM": "xterm", "COLUMNS": "200", "LINES": "50"}):
             asyncio.run(some())
         first, last = out.getvalue().split("\x1b[2A")[0], out.getvalue().split("\x1b[2A")[-1]
-        self.assertIn("waits for its turn", first)
+        self.assertIn("no power cut, moment 1     waits for its turn", first)
         self.assertIn("LOST 2 of 5", last)
         self.assertEqual(last.count("\n"), 2)
 

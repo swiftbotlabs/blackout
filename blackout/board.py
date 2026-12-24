@@ -20,30 +20,33 @@ def say(text: str) -> None:
 
 
 class Board:
-    def __init__(self, words: list[str], out=sys.stderr) -> None:
-        self.rows: list[tuple[str, str, str]] = [(w, "", "waits for its turn") for w in words]
+    """`tries` has the word and the moment of each future that will be lived through."""
+
+    def __init__(self, tries: list[tuple[str, int]], out=sys.stderr) -> None:
+        several = len({moment for _, moment in tries}) > 1
+        names = [f"{word}  {report.servers(word)}" + (f", moment {moment}" if several else "") for word, moment in tries]
+        self.names = [f"{name:<{max(map(len, names))}}" for name in names]
+        self.rows = [("", "waits for its turn")] * len(tries)
         self.began: dict[int, float] = {}
         self.out, self.drawn = out, 0
-        self.live = out.isatty() and os.environ.get("TERM") != "dumb" and len(words) < shutil.get_terminal_size().lines
+        self.live = out.isatty() and os.environ.get("TERM") != "dumb" and len(tries) < shutil.get_terminal_size().lines
         self.colour = self.live and not os.environ.get("NO_COLOR")
-        self.width = max(len(report.servers(w)) for w in words)
 
     def now(self, row: int, doing: str) -> None:
         """A future is at another step."""
         self.began.setdefault(row, time.monotonic())
-        self.rows[row] = (self.rows[row][0], "", doing)
+        self.rows[row] = ("", doing)
 
     def end(self, row: int, result: dict) -> None:
-        word = self.rows[row][0]
-        self.rows[row] = (word, report.outcome(result), report.told(result))
+        self.rows[row] = (report.outcome(result), report.told(result))
         if not self.live:
-            say(report.line(result))
+            say(f"{self.names[row]}  {report.told(result)}")
 
     def line(self, row: int) -> str:
-        word, outcome, text = self.rows[row]
+        outcome, text = self.rows[row]
         if not outcome and row in self.began:
             text += f" ({time.monotonic() - self.began[row]:.0f} s)"
-        plain = f"  {word}  {report.servers(word):<{self.width}}  {text}"[: shutil.get_terminal_size().columns - 1]
+        plain = f"  {self.names[row]}  {text}"[: shutil.get_terminal_size().columns - 1]
         code = COLOURS.get(outcome) or ("" if row in self.began else "2")
         return f"\x1b[{code}m{plain}\x1b[0m" if self.colour and code else plain
 

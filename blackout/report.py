@@ -63,10 +63,6 @@ def servers(word: str) -> str:
     return "power cut at " + ", ".join(cut) if cut else "no power cut"
 
 
-def line(r: dict) -> str:
-    return f"{r['future']}  {servers(r['future'])}: {told(r)}"
-
-
 def crossed(run: dict) -> tuple[int, int]:
     return (sum(len(r.get("orphans", [])) for r in run["results"]), sum(r.get("directions_checked", 0) for r in run["results"]))
 
@@ -82,7 +78,7 @@ def together(results: list[dict]) -> str:
     """One line for every time a future was lived through: how often each thing happened, the worst of it in full."""
     if len(results) == 1:
         return told(results[0])
-    parts = []
+    parts: list[str] = []
     for what in ("lost", "broken", "unknown", "kept"):
         those = [r for r in results if outcome(r) == what]
         if those and (what != "kept" or not parts):
@@ -99,11 +95,13 @@ def table(run: dict) -> str:
     groups = by_future(run)
     width = max(len(servers(w)) for w in groups)
     out = [f"{run['case']}  ({run['servers']} servers, {run['image']})"]
-    if back := run.get("disks_back_seconds"):
+    if len(run["moments"]) > 1:
+        out.append(f"  frozen at {len(run['moments'])} moments of one run")
+    if back := run["disks_back_seconds"]:
         out.append(f"  a server that loses power also finds its disk {back:g} s back in time")
     out += [f"  {w}  {servers(w):<{width}}  {together(rs)}" for w, rs in groups.items()]
     wrong, checked = crossed(run)
-    out.append(f"  one instant: {checked} directions checked, {wrong} received something its sender had not sent" + ("  <- NOT CONSISTENT" if wrong else ""))
+    out.append(f"  each moment is one instant: {checked} directions checked, {wrong} received something its sender had not sent" + ("  <- NOT CONSISTENT" if wrong else ""))
     ends = {w: worst(rs) for w, rs in groups.items()}
     for what, words in (("lost", "smallest cuts that lose data"), ("broken", "smallest cuts it does not recover from")):
         if those := smallest([w for w, end in ends.items() if end == what]):

@@ -6,7 +6,7 @@ import hashlib
 import json
 import random
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -26,8 +26,17 @@ class LabError(Exception):
 @dataclass
 class Running:
     """A set of machines on one network that together are one cluster and its client."""
-    network: virtax.NetworkId
+    network: virtax.Network
     machines: dict[str, virtax.Placed]
+
+
+@dataclass
+class Moment:
+    """One instant of a running cluster, kept."""
+    points: dict[str, virtax.Point]
+    times: dict[str, float]  # how long the freeze took
+    stalled: list[str] = field(default_factory=list)  # servers that were held still
+    earlier: dict[str, virtax.Disk] = field(default_factory=dict)  # the servers' disks as they were some seconds before
 
 
 class Lab:
@@ -35,13 +44,12 @@ class Lab:
         self.v, self.case, self.agent, self.run, self.say = client, case, agent.read_bytes(), run, say
         self.labels = {"blackout": run}
         self.blocks: set[str] = set()
-        self.earlier: dict[str, virtax.Disk] = {}
-        self.stalled: list[str] = []
 
     # Inside a machine
 
     async def exec(self, machine, command: list[str]) -> str:
-        out, err, code = b"", b"", None
+        out, err = b"", b""
+        code: int | str | None = None
         async with await self.v.inside.exec(machine, command) as running:
             await running.end()
             async for said in running:
@@ -72,10 +80,10 @@ class Lab:
         """The image as a disk, with the agent and the case's own files added. A helper machine adds them, so the image
         needs no shell of its own."""
         files = {AGENT: self.agent} | (add or {})
-        mark = hashlib.sha256(b"2 " + image.encode())  # the number goes up when what follows changes
+        made_of = hashlib.sha256(b"2 " + image.encode())  # the number goes up when what follows changes
         for path, held in sorted(files.items()):
-            mark.update(path.encode() + b"\0" + hashlib.sha256(held).digest())
-        mark = mark.hexdigest()[:16]
+            made_of.update(path.encode() + b"\0" + hashlib.sha256(held).digest())
+        mark = made_of.hexdigest()[:16]
         if have := await self.v.disk.list(labels={"blackout-image": mark}):
             return await self.v.disk.ready(have[0])
         self.say(f"preparing {image}")
@@ -88,7 +96,7 @@ class Lab:
             args=["sleep", "86400"], memory=128 * virtax.MiB)
         # The folder an image starts in may be named and never made, as in etcd's own image. Docker makes it then; in
         # virtax 0.1.19 the machine ends at once and does not say why.
-        await self.exec(helper, ["mkdir", "-p", "/target" + (disk.says.workdir or "/")])
+        await self.exec(helper, ["mkdir", "-p", "/target" + (disk.says and disk.says.workdir or "/")])
         for path, held in files.items():
             await self.exec(helper, ["mkdir", "-p", str(Path("/target" + path).parent)])
             await self.v.fs.write(helper, "/target" + path, held, mode=0o755)
@@ -119,6 +127,7 @@ class Lab:
         return {"command": [AGENT], "args": ["run", "--", *command], "env": env, "memory": memory * virtax.MiB}
 
     async def boot(self) -> Running:
+        """The cluster and its client, on machines that all start now."""
         client = await self.prepared(HELPER_IMAGE)
         servers = await self.prepared(self.case.image, {inside: file.read_bytes() for inside, file in self.case.add.items()})
         network = await self.network("source")
@@ -127,7 +136,7 @@ class Lab:
             disk = await self.v.disk.copy(client if node == CLIENT else servers, labels=self.labels, wait=True)
             return node, await self.machine(virtax.FromOci(disk=disk), f"source-{node}", [self.net(network)], **self.settings(node))
         machines = dict(await asyncio.gather(*(one(n) for n in [*self.case.nodes, CLIENT])))
-        source = Running(network.id, machines)
+        source = Running(network, machines)
         await self.connect(source)
         if self.case.secret:
             await self.ask(machines[CLIENT], "load", "secret", await self.secret(source))
@@ -162,6 +171,9 @@ class Lab:
             await self.ask(m, "node", "peers", where)
         await asyncio.gather(*(tell(n, m) for n, m in cluster.machines.items()))
 
+    async def stall(self, cluster: Running, servers: list[str], still: bool) -> None:
+        await asyncio.gather(*(self.ask(cluster.machines[n], "node", "stall", still) for n in servers))
+
     async def servers(self, cluster: Running) -> dict[str, dict[str, Any]]:
         """What the keeper of each server knows: how often it ended by itself, how, and what it last wrote."""
         states = await asyncio.gather(*(self.ask(cluster.machines[n], "node", "server") for n in self.case.nodes))
@@ -190,10 +202,10 @@ class Lab:
 
     # The cut
 
-    async def freeze(self, source: Running, gap_ms: int | None = None) -> tuple[dict[str, virtax.Point], dict[str, float]]:
+    async def freeze(self, source: Running, gap_ms: int | None = None) -> Moment:
         """Pause every machine, capture every machine, and only then let go. A paused machine sends nothing, so nobody
-        can have received what its frozen past has not sent. With a gap the machines are
-        captured one after another, that long apart, while the rest run on: wrong on purpose, so the check has something to find."""
+        can have received what its frozen past has not sent. With a gap the machines are captured one after another, that
+        long apart, while the rest run on: wrong on purpose, so that the check has something to find."""
         names, machines = list(source.machines), list(source.machines.values())
         clock, times = time.monotonic, {}
         t0 = clock()
@@ -218,42 +230,44 @@ class Lab:
             if p.failed:
                 raise LabError(f"a point could not be kept: {p.failed}")
         times["all_ready_after_ms"] = 1000 * (clock() - t0)
-        return dict(zip(names, points)), times
+        return Moment(dict(zip(names, points)), times)
 
-    async def keep_disks(self, source: Running) -> None:
-        """Keeps the servers' disks as they are now. A flush on virtax returns once the worker has the write, and the
-        worker pushes to the pool in order; one that loses power loses what it had not pushed. A disk is then as it was
-        at an earlier moment: https://docs.virtax.dev/internals/storage"""
+    async def copy_disks(self, source: Running) -> dict[str, virtax.Disk]:
+        """The servers' disks as they are now. A flush on virtax returns once the worker has the write, and the worker
+        pushes to the pool in order; one that loses power loses what it had not pushed. A disk is then as it was at an
+        earlier moment: https://docs.virtax.dev/internals/storage"""
         async def one(node: str) -> tuple[str, virtax.Disk]:
-            boot = next(d.disk for d in source.machines[node].shape.devices if d.name == "boot")
-            return node, await self.v.disk.copy(boot, labels=self.labels, wait=True)
-        self.earlier = dict(await asyncio.gather(*(one(n) for n in self.case.nodes)))
+            return node, await self.v.disk.copy(self.disk(source.machines[node].shape.devices), labels=self.labels, wait=True)
+        return dict(await asyncio.gather(*(one(n) for n in self.case.nodes)))
 
-    async def future(self, points: dict[str, virtax.Point], word: str, network: virtax.Network) -> tuple[Running, asyncio.Task[dict[str, virtax.Placed]]]:
-        """One future: the machines that kept running, and the ones that lost power, which take their time to boot. A server
-        marked K is a fork with its memory, as the client is; one marked X boots from what its disk held, and one marked B
-        from what it had held some seconds before."""
-        fate = dict(zip(self.case.nodes, word)) | {CLIENT: "K"}
+    # The futures
 
+    async def fork(self, moment: Moment, word: str, network: virtax.Network) -> Running:
+        """The machines of one future that kept running, each a fork with its memory. The client is always one of them."""
         async def one(node: str) -> tuple[str, virtax.Placed]:
-            held = self.earlier[node] if fate[node] == "B" else next(d.disk for d in points[node].disks if d.name == "boot")
+            point = moment.points[node]
+            disk = await self.v.disk.copy(self.disk(point.disks), labels=self.labels, wait=True)
+            return node, await self.machine(virtax.FromPoint(point=point.id, disk=disk), f"{word}-{node}", [self.net(network)])
+        kept = [n for n, fate in zip(self.case.nodes, word) if fate == "K"]
+        return Running(network, dict(await asyncio.gather(*(one(n) for n in [*kept, CLIENT]))))
+
+    async def boot_again(self, moment: Moment, word: str, cluster: Running) -> None:
+        """The servers of a future that lost power, back with an empty memory. One marked X boots from what its disk held at
+        the cut, and one marked B from what it had held some seconds before."""
+        async def one(node: str, fate: str) -> tuple[str, virtax.Placed]:
+            held = moment.earlier[node] if fate == "B" else self.disk(moment.points[node].disks)
             disk = await self.v.disk.copy(held, labels=self.labels, wait=True)
-            if fate[node] == "K":
-                return node, await self.machine(virtax.FromPoint(point=points[node].id, disk=disk), f"{word}-{node}", [self.net(network)])
-            return node, await self.machine(virtax.FromOci(disk=disk), f"{word}-{node}", [self.net(network)], **self.settings(node))
+            return node, await self.machine(virtax.FromOci(disk=disk), f"{word}-{node}", [self.net(cluster.network)], **self.settings(node))
+        cluster.machines |= await asyncio.gather(*(one(n, fate) for n, fate in zip(self.case.nodes, word) if fate != "K"))
 
-        async def those(wanted: bool) -> dict[str, virtax.Placed]:
-            return dict(await asyncio.gather(*(one(n) for n in points if (fate[n] == "K") == wanted)))
-        back = asyncio.create_task(those(False))
-        try:
-            return Running(network.id, await those(True)), back
-        except BaseException:
-            back.cancel()
-            raise
+    @staticmethod
+    def disk(devices) -> virtax.DiskId:
+        return next(d.disk for d in devices if d.name == "boot")
 
-    async def crossings(self, cluster: Running, remember: list[str]) -> tuple[list[dict[str, Any]], int]:
-        """Checks the cut among the machines that kept their memory: every packet one had received must be one the
-        other had sent. Returns those that are not, and how many directions were checked."""
+    async def crossings(self, cluster: Running) -> tuple[list[dict[str, Any]], int]:
+        """Checks the cut among machines that all kept their memory: every packet one had received must be one the other
+        had sent. Returns those that are not, and how many directions were checked."""
+        remember = list(cluster.machines)
         seen = dict(zip(remember, await asyncio.gather(*(self.ask(cluster.machines[n], "node", "seen") for n in remember))))
         name = {self.case.inner(n): n for n in remember}
         asked: dict[str, dict[str, int]] = {n: {} for n in remember}
@@ -273,14 +287,14 @@ class Lab:
 
     # Cleaning up
 
-    async def drop(self, network: virtax.NetworkId) -> None:
+    async def drop(self, network: virtax.Network) -> None:
         """Removes a network and every machine on it, also those of a future that broke off halfway. What does not go
         now goes in the sweep at the end."""
         async def one(m: virtax.Placed) -> None:
             await self.v.machine.stop(m, force=True, wait=True)
             await self.v.machine.remove(m, disks="all")
         try:
-            await asyncio.gather(*(one(m) for m in await self.v.machine.list(network=network)))
+            await asyncio.gather(*(one(m) for m in await self.v.machine.list(network=network.id)))
             await self.v.network.remove(network)
         except virtax.VirtaxError as error:
             self.say(f"left for the end: {error}")
