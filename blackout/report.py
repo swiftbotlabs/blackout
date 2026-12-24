@@ -1,7 +1,9 @@
 """Words and tables for people."""
 from __future__ import annotations
 
+import json
 import re
+from pathlib import Path
 
 from .case import smallest
 
@@ -158,6 +160,16 @@ def table(run: dict) -> str:
     if exit_code(run) == 0:
         out.append("  no cut lost an acknowledged write, and the cluster recovered from each")
     return "\n".join(map(plain, out))
+
+
+def read(file: str) -> dict:
+    """What a run wrote, also one that was stopped halfway."""
+    try:
+        run = json.loads(Path(file).read_text())
+        table(run)  # that it lacks something is found out here
+    except (LookupError, TypeError, AttributeError, ValueError) as error:
+        raise ValueError(f"{file} is not a result of blackout: {type(error).__name__}: {error}") from None
+    return run
 
 
 def exit_code(run: dict) -> int:

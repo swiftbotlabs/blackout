@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import argparse
 import asyncio
-import json
 import signal
 import sys
 from pathlib import Path
@@ -87,13 +86,6 @@ async def clean(runs: list[str], images: bool, yes: bool) -> int:
         return 0 if await sweep(client, set(going), say) else 1
 
 
-def show(file: str) -> None:
-    try:
-        print(report.table(json.loads(Path(file).read_text())))
-    except (LookupError, TypeError, AttributeError, ValueError) as error:
-        raise ValueError(f"{file} is not a result of blackout: {type(error).__name__}: {error}") from None
-
-
 async def stopping(work) -> int:
     """A run that is told to stop, or whose terminal is closed, first removes what it made, as it does on Ctrl-C."""
     task = asyncio.ensure_future(work)
@@ -106,7 +98,7 @@ def main() -> None:
     args = arguments()
     try:
         if args.what == "show":
-            show(args.result)
+            print(report.table(report.read(args.result)))
         elif args.what == "clean":
             sys.exit(asyncio.run(clean(args.runs, args.images, args.yes)))
         else:

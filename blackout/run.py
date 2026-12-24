@@ -137,7 +137,7 @@ def files(add: dict[str, Path]) -> dict[str, dict[str, str]]:
 
 def held_by(file: str, case: Case) -> dict:
     """The result of an earlier run of this case, with the moments it held."""
-    result = json.loads(Path(file).read_text())
+    result = report.read(file)
     if (result["case"], result["servers"], result["image"]) != (case.name, case.servers, case.image):
         raise ValueError(f"{file} is a result of {result['case']} with {result['servers']} servers of {result['image']}")
     if not result.get("held"):

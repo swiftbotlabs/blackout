@@ -19,7 +19,6 @@ if importlib.util.find_spec("virtax"):
     import virtax
 
     from blackout import clean, lab, report
-    from blackout.__main__ import show
     from blackout.case import load
     from blackout.clean import left, sweep
     from blackout.run import run
@@ -388,7 +387,7 @@ class Runs(unittest.TestCase):
         for text in ("", "[]", "{}", '{"results": 3}', '{"case": "a", "servers": 1, "image": "b", "results": [{"future": "K", "moment": 1}]}'):
             (self.at / "other.json").write_text(text)
             with self.subTest(text), self.assertRaisesRegex(ValueError, "is not a result of blackout"):
-                show(str(self.at / "other.json"))
+                report.read(str(self.at / "other.json"))
 
     def test_disks_from_before_the_freeze_lose_more(self):
         _, result = self.go(Model(), disks_back=5, only="BBB")
@@ -412,6 +411,22 @@ class Runs(unittest.TestCase):
         with self.assertRaises(asyncio.CancelledError):
             self.go(model)
         self.assertEqual(self.left(model), {})
+
+    def test_a_run_that_is_stopped_can_still_be_gone_back_to(self):
+        model, found = Model(), str(self.at / "found.json")
+        agent = model.agent
+
+        def stops(machine, asked):
+            if asked["do"] == "seen":  # when it checks the first moment
+                model.run.cancel()
+            return agent(machine, asked)
+        model.agent = stops
+        with self.assertRaises(asyncio.CancelledError):
+            self.go(model, moments=2, hold=True, out=found)
+        self.assertEqual([set(what) for what in self.left(model).values()], [{"points"}])
+        self.assertIn("the run ended early: 0 of 16 futures", report.table(report.read(found)))
+        model.agent = agent
+        self.assertEqual(self.go(model, again=found, only="XXX@2")[0], 1)
 
     def test_what_comes_late_is_removed_too(self):
         """A request that was on its way when the run was stopped can still make something after everything was removed."""
