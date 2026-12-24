@@ -26,6 +26,7 @@ class Board:
     drawing: Board | None = None  # the one that is on the terminal now
 
     def __init__(self, tries: list[tuple[str, int]], out=sys.stderr) -> None:
+        self.tries = tries
         several = {moment for _, moment in tries} != {1}
         names = [f"{word}  {report.servers(word)}" + (f", moment {moment}" if several else "") for word, moment in tries]
         self.names = [f"{name:<{max(map(len, names))}}" for name in names]

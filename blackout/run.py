@@ -166,6 +166,92 @@ def held_by(file: str, case: Case) -> dict:
     return result
 
 
+class Run:
+    """The moments of one run, and what becomes of their futures. The result is written after each step, so that a run
+    which is stopped keeps what it knows."""
+
+    def __init__(self, lab: Lab, case: Case, args, out: Path, done: dict) -> None:
+        self.lab, self.case, self.args, self.out, self.done = lab, case, args, out, done
+        self.moments: dict[int, Moment] = {}
+        self.held: list[Moment] = []
+        self.gate = asyncio.Semaphore(args.parallel)
+
+    def write(self) -> bool:
+        try:
+            self.out.write_text(json.dumps(self.done, indent=1) + "\n")
+        except OSError as error:
+            say(f"the result is not written: {error}")
+            return False
+        return True
+
+    def hold(self, moment: Moment) -> None:
+        """This moment stays in the cluster when the run ends."""
+        self.held.append(moment)
+        self.done.setdefault("held", []).append(self.lab.held(moment))
+        self.write()
+
+    async def live_through(self, tries: list[tuple[str, int]]) -> None:
+        """These futures, after a look at every moment that they begin at: is it one instant?"""
+        for n in sorted({n for _, n in tries}):
+            await self.lab.in_time(self.lab.check(self.moments[n]), LONGEST)
+            self.done["instants"].append(about(self.moments[n], n))
+            self.write()
+        async with Board(tries) as board:
+            if self.args.then is None:
+                await asyncio.gather(*(self.one(board, row, self.moments[n]) for row, (_, n) in enumerate(tries)))
+                return
+            rows: dict[tuple[str, int], list[int]] = {}
+            for row, (word, n) in enumerate(tries):
+                rows.setdefault((word.split("-")[0], n), []).append(row)
+            for (first, n), those in rows.items():  # one after another: what a second moment holds in the pool is a lot
+                await self.again(board, first, n, those)
+
+    async def again(self, board: Board, first: str, n: int, rows: list[int]) -> None:
+        """The futures in which the power goes a second time, after this first cut."""
+        say(f"moment {n}, {report.servers(first)}: {self.args.then:g} s after it came back, the power goes again")
+        try:
+            second = await self.lab.in_time(self.lab.cut_again(self.moments[n], first, self.args.then, self.args.careless), LONGEST + self.args.then)
+        except Exception as error:
+            for row in rows:
+                self.over(board, row, failed(error))
+            return
+        self.done["instants"].append(about(second, n, first))
+        await asyncio.gather(*(self.one(board, row, second) for row in rows))
+        if not self.args.keep:
+            await self.lab.forget(second)
+
+    async def one(self, board: Board, row: int, moment: Moment) -> None:
+        """One future. Whatever goes wrong with it is its own affair, and the others go on."""
+        word, network = board.tries[row][0], None
+        async with self.gate:
+            board.now(row, "the machines are made")
+            try:
+                network = await self.lab.network(word)
+                result = await self.lab.in_time(live(self.lab, self.case, moment, word, network, lambda doing: board.now(row, doing)), LONGEST)
+                report.told(result)  # an answer that lacks something is found out here
+            except Exception as error:
+                result = failed(error)
+            self.over(board, row, result)
+            if network and not self.args.keep:
+                await self.lab.drop(network)
+
+    def over(self, board: Board, row: int, result: dict) -> None:
+        word, n = board.tries[row]
+        self.done["results"].append({"future": word, "moment": n, **result})
+        board.end(row, result)
+        self.write()
+
+    async def hunt(self, words: list[str]) -> None:
+        """Lives through these futures of one moment after another, and keeps the first in which something goes wrong."""
+        async for n, moment in freeze_a_cluster(self.lab, self.case, self.args):
+            self.moments[n] = moment
+            self.done["planned"] += len(words)
+            await self.live_through([(word, n) for word in words])
+            if not moment.orphans and any(report.outcome(r) in ("lost", "broken") for r in self.done["results"] if r["moment"] == n):
+                return self.hold(moment)
+            await self.lab.forget(self.moments.pop(n))
+
+
 async def run(case: Case, args) -> int:
     new = {"added": files(case.add), "careless_ms": args.careless, "disks_back_seconds": args.disks_back, "no_writeback": args.no_writeback}
     before = held_by(args.again, case) if args.again else new
@@ -184,103 +270,27 @@ async def run(case: Case, args) -> int:
                 "virtax": {"build": (await client.cluster.version()).build, "sdk": virtax.__version__},
                 "behind": list(case.behind), **{k: before.get(k) for k in new}, "added_after_a_cut": files(dict(args.add)) if args.again else {},
                 "then_seconds": args.then, "hunt": args.hunt, "instants": [], "planned": 0 if args.hunt else len(tries), "results": []}
-
-        def write() -> bool:
-            """After each step, so that a run which is stopped keeps what it knows."""
-            try:
-                out.write_text(json.dumps(done, indent=1) + "\n")
-            except OSError as error:
-                say(f"the result is not written: {error}")
-                return False
-            return True
-
-        if not write():  # that is better found out now than after the last future
+        this = Run(lab, case, args, out, done)
+        if not this.write():  # that is better found out now than after the last future
             return 2
-        moments: dict[int, Moment] = {}
-        held: list[Moment] = []
-        gate = asyncio.Semaphore(args.parallel)
-
-        def hold(moment: Moment) -> None:
-            held.append(moment)
-            done.setdefault("held", []).append(lab.held(moment))
-            write()
-
-        async def live_through(tries: list[tuple[str, int]]) -> None:
-            """These futures, after a look at every moment that they begin at: is it one instant?"""
-            for n in sorted({n for _, n in tries}):
-                await lab.in_time(lab.check(moments[n]), LONGEST)
-                done["instants"].append(about(moments[n], n))
-                write()
-
-            async with Board(tries) as board:
-                def over(row: int, result: dict) -> None:
-                    word, n = tries[row]
-                    done["results"].append({"future": word, "moment": n, **result})
-                    board.end(row, result)
-                    write()
-
-                async def one(row: int, moment: Moment) -> None:
-                    word, network = tries[row][0], None
-                    async with gate:
-                        board.now(row, "the machines are made")
-                        try:
-                            network = await lab.network(word)
-                            result = await lab.in_time(live(lab, case, moment, word, network, lambda doing: board.now(row, doing)), LONGEST)
-                            report.told(result)  # an answer that lacks something is found out here
-                        except Exception as error:  # whatever it was, it is this future's alone; the others go on
-                            result = failed(error)
-                        over(row, result)
-                        if network and not args.keep:
-                            await lab.drop(network)
-
-                async def again(first: str, n: int, rows: list[int]) -> None:
-                    """The futures in which the power goes a second time, after this first cut."""
-                    say(f"moment {n}, {report.servers(first)}: {args.then:g} s after it came back, the power goes again")
-                    try:
-                        second = await lab.in_time(lab.cut_again(moments[n], first, args.then, args.careless), LONGEST + args.then)
-                    except Exception as error:
-                        for row in rows:
-                            over(row, failed(error))
-                        return
-                    done["instants"].append(about(second, n, first))
-                    await asyncio.gather(*(one(row, second) for row in rows))
-                    if not args.keep:
-                        await lab.forget(second)
-
-                if twice:  # one first cut after another: what a second moment holds in the pool is a lot
-                    for what in dict.fromkeys((word.split("-")[0], n) for word, n in tries):
-                        await again(*what, [row for row, (word, n) in enumerate(tries) if (word.split("-")[0], n) == what])
-                else:
-                    await asyncio.gather(*(one(row, moments[n]) for row, (_, n) in enumerate(tries)))
-
-        async def hunt() -> None:
-            """Lives through one moment after another, and keeps the first in which something goes wrong."""
-            async for n, moment in freeze_a_cluster(lab, case, args):
-                moments[n] = moment
-                done["planned"] += len(tries)
-                await live_through([(word, n) for word, _ in tries])
-                if not moment.orphans and any(report.outcome(r) in ("lost", "broken") for r in done["results"] if r["moment"] == n):
-                    return hold(moment)
-                await lab.forget(moments.pop(n))
-
         try:
             say(f"{case.name}: {case.servers} servers of {case.image}")
             if args.hunt:
-                await hunt()
+                await this.hunt([word for word, _ in tries])
             else:
                 wanted = sorted({n for _, n in tries})
                 async for n, moment in go_back(lab, before["held"], wanted, dict(args.add)) if args.again else freeze_a_cluster(lab, case, args):
-                    moments[n] = moment
+                    this.moments[n] = moment
                     if args.hold:
-                        hold(moment)
-                await live_through(tries)
+                        this.hold(moment)
+                await this.live_through(tries)
         finally:
             if not args.keep:
-                await lab.sweep(held)
-            if held:
-                say(f"the cluster holds {report.count(len(held), 'moment')}: go back with --again {out}, or remove with blackout clean {name}")
+                await lab.sweep(this.held)
+            if this.held:
+                say(f"the cluster holds {report.count(len(this.held), 'moment')}: go back with --again {out}, or remove with blackout clean {name}")
     done["results"].sort(key=lambda r: (every.index(r["future"]), r["moment"]))
     print(report.table(done))
-    if write():
+    if this.write():
         say(f"written to {out}")
     return report.exit_code(done)
