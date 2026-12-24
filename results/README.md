@@ -5,11 +5,15 @@ Every file is what one run of blackout wrote, with everything each future did. `
 - **All paused after:** how long it took until every machine stood still, for the first to the last moment.
 - **Apart:** how long servers that kept running did not hear each other after the fork, over all futures.
 - **held.json** is what a run with `--hold` had written: it names the frozen moment that `--again` goes back to.
+- **consul-mine** is Consul's main branch (f0d9b47) with the one line of [consul-node-id.diff](consul-node-id.diff), and **consul-orig** is the same without it.
+- The two Consul files with these builds, and etcd-two-workers.json, come from a virtax cluster of two workers. All others come from one of a single worker.
 
 | File | Command | Futures | All paused after | Apart | Ran at (UTC) |
 |---|---|---|---|---|---|
 | [consul-first-seconds.json](consul-first-seconds.json) | `blackout run cases/consul-first-seconds.toml --parallel 3` | 8 | 46 ms | 0.4 to 1.3 s | 2026-12-24 11:03 |
+| [consul-mine.json](consul-mine.json) | `blackout run cases/consul-first-seconds.toml --parallel 8 --add /bin/consul=../consul-mine` | 8 | 22 ms | 0.7 to 2.0 s | 2026-12-24 11:41 |
 | [consul-no-writeback.json](consul-no-writeback.json) | `blackout run cases/consul.toml --moments 2 --between 5 --no-writeback --parallel 4` | 16 | 43 to 47 ms | 0.5 to 4.3 s | 2026-12-24 10:55 |
+| [consul-orig.json](consul-orig.json) | `blackout run cases/consul-first-seconds.toml --parallel 8 --add /bin/consul=../consul-orig` | 8 | 25 ms | 1.1 to 1.6 s | 2026-12-24 11:44 |
 | [consul.json](consul.json) | `blackout run cases/consul.toml --moments 2 --between 5 --parallel 4` | 16 | 42 to 45 ms | 1.1 to 4.0 s | 2026-12-24 11:09 |
 | [etcd-disks-back.json](etcd-disks-back.json) | `blackout run cases/etcd-default.toml --disks-back 5 --parallel 4` | 8 | 98 ms | 2.2 to 6.6 s | 2026-12-24 11:23 |
 | [etcd-no-fsync.json](etcd-no-fsync.json) | `blackout run cases/etcd-no-fsync.toml --times 3 --parallel 4` | 24 | 37 ms | 0.9 to 3.8 s | 2026-12-24 10:38 |
