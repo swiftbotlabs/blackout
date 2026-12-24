@@ -79,8 +79,8 @@ def load(path: str | Path, add: dict[str, Path] | None = None) -> Case:
         raise ValueError("a case has 1 to 7 servers: every one more doubles the futures")
     if not 1 <= case.writers <= 8:
         raise ValueError("a case has 1 to 8 writers")
-    if case.driver == "http" and (lacks := {"write", "read", "copy"} - set(case.calls)):
-        raise ValueError(f"the driver http needs to know how to {', '.join(sorted(lacks))}")
+    if case.driver == "http" and (untold := {"write", "read", "copy"} - set(case.calls)):
+        raise ValueError(f"the driver http needs to know how to {', '.join(sorted(untold))}")
     if unknown := (set(case.behind) | set(case.stalled) - {FOLLOWER}) - set(case.nodes):
         raise ValueError(f"behind and stalled name servers the case does not have: {sorted(unknown)}")
     if missing := [str(file) for file in case.add.values() if not file.is_file()]:

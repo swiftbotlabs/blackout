@@ -8,7 +8,7 @@ K keeps running, X loses power. All eight lines start from the same frozen momen
 
 ## Why
 
-A replicated database promises that a write it confirmed survives a crash. Whether it does depends on which servers go down together, and at which moment. Tests usually kill servers at random and hope to hit the bad moment. If they hit it, the moment is gone: nobody can ask what a different cut would have done, or try the fix on it.
+A replicated database promises that a write it confirmed survives a crash. Whether it does depends on which servers go down together, and at which moment. Tests usually kill servers at random and hope to hit the bad moment. If they hit it, the moment is gone, and nobody can ask what a different cut would have done.
 
 A virtax point holds a machine's memory and its disk from one instant. That gives each server two futures:
 
@@ -44,11 +44,13 @@ blackout run cases/nats-default.toml
 | `--careless 1500` | freezes the machines one after another on purpose: the check has to object |
 | `--keep` | leaves the futures running, to look inside with `vx machine exec` |
 
-It exits with 0 when every future is well, 1 when something was lost or did not recover, and 2 when it could not judge everything. A stopped run removes what it made; `blackout clean` removes what is left after a crash.
+It exits with 0 when every future is well, 1 when something was lost or did not recover, and 2 when it could not judge everything or could not check that the cut was one instant. A stopped run removes what it made. After a crash, `blackout clean` lists what runs left in the cluster and asks before it removes it.
+
+The two cases that test virtax itself need its control plane as a file, from a host where virtax is installed: `--add /usr/local/bin/virtax-control=/usr/local/bin/virtax-control`.
 
 ## Test your own cluster
 
-Copy a file from [`cases/`](cases). It names an image, a command and the configuration files. If the database speaks HTTP, the case says how to write and read, and no code is needed:
+Copy a file from [`cases/`](cases). It names an image, a command and the configuration files, and it can copy files from its own folder into the servers. Read a case from somebody else before you run it: it decides what runs in your cluster. If the database speaks HTTP, the case says how to write and read, and no code is needed:
 
 ```toml
 write = 'POST /v3/kv/put {"key": "{record:base64}", "value": "MQ=="}'
@@ -64,7 +66,7 @@ copy = 'POST /v3/kv/range {"key": "AA==", "range_end": "AA==", "keys_only": true
 
 **It checks that, in every run.** Every packet between machines carries a number, and a mark that no other packet has. In each future, blackout asks the machines that kept their memory for the last packet each got, and asks the sender whether its past holds that number with that mark. If not, the run says NOT ONE INSTANT and exits with 2. This matters: @@CARELESS@@
 
-**Connections survive the fork.** Virtax gives every fork a new address, which would end every TCP connection the frozen programs hold. blackout puts a small overlay in each machine ([`agent/overlay.go`](agent/overlay.go), a TUN device over UDP). The programs keep the addresses they had, and only the map from overlay address to virtax address changes. On NATS we counted: all 26 sockets of the connections inside the cluster were still the same ones 8 seconds after the fork, and the client went on writing over them.
+**Connections survive the fork.** Virtax gives every fork a new address, which would end every TCP connection the frozen programs hold. blackout puts a small overlay in each machine ([`agent/overlay.go`](agent/overlay.go), a TUN device over UDP). The programs keep the addresses they had, and only the map from overlay address to virtax address changes. The machines draw that map themselves: each says hello to its whole network, and a fork does so the moment it sees that it has a new address. On NATS we counted: all 26 sockets of the connections inside the cluster were still the same ones 8 seconds after the fork, and the client went on writing over them.
 
 **The client is part of the frozen moment.** It keeps the list of confirmed writes in memory and is forked with it, so each future is judged by exactly what the client knew at the cut. A write without an answer counts as unknown, never as lost.
 
@@ -91,7 +93,7 @@ A flush inside a machine returns once the worker has the write, and [a worker th
 
 - **What a power cut means here:** memory is gone, and the disk holds what the machine had given it. A drive that loses writes it had confirmed is only modelled by `--disks-back`.
 - One moment is one moment. Another one can end in another way, so use `--moments` and `--times`.
-- Servers that kept running are apart for a second or two, the time their forks need to start.
+- Servers that kept running lose sight of each other while their forks wake up: @@APART@@ A database that elects a new leader faster than that will do so.
 - A fork's wall clock jumps to the present. A database that trusts the clock sees the pause.
 - The runs above were made on one worker inside a virtual machine. They say nothing about the speed of virtax or of the databases.
 
@@ -99,7 +101,7 @@ A flush inside a machine returns once the worker has the write, and [a worker th
 
 Everything in this repository was written for the virtax holiday hackathon, from 24 December 2026. It builds on the virtax Python SDK, the NATS Go client, `golang.org/x/sys` and `google.golang.org/protobuf`.
 
-Related work: [Jepsen](https://jepsen.io) with [LazyFS](https://github.com/dsrhaslab/lazyfs) loses unflushed writes under a running database, one schedule at a time. The consistent cut goes back to [Chandy and Lamport, 1985](https://lamport.azurewebsites.net/pubs/chandy.pdf).
+Related work: [Jepsen](https://jepsen.io) with [LazyFS](https://github.com/dsrhaslab/lazyfs) loses unflushed writes under a running database, one schedule at a time. [Its report on NATS 2.12.1](https://jepsen.io/analyses/nats-2.12.1) described in December 2025 what the first table shows, which is why we chose NATS: the answer is known, so a tool like this has to find it. The consistent cut goes back to [Chandy and Lamport, 1985](https://lamport.azurewebsites.net/pubs/chandy.pdf).
 
 ## Licence
 

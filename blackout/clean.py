@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import asyncio
 from collections import Counter
-from typing import Callable
+from typing import Any, Callable
 
 import virtax
 
@@ -18,7 +18,7 @@ def owner(thing) -> str | None:
 
 async def left(v: virtax.AsyncClient) -> dict[str, Counter[str]]:
     """What is there of every run, those still going on among them: how many of each kind."""
-    kinds = {"machines": v.machine, "points": v.point, "disks": v.disk, "networks": v.network}
+    kinds: dict[str, Any] = {"machines": v.machine, "points": v.point, "disks": v.disk, "networks": v.network}
     there: dict[str, Counter[str]] = {}
     for kind, things in zip(kinds, await asyncio.gather(*(of.list() for of in kinds.values()))):
         for thing in things:
@@ -42,6 +42,7 @@ async def sweep(v: virtax.AsyncClient, runs: set[str], say: Callable[[str], None
         await v.machine.remove(machine, disks="boot")
 
     # In this order: a point or a disk that something still uses cannot go.
-    for find, remove in ((v.machine.list, end), (v.point.list, v.point.remove),
-                         (lambda: v.disk.list(unused=True), v.disk.remove), (v.network.list, v.network.remove)):
+    steps: list[tuple[Any, Any]] = [(v.machine.list, end), (v.point.list, v.point.remove),
+                                    (lambda: v.disk.list(unused=True), v.disk.remove), (v.network.list, v.network.remove)]
+    for find, remove in steps:
         await asyncio.gather(*(quiet(remove(thing)) for thing in await find() if owner(thing) in runs))
