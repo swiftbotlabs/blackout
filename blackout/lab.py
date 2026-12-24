@@ -339,5 +339,10 @@ class Lab:
             self.say(f"left for the end: {error}")
 
     async def sweep(self, hold: list[Moment]) -> None:
-        """Removes all that this run made but the moments it holds."""
-        await sweep(self.v, {self.run}, self.say, {p.id for m in hold for p in m.points.values()} | {d for m in hold for d in m.disks.values()})
+        """Removes all that this run made but the moments it holds. When a run is stopped, requests on their way may still
+        make something, so it looks again until there is nothing."""
+        held = {p.id for m in hold for p in m.points.values()} | {d for m in hold for d in m.disks.values()}
+        for _ in range(5):
+            if not await sweep(self.v, {self.run}, self.say, held):
+                return
+            await asyncio.sleep(1)
