@@ -56,11 +56,10 @@ NATS with its default setting, and InfluxDB 3 Core with its data in files, confi
 | The same with `--no-writeback` | 8 at each of 2 moments | **A server that loses power does not start again. When two or three lose power, the cluster does not answer any more** | [file](results/consul-no-writeback.json) |
 | SurrealDB 4.1.5, one server, with `--no-writeback` | 2 at each of 3 moments | Nothing lost, all well again | [file](results/surrealdb.json) |
 | Qdrant 1.21.0, one server, with `--no-writeback` | 2 at each of 3 moments | Nothing lost, all well again | [file](results/qdrant-one.json) |
-@@DATABASES@@
 
 How much is lost depends on the moment. Linux writes out what a program did not flush after about half a minute, and right after that little is at risk: [another run of NATS](results/nats-just-written-out.json) froze at such a moment and lost 20 of 4,881 writes. So blackout can freeze one cluster at several moments. And with `--no-writeback` the servers' kernels write nothing out by themselves. Then everything that was never flushed is gone after a cut, whenever it comes, and a database that still loses nothing does flush.
 
-Consul shows what that is good for. It flushes its data. But a file called `node-id` it writes only once, at its first start, and never flushes. If the power goes before Linux has written the file out, it is there and empty, and Consul ends itself at each start: `NodeID in /consul/data/node-id is invalid: uuid string is wrong length`. In real life that concerns a server whose power goes in about the first half minute of its life. A minute after the start nobody would see it, and `--no-writeback` still does. It is not our doing either: [the same happens](results/consul-plain.txt) on an ordinary virtual machine, without virtax and without blackout. We found no earlier report of it and [wrote one](https://github.com/hashicorp/consul/issues/@@CONSUL@@), with a repair of one line that we built and tried.
+Consul shows what that is good for. It flushes its data. But a file called `node-id` it writes only once, at its first start, and never flushes. If the power goes before Linux has written the file out, it is there and empty, and Consul ends itself at each start: `NodeID in /consul/data/node-id is invalid: uuid string is wrong length`. In real life that concerns a server whose power goes in about the first half minute of its life. A minute after the start nobody would see it, and `--no-writeback` still does. It is not our doing either: [the same happens](results/consul-plain.txt) on an ordinary virtual machine, without virtax and without blackout. Somebody [reported the empty file in 2017](https://github.com/hashicorp/consul/issues/3489), after a forced restart, and the report is still open. [One changed line](results/consul-node-id.diff) repairs it: a Consul built with it came back well after the same power cut, 3 of 3 times.
 
 ### In virtax itself
 
@@ -87,7 +86,7 @@ On the way we found five faults in virtax 0.1.19. Each report has the steps to r
 - [#1991](https://github.com/boxd-sh/virtax/issues/1991): two writes that wait for room in the pool wake each other without a pause. Two of them cost 134 to 230% of a CPU, eight 374%. The report has a small repair, with which virtax's own storage tests still pass, and a test that fails without it.
 - [#1992](https://github.com/boxd-sh/virtax/issues/1992): a machine whose writes wait for room in the pool does not stop, not even with `--force`.
 - [#1998](https://github.com/boxd-sh/virtax/issues/1998): in the Python SDK's `AsyncClient`, `end()` raises an error when the command is already over, and its output and exit code are lost.
-- [#@@HANG@@](https://github.com/boxd-sh/virtax/issues/@@HANG@@): when most of the control nodes go down while changes are coming in, the leader that is left gives no answer to any change until a majority is back. The documentation says that it refuses them. The report has a small repair, with which the other tests of virtax's cluster still pass, and a test that fails without it.
+- [#2004](https://github.com/boxd-sh/virtax/issues/2004): when most of the control nodes go down while changes are coming in, the leader that is left gives no answer to any change until a majority is back. The documentation says that it refuses them. The report has a small repair, with which the other tests of virtax's cluster still pass, and a test that fails without it.
 
 ## How it works
 
@@ -144,7 +143,7 @@ etcd is an example. When all three servers found their disks 5 seconds back in t
 You need a virtax cluster ([one server](https://docs.virtax.dev/setup/install/one-server) is enough), Python 3.11 or later and Go 1.26 or later.
 
 ```sh
-git clone @@REPO@@ && cd blackout
+git clone https://github.com/swiftbotlabs/blackout && cd blackout
 python3 -m venv .venv && . .venv/bin/activate
 pip install -e . && ./build.sh
 export VIRTAX_API=... VIRTAX_API_KEY=...

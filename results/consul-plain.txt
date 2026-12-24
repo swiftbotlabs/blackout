@@ -33,3 +33,26 @@ true
 0
 ==> failed to setup node ID: NodeID in data/node-id is invalid: uuid string is wrong length
 ended with 1
+
+The same with Consul's main branch (3.0.0-dev, f0d9b47) and the one changed line of consul-node-id.diff. Here node-id is
+printed before the cut and after it; then the restarted server is asked for the value and for its leader:
+
+== with the repair, try 1
+d545801e-560e-f5c8-101f-6dc7c915cf03
+d545801e-560e-f5c8-101f-6dc7c915cf03
+1
+"127.0.0.1:8300"
+== with the repair, try 2
+62084f26-b64d-cde3-ae74-55c613c30ee9
+62084f26-b64d-cde3-ae74-55c613c30ee9
+1
+"127.0.0.1:8300"
+== with the repair, try 3
+4a3c6340-e149-f6de-e717-28dfacb3a823
+4a3c6340-e149-f6de-e717-28dfacb3a823
+1
+"127.0.0.1:8300"
+
+Removing the empty node-id does not bring a server back. It then makes a new ID, but its Raft log names the old one:
+
+[WARN]  agent.server.raft: heartbeat timeout reached, not part of a stable configuration or a non-voter, not triggering a leader election
