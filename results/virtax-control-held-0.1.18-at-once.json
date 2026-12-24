@@ -1,0 +1,145 @@
+{
+ "run": "virtax-control-stalled-1224-102408-f8e7",
+ "case": "virtax-control-stalled",
+ "image": "gcr.io/distroless/cc-debian13",
+ "servers": 3,
+ "at": "2026-12-24T10:24:08Z",
+ "virtax": {
+  "build": "f4b34be023851dd2",
+  "sdk": "0.1.19"
+ },
+ "behind": [],
+ "added": {
+  "/usr/local/bin/virtax-control": {
+   "file": "../rel/0.1.18/bin/virtax-control",
+   "sha256": "9dc25311b2f52ce3eb89fa2d2fda58d0861d9a398dbb0a2dc524606e83b20a9a"
+  }
+ },
+ "careless_ms": null,
+ "disks_back_seconds": null,
+ "no_writeback": false,
+ "added_after_a_cut": {},
+ "then_seconds": null,
+ "instants": [
+  {
+   "moment": 1,
+   "after": "",
+   "stalled": [
+    "n1"
+   ],
+   "directions_checked": 8,
+   "orphans": []
+  }
+ ],
+ "planned": 3,
+ "results": [
+  {
+   "future": "XKX",
+   "moment": 1,
+   "acked": 1773,
+   "answered_after_seconds": 9.418962027,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 2,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 1,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "apart_ms": null,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 7,
+    "n3": 0
+   }
+  },
+  {
+   "future": "XKX",
+   "moment": 1,
+   "acked": 1773,
+   "answered_after_seconds": 8.599869795,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 2,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 0,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "apart_ms": null,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 0,
+    "n3": 0
+   }
+  },
+  {
+   "future": "XKX",
+   "moment": 1,
+   "acked": 1773,
+   "answered_after_seconds": 9.973631859,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 2,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 1,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "apart_ms": null,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 0,
+    "n3": 0
+   }
+  }
+ ]
+}

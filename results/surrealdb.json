@@ -1,0 +1,209 @@
+{
+ "run": "surrealdb-1224-110428-9971",
+ "case": "surrealdb",
+ "image": "docker.io/surrealdb/surrealdb:v4.1.5",
+ "servers": 1,
+ "at": "2026-12-24T11:04:28Z",
+ "virtax": {
+  "build": "f4b34be023851dd2",
+  "sdk": "0.1.19"
+ },
+ "behind": [],
+ "added": {},
+ "careless_ms": null,
+ "disks_back_seconds": null,
+ "no_writeback": true,
+ "added_after_a_cut": {},
+ "then_seconds": null,
+ "instants": [
+  {
+   "moment": 1,
+   "after": "",
+   "stalled": [],
+   "all_paused_after_ms": 74.5,
+   "all_captured_after_ms": 10.4,
+   "all_ready_after_ms": 3266.7,
+   "directions_checked": 2,
+   "orphans": []
+  },
+  {
+   "moment": 2,
+   "after": "",
+   "stalled": [],
+   "all_paused_after_ms": 57.5,
+   "all_captured_after_ms": 10.1,
+   "all_ready_after_ms": 459.3,
+   "directions_checked": 2,
+   "orphans": []
+  },
+  {
+   "moment": 3,
+   "after": "",
+   "stalled": [],
+   "all_paused_after_ms": 49.0,
+   "all_captured_after_ms": 7.6,
+   "all_ready_after_ms": 415.4,
+   "directions_checked": 2,
+   "orphans": []
+  }
+ ],
+ "planned": 6,
+ "results": [
+  {
+   "future": "K",
+   "moment": 1,
+   "acked": 4914,
+   "answered_after_seconds": 1.920452051,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 2,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 4,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "apart_ms": null,
+   "disk_waited_ms": {
+    "n1": 0
+   }
+  },
+  {
+   "future": "K",
+   "moment": 2,
+   "acked": 5332,
+   "answered_after_seconds": 1.549610267,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 2,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 4,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "apart_ms": null,
+   "disk_waited_ms": {
+    "n1": 1
+   }
+  },
+  {
+   "future": "K",
+   "moment": 3,
+   "acked": 5693,
+   "answered_after_seconds": 1.74143018,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 2,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 3,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "apart_ms": null,
+   "disk_waited_ms": {
+    "n1": 0
+   }
+  },
+  {
+   "future": "X",
+   "moment": 1,
+   "acked": 4914,
+   "answered_after_seconds": 19.471698608,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 2,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 4,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "apart_ms": null,
+   "disk_waited_ms": {
+    "n1": 0
+   }
+  },
+  {
+   "future": "X",
+   "moment": 2,
+   "acked": 5332,
+   "answered_after_seconds": 12.811228199,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 2,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 0,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "apart_ms": null,
+   "disk_waited_ms": {
+    "n1": 0
+   }
+  },
+  {
+   "future": "X",
+   "moment": 3,
+   "acked": 5693,
+   "answered_after_seconds": 7.407186525,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 2,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 0,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "apart_ms": null,
+   "disk_waited_ms": {
+    "n1": 0
+   }
+  }
+ ]
+}

@@ -1,0 +1,327 @@
+{
+ "run": "virtax-control-stalled-1224-101841-a1df",
+ "case": "virtax-control-stalled",
+ "image": "gcr.io/distroless/cc-debian13",
+ "servers": 3,
+ "at": "2026-12-24T10:18:41Z",
+ "virtax": {
+  "build": "f4b34be023851dd2",
+  "sdk": "0.1.19"
+ },
+ "behind": [],
+ "added": {
+  "/usr/local/bin/virtax-control": {
+   "file": "../rel/0.1.18/bin/virtax-control",
+   "sha256": "9dc25311b2f52ce3eb89fa2d2fda58d0861d9a398dbb0a2dc524606e83b20a9a"
+  }
+ },
+ "careless_ms": null,
+ "disks_back_seconds": null,
+ "no_writeback": false,
+ "added_after_a_cut": {
+  "/usr/local/bin/virtax-control": {
+   "file": "../rel/0.1.18/bin/virtax-control",
+   "sha256": "9dc25311b2f52ce3eb89fa2d2fda58d0861d9a398dbb0a2dc524606e83b20a9a"
+  }
+ },
+ "then_seconds": null,
+ "instants": [
+  {
+   "moment": 1,
+   "after": "",
+   "stalled": [
+    "n1"
+   ],
+   "directions_checked": 8,
+   "orphans": []
+  }
+ ],
+ "planned": 8,
+ "results": [
+  {
+   "future": "KKK",
+   "moment": 1,
+   "acked": 1773,
+   "answered_after_seconds": 3.800793014,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 2,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 1,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "apart_ms": 1150,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 0,
+    "n3": 0
+   }
+  },
+  {
+   "future": "XKK",
+   "moment": 1,
+   "acked": 1773,
+   "answered_after_seconds": 0.940677201,
+   "copies": {
+    "n1": {
+     "lacks": 65,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 99,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 1,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "apart_ms": 643,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 0,
+    "n3": 1
+   },
+   "servers_said": {
+    "n1": "6-12-24T10:19:40.194026Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mlsm_tree::version::recovery\u001b[0m\u001b[2m:\u001b[0m Recovering current manifest at /var/lib/virtax/control/control/state.rows/keyspaces/11/v0\n\u001b[2m2026-12-24T10:19:40.194376Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mlsm_tree::tree\u001b[0m\u001b[2m:\u001b[0m Recovering LSM-tree at /var/lib/virtax/control/control/state.rows/keyspaces/35\n\u001b[2m2026-12-24T10:19:40.194542Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mlsm_tree::version::recovery\u001b[0m\u001b[2m:\u001b[0m Recovering current manifest at /var/lib/virtax/control/control/state.rows/keyspaces/35/v0\n\u001b[2m2026-12-24T10:19:40.194784Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mlsm_tree::tree\u001b[0m\u001b[2m:\u001b[0m Recovering LSM-tree at /var/lib/virtax/control/control/state.rows/keyspaces/14\n\u001b[2m2026-12-24T10:19:40.194867Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mlsm_tree::version::recovery\u001b[0m\u001b[2m:\u001b[0m Recovering current manifest at /var/lib/virtax/control/control/state.rows/keyspaces/14/v0\n\u001b[2m2026-12-24T10:19:40.195281Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mlsm_tree::tree\u001b[0m\u001b[2m:\u001b[0m Recovering LSM-tree at /var/lib/virtax/control/control/state.rows/keyspaces/40\n\u001b[2m2026-12-24T10:19:40.195368Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mlsm_tree::version::recovery\u001b[0m\u001b[2m:\u001b[0m Recovering current manifest at /var/lib/virtax/control/control/state.rows/keyspaces/40/v0\n\u001b[2m2026-12-24T10:19:40.195569Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mlsm_tree::tree\u001b[0m\u001b[2m:\u001b[0m Recovering LSM-tree at /var/lib/virtax/control/control/state.rows/keyspaces/8\n\u001b[2m2026-12-24T10:19:40.195752Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mlsm_tree::version::recovery\u001b[0m\u001b[2m:\u001b[0m Recovering current manifest at /var/lib/virtax/control/control/state.rows/keyspaces/8/v0\n\u001b[2m2026-12-24T10:19:40.196055Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mlsm_tree::tree\u001b[0m\u001b[2m:\u001b[0m Recovering LSM-tree at /var/lib/virtax/control/control/state.rows/keyspaces/18\n\u001b[2m2026-12-24T10:19:40.196197Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mlsm_tree::version::recovery\u001b[0m\u001b[2m:\u001b[0m Recovering current manifest at /var/lib/virtax/control/control/state.rows/keyspaces/18/v0\n\u001b[2m2026-12-24T10:19:40.196447Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mlsm_tree::tree\u001b[0m\u001b[2m:\u001b[0m Recovering LSM-tree at /var/lib/virtax/control/control/state.rows/keyspaces/38\n\u001b[2m2026-12-24T10:19:40.196533Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mlsm_tree::version::recovery\u001b[0m\u001b[2m:\u001b[0m Recovering current manifest at /var/lib/virtax/control/control/state.rows/keyspaces/38/v0\n\u001b[2m2026-12-24T10:19:40.196847Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mlsm_tree::tree\u001b[0m\u001b[2m:\u001b[0m Recovering LSM-tree at /var/lib/virtax/control/control/state.rows/keyspaces/51\n\u001b[2m2026-12-24T10:19:40.196917Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mlsm_tree::version::recovery\u001b[0m\u001b[2m:\u001b[0m Recovering current manifest at /var/lib/virtax/control/control/state.rows/keyspaces/51/v0\n\u001b[2m2026-12-24T10:19:40.296885Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mopenraft::storage::helper\u001b[0m\u001b[2m:\u001b[0m get_initial_state: vote: <T2-N626983344707000793:Q>, last_purged_log_id: None, last_applied: T2-N626983344707000793.1720, committed: T2-N626983344707000793.1720, last_log_id: T2-N626983344707000793.1721\n\u001b[2m2026-12-24T10:19:40.302445Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mopenraft::storage::helper\u001b[0m\u001b[2m:\u001b[0m load membership from log: [1721..1722)\n\u001b[2m2026-12-24T10:19:40.305887Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mopenraft::storage::helper\u001b[0m\u001b[2m:\u001b[0m load key log ids from (None,T2-N626983344707000793.1721]\n\u001b[2m2026-12-24T10:19:42.400870Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mopenraft::engine::engine_impl\u001b[0m\u001b[2m:\u001b[0m startup begin: state: RaftState { vote: Leased { data: Vote { leader_id: LeaderId { term: 2, node_id: 626983344707000793 }, committed: true }, last_update: Some(TokioInstant(Instant { tv_sec: 6, tv_nsec: 385813843 })), lease: 0ns, lease_enabled: true }, log_ids: LogIdList { purged: None, key_log_ids: [LogId { leader_id: LeaderId { term: 0, node_id: 626983344707000793 }, index: 0 }, LogId { leader_id: LeaderId { term: 2, node_id: 626983344707000793 }, index: 1721 }] }, membership_state: MembershipState { committed: StoredMembership { log_id: Some(LogId { leader_id: LeaderId { term: 0, node_id: 626983344707000793 }, index: 0 }), membership: Membership { configs: [{626980046172116160, 626982245195372582, 626983344707000793}], nodes: {626980046172116160: BasicNode { addr: \"10.200.0.1\" }, 626982245195372582: BasicNode { addr: \"10.200.0.3\" }, 626983344707000793: BasicNode { addr: \"10.200.0.2\" }} } }, effective: StoredMembership { log_id: Some(LogId { leader_id: LeaderId { term: 0, node_id: 626983344707000793 }, index: 0 }), membership: Membership { configs: [{626980046172116160, 626982245195372582, 626983344707000793}], nodes: {626980046172116160: BasicNode { addr: \"10.200.0.1\" }, 626982245195372582: BasicNode { addr: \"10.200.0.3\" }, 626983344707000793: BasicNode { addr: \"10.200.0.2\" }} } } }, snapshot_meta: SnapshotMeta { last_log_id: Some(LogId { leader_id: LeaderId { term: 2, node_id: 626983344707000793 }, index: 1720 }), last_membership: StoredMembership { log_id: Some(LogId { leader_id: LeaderId { term: 0, node_id: 626983344707000793 }, index: 0 }), membership: Membership { configs: [{626980046172116160, 626982245195372582, 626983344707000793}], nodes: {626980046172116160: BasicNode { addr: \"10.200.0.1\" }, 626982245195372582: BasicNode { addr: \"10.200.0.3\" }, 626983344707000793: BasicNode { addr: \"10.200.0.2\" }} } } }, last_leader_contact: None, last_inflight_id: 0, server_state: Learner, io_state: IOState { building_snapshot: false, log_progress: IOProgress { accepted: Some(Log(LogIOId { committed_vote: CommittedVote { leader_id: LeaderId { term: 2, node_id: 626983344707000793 } }, log_id: None })), submitted: Some(Log(LogIOId { committed_vote: CommittedVote { leader_id: LeaderId { term: 2, node_id: 626983344707000793 } }, log_id: None })), flushed: Some(Log(LogIOId { committed_vote: CommittedVote { leader_id: LeaderId { term: 2, node_id: 626983344707000793 } }, log_id: None })), id: \"626980046172116160\", name: \"LogIO\" }, apply_progress: IOProgress { accepted: Some(LogId { leader_id: LeaderId { term: 2, node_id: 626983344707000793 }, index: 1720 }), submitted: Some(LogId { leader_id: LeaderId { term: 2, node_id: 626983344707000793 }, index: 1720 }), flushed: Some(LogId { leader_id: LeaderId { term: 2, node_id: 626983344707000793 }, index: 1720 }), id: \"626980046172116160\", name: \"Apply\" }, snapshot: IOProgress { accepted: Some(LogId { leader_id: LeaderId { term: 2, node_id: 626983344707000793 }, index: 1720 }), submitted: Some(LogId { leader_id: LeaderId { term: 2, node_id: 626983344707000793 }, index: 1720 }), flushed: Some(LogId { leader_id: LeaderId { term: 2, node_id: 626983344707000793 }, index: 1720 }), id: \"626980046172116160\", name: \"Snapshot\" }, cluster_committed: MonotonicIncrease { value: None }, purged: IOProgress { accepted: None, submitted: None, flushed: None, id: \"626980046172116160\", name: \"Purge\" } }, purge_upto: None, progress_id_gen: SharedIdGenerator { next_id: 1 } }, is_leader: false, is_campaigner: true\n\u001b[2m2026-12-24T10:19:42.415237Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mopenraft::engine::engine_impl\u001b[0m\u001b[2m:\u001b[0m startup done, id=626980046172116160, target_state: Follower\n\u001b[2m2026-12-24T10:19:42.424247Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mopenraft::core::raft_core\u001b[0m\u001b[2m:\u001b[0m received RaftMsg::Initialize: openraft::core::raft_core::RaftCore<_, _, _, _>::handle_api_msg, members: Membership { configs: [{626980046172116160, 626982245195372582, 626983344707000793}], nodes: {626980046172116160: BasicNode { addr: \"10.200.0.1\" }, 626982245195372582: BasicNode { addr: \"10.200.0.3\" }, 626983344707000793: BasicNode { addr: \"10.200.0.2\" }} }\n\u001b[2m2026-12-24T10:19:42.426238Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mopenraft::engine::engine_impl\u001b[0m\u001b[2m:\u001b[0m Engine::check_initialize(): cannot initialize: last_log_id: T2-N626983344707000793.1721, vote: <T2-N626983344707000793:Q>\n\u001b[2m2026-12-24T10:19:42.549509Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mvirtax_program\u001b[0m\u001b[2m:\u001b[0m listening \u001b[3mat\u001b[0m\u001b[2m=\u001b[0m10.200.0.1:7400\n\u001b[2m2026-12-24T10:19:42.559370Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mvirtax_program\u001b[0m\u001b[2m:\u001b[0m listening \u001b[3mat\u001b[0m\u001b[2m=\u001b[0m10.200.0.1:7401\n\u001b[2m2026-12-24T10:19:42.560495Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mvirtax_program\u001b[0m\u001b[2m:\u001b[0m listening \u001b[3mat\u001b[0m\u001b[2m=\u001b[0m10.200.0.1:7402\n",
+    "n2": "m:\u001b[0m HeartbeatWorker(id=626983344707000793, target=626980046172116160) failed to send a heartbeat: Err(Elapsed(()))\n\u001b[2m2026-12-24T10:19:36.245351Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mopenraft::core::heartbeat::worker\u001b[0m\u001b[2m:\u001b[0m HeartbeatWorker(id=626983344707000793, target=626980046172116160) failed to send a heartbeat: Err(Elapsed(()))\n\u001b[2m2026-12-24T10:19:36.506093Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mopenraft::core::heartbeat::worker\u001b[0m\u001b[2m:\u001b[0m HeartbeatWorker(id=626983344707000793, target=626980046172116160) failed to send a heartbeat: Err(Elapsed(()))\n\u001b[2m2026-12-24T10:19:36.758053Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mopenraft::core::heartbeat::worker\u001b[0m\u001b[2m:\u001b[0m HeartbeatWorker(id=626983344707000793, target=626980046172116160) failed to send a heartbeat: Err(Elapsed(()))\n\u001b[2m2026-12-24T10:19:37.010363Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mopenraft::core::heartbeat::worker\u001b[0m\u001b[2m:\u001b[0m HeartbeatWorker(id=626983344707000793, target=626980046172116160) failed to send a heartbeat: Err(Elapsed(()))\n\u001b[2m2026-12-24T10:19:37.273868Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mopenraft::core::heartbeat::worker\u001b[0m\u001b[2m:\u001b[0m HeartbeatWorker(id=626983344707000793, target=626980046172116160) failed to send a heartbeat: Err(Elapsed(()))\n\u001b[2m2026-12-24T10:19:37.528083Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mopenraft::core::heartbeat::worker\u001b[0m\u001b[2m:\u001b[0m HeartbeatWorker(id=626983344707000793, target=626980046172116160) failed to send a heartbeat: Err(Elapsed(()))\n\u001b[2m2026-12-24T10:19:37.780051Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mopenraft::core::heartbeat::worker\u001b[0m\u001b[2m:\u001b[0m HeartbeatWorker(id=626983344707000793, target=626980046172116160) failed to send a heartbeat: Err(Elapsed(()))\n\u001b[2m2026-12-24T10:19:38.254354Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mopenraft::core::heartbeat::worker\u001b[0m\u001b[2m:\u001b[0m HeartbeatWorker(id=626983344707000793, target=626980046172116160) failed to send a heartbeat: Err(Elapsed(()))\n\u001b[2m2026-12-24T10:19:38.506283Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mopenraft::core::heartbeat::worker\u001b[0m\u001b[2m:\u001b[0m HeartbeatWorker(id=626983344707000793, target=626980046172116160) failed to send a heartbeat: Err(Elapsed(()))\n\u001b[2m2026-12-24T10:19:38.759073Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mopenraft::core::heartbeat::worker\u001b[0m\u001b[2m:\u001b[0m HeartbeatWorker(id=626983344707000793, target=626980046172116160) failed to send a heartbeat: Err(Elapsed(()))\n\u001b[2m2026-12-24T10:19:39.010594Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mopenraft::core::heartbeat::worker\u001b[0m\u001b[2m:\u001b[0m HeartbeatWorker(id=626983344707000793, target=626980046172116160) failed to send a heartbeat: Err(Elapsed(()))\n\u001b[2m2026-12-24T10:19:39.262333Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mopenraft::core::heartbeat::worker\u001b[0m\u001b[2m:\u001b[0m HeartbeatWorker(id=626983344707000793, target=626980046172116160) failed to send a heartbeat: Err(Elapsed(()))\n\u001b[2m2026-12-24T10:19:39.515930Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mopenraft::core::heartbeat::worker\u001b[0m\u001b[2m:\u001b[0m HeartbeatWorker(id=626983344707000793, target=626980046172116160) failed to send a heartbeat: Err(Elapsed(()))\n\u001b[2m2026-12-24T10:19:39.768245Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mopenraft::core::heartbeat::worker\u001b[0m\u001b[2m:\u001b[0m HeartbeatWorker(id=626983344707000793, target=626980046172116160) failed to send a heartbeat: Err(Elapsed(()))\n\u001b[2m2026-12-24T10:19:40.020142Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mopenraft::core::heartbeat::worker\u001b[0m\u001b[2m:\u001b[0m HeartbeatWorker(id=626983344707000793, target=626980046172116160) failed to send a heartbeat: Err(Elapsed(()))\n\u001b[2m2026-12-24T10:19:40.272127Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mopenraft::core::heartbeat::worker\u001b[0m\u001b[2m:\u001b[0m HeartbeatWorker(id=626983344707000793, target=626980046172116160) failed to send a heartbeat: Err(Elapsed(()))\n\u001b[2m2026-12-24T10:19:40.556775Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mopenraft::core::heartbeat::worker\u001b[0m\u001b[2m:\u001b[0m HeartbeatWorker(id=626983344707000793, target=626980046172116160) failed to send a heartbeat: Err(Elapsed(()))\n\u001b[2m2026-12-24T10:19:40.813007Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mopenraft::core::heartbeat::worker\u001b[0m\u001b[2m:\u001b[0m HeartbeatWorker(id=626983344707000793, target=626980046172116160) failed to send a heartbeat: Err(Elapsed(()))\n\u001b[2m2026-12-24T10:19:41.072259Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mopenraft::core::heartbeat::worker\u001b[0m\u001b[2m:\u001b[0m HeartbeatWorker(id=626983344707000793, target=626980046172116160) failed to send a heartbeat: Err(Elapsed(()))\n\u001b[2m2026-12-24T10:19:41.238463Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mopenraft::core::heartbeat::worker\u001b[0m\u001b[2m:\u001b[0m HeartbeatWorker(id=626983344707000793, target=626980046172116160) failed to send a heartbeat: Ok(Err(Unreachable(Unreachable { source: BoxedErrorSource { inner: virtax_cluster::raft::network::Failed: code: 'Unknown error', message: \"transport error\", source: tonic::transport::Error(Transport, hyper::Error(Io, Kind(ConnectionReset))) } })))\n\u001b[2m2026-12-24T10:19:41.305078Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mopenraft::core::heartbeat::worker\u001b[0m\u001b[2m:\u001b[0m HeartbeatWorker(id=626983344707000793, target=626980046172116160) failed to send a heartbeat: Ok(Err(Unreachable(Unreachable { source: BoxedErrorSource { inner: virtax_cluster::raft::network::Failed: code: 'The service is currently unavailable', message: \"tcp connect error\", source: tonic::transport::Error(Transport, ConnectError(ConnectError(\"tcp connect error\", 10.200.0.1:7402, Os { code: 111, kind: ConnectionRefused, message: \"Connection refused\" }))) } })))\n\u001b[2m2026-12-24T10:19:41.542298Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mopenraft::core::heartbeat::worker\u001b[0m\u001b[2m:\u001b[0m HeartbeatWorker(id=626983344707000793, target=626980046172116160) failed to send a heartbeat: Ok(Err(Unreachable(Unreachable { source: BoxedErrorSource { inner: virtax_cluster::raft::network::Failed: code: 'The service is currently unavailable', message: \"tcp connect error\", source: tonic::transport::Error(Transport, ConnectError(ConnectError(\"tcp connect error\", 10.200.0.1:7402, Os { code: 111, kind: ConnectionRefused, message: \"Connection refused\" }))) } })))\n\u001b[2m2026-12-24T10:19:41.793643Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mopenraft::core::heartbeat::worker\u001b[0m\u001b[2m:\u001b[0m HeartbeatWorker(id=626983344707000793, target=626980046172116160) failed to send a heartbeat: Ok(Err(Unreachable(Unreachable { source: BoxedErrorSource { inner: virtax_cluster::raft::network::Failed: code: 'The service is currently unavailable', message: \"tcp connect error\", source: tonic::transport::Error(Transport, ConnectError(ConnectError(\"tcp connect error\", 10.200.0.1:7402, Os { code: 111, kind: ConnectionRefused, message: \"Connection refused\" }))) } })))\n\u001b[2m2026-12-24T10:19:42.042096Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mopenraft::core::heartbeat::worker\u001b[0m\u001b[2m:\u001b[0m HeartbeatWorker(id=626983344707000793, target=626980046172116160) failed to send a heartbeat: Ok(Err(Unreachable(Unreachable { source: BoxedErrorSource { inner: virtax_cluster::raft::network::Failed: code: 'The service is currently unavailable', message: \"tcp connect error\", source: tonic::transport::Error(Transport, ConnectError(ConnectError(\"tcp connect error\", 10.200.0.1:7402, Os { code: 111, kind: ConnectionRefused, message: \"Connection refused\" }))) } })))\n\u001b[2m2026-12-24T10:19:42.299220Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mopenraft::core::heartbeat::worker\u001b[0m\u001b[2m:\u001b[0m HeartbeatWorker(id=626983344707000793, target=626980046172116160) failed to send a heartbeat: Ok(Err(Unreachable(Unreachable { source: BoxedErrorSource { inner: virtax_cluster::raft::network::Failed: code: 'The service is currently unavailable', message: \"tcp connect error\", source: tonic::transport::Error(Transport, ConnectError(ConnectError(\"tcp connect error\", 10.200.0.1:7402, Os { code: 111, kind: ConnectionRefused, message: \"Connection refused\" }))) } })))\n\u001b[2m2026-12-24T10:20:00.486745Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mvirtax_control::sizes\u001b[0m\u001b[2m:\u001b[0m sizes \u001b[3mallocated_in_arenas_bytes\u001b[0m\u001b[2m=\u001b[0m8002208 \u001b[3mallocated_mapped_bytes\u001b[0m\u001b[2m=\u001b[0m26779648 \u001b[3mallocated_free_bytes\u001b[0m\u001b[2m=\u001b[0m1631584 \u001b[3mstate_rows\u001b[0m\u001b[2m=\u001b[0m3645 \u001b[3mstate_bytes\u001b[0m\u001b[2m=\u001b[0m156270 \u001b[3mstate_versions\u001b[0m\u001b[2m=\u001b[0m2 \u001b[3mevents_kept\u001b[0m\u001b[2m=\u001b[0m1816 \u001b[3mrows_store_buffers_bytes\u001b[0m\u001b[2m=\u001b[0m1090453 \u001b[3mrows_store_journal_bytes\u001b[0m\u001b[2m=\u001b[0m829645 \u001b[3mlog_buffers_bytes\u001b[0m\u001b[2m=\u001b[0m398716 \u001b[3mlog_journal_bytes\u001b[0m\u001b[2m=\u001b[0m352487\n",
+    "n3": "r::vote_handler\u001b[0m\u001b[2m:\u001b[0m vote is changing from <T0-N626982245195372582:Q> to <T1-N626982245195372582:->\n\u001b[2m2026-12-24T10:11:33.070169Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mopenraft::engine::handler::server_state_handler\u001b[0m\u001b[2m:\u001b[0m id=626982245195372582 steps down from leader\n\u001b[2m2026-12-24T10:11:33.140378Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mopenraft::core::raft_core\u001b[0m\u001b[2m:\u001b[0m received Notification::VoteResponse: openraft::core::raft_core::RaftCore<_, _, _, _>::handle_notification_inner, now: 10:11:33.138985, resp: {<T1-N626982245195372582:->, last_log:None}\n\u001b[2m2026-12-24T10:11:33.148145Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mopenraft::engine::engine_impl\u001b[0m\u001b[2m:\u001b[0m openraft::engine::engine_impl::Engine<_, _>::handle_vote_resp: resp: {<T1-N626982245195372582:->, last_log:None}, target: 626982245195372582, my_vote: <T1-N626982245195372582:->, my_last_log_id: T0-N626982245195372582.0\n\u001b[2m2026-12-24T10:11:33.154985Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mopenraft::proposer::candidate\u001b[0m\u001b[2m:\u001b[0m openraft::proposer::candidate::Candidate<_, _>::grant_by: voting: {<T1-N626982245195372582:->@10:11:33.061674, last_log_id:T0-N626982245195372582.0 progress:{626982245195372582: true, 626980046172116160: false, 626983344707000793: false}}\n\u001b[2m2026-12-24T10:11:33.270306Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mvirtax_program\u001b[0m\u001b[2m:\u001b[0m listening \u001b[3mat\u001b[0m\u001b[2m=\u001b[0m10.200.0.3:7400\n\u001b[2m2026-12-24T10:11:33.283545Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mvirtax_program\u001b[0m\u001b[2m:\u001b[0m listening \u001b[3mat\u001b[0m\u001b[2m=\u001b[0m10.200.0.3:7401\n\u001b[2m2026-12-24T10:11:33.283564Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mvirtax_program\u001b[0m\u001b[2m:\u001b[0m listening \u001b[3mat\u001b[0m\u001b[2m=\u001b[0m10.200.0.3:7402\n\u001b[2m2026-12-24T10:11:33.323784Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mopenraft::core::raft_core\u001b[0m\u001b[2m:\u001b[0m while requesting vote, error: Unreachable node: virtax_cluster::raft::network::Failed: code: 'The service is currently unavailable', message: \"tcp connect error\", source: tonic::transport::Error(Transport, ConnectError(ConnectError(\"tcp connect error\", 10.200.0.1:7402, Os { code: 111, kind: ConnectionRefused, message: \"Connection refused\" }))), target: 626980046172116160\n\u001b[2m2026-12-24T10:11:33.456224Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mopenraft::raft::api::protocol\u001b[0m\u001b[2m:\u001b[0m Raft::vote(): rpc: {vote:<T1-N626980046172116160:->, last_log:T0-N626980046172116160.0, leadership_transfer_from:None}\n\u001b[2m2026-12-24T10:11:33.461829Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mopenraft::core::raft_core\u001b[0m\u001b[2m:\u001b[0m received RaftMsg::RequestVote: openraft::core::raft_core::RaftCore<_, _, _, _>::handle_api_msg, now: 10:11:33.461822, vote_request: {vote:<T1-N626980046172116160:->, last_log:T0-N626980046172116160.0, leadership_transfer_from:None}\n\u001b[2m2026-12-24T10:11:33.464905Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mopenraft::core::raft_core\u001b[0m\u001b[2m:\u001b[0m openraft::core::raft_core::RaftCore<_, _, _, _>::handle_vote_request: req: {vote:<T1-N626980046172116160:->, last_log:T0-N626980046172116160.0, leadership_transfer_from:None}\n\u001b[2m2026-12-24T10:11:33.468283Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mopenraft::engine::engine_impl\u001b[0m\u001b[2m:\u001b[0m handle vote request: req: {vote:<T1-N626980046172116160:->, last_log:T0-N626980046172116160.0, leadership_transfer_from:None}\n\u001b[2m2026-12-24T10:11:33.470509Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mopenraft::engine::engine_impl\u001b[0m\u001b[2m:\u001b[0m handle vote request: my_vote: <T1-N626982245195372582:->, my_last_log_id: T0-N626982245195372582.0, lease: now: 10:11:33.468280, last_update: 10:11:33.069621(398.659062ms ago), lease: 0ns, expire at: 10:11:33.069621(0ns since now)\n\u001b[2m2026-12-24T10:11:33.474210Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mopenraft::engine::engine_impl\u001b[0m\u001b[2m:\u001b[0m reject vote-request: by last_log_id: !(req.last_log_id(T0-N626980046172116160.0) >= my_last_log_id(T0-N626982245195372582.0)\n\u001b[2m2026-12-24T10:11:33.491260Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mopenraft::core::raft_core\u001b[0m\u001b[2m:\u001b[0m received Notification::VoteResponse: openraft::core::raft_core::RaftCore<_, _, _, _>::handle_notification_inner, now: 10:11:33.491257, resp: {<T1-N626983344707000793:->, last_log:Some(\"T0-N626983344707000793.0\")}\n\u001b[2m2026-12-24T10:11:33.493639Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mopenraft::engine::engine_impl\u001b[0m\u001b[2m:\u001b[0m openraft::engine::engine_impl::Engine<_, _>::handle_vote_resp: resp: {<T1-N626983344707000793:->, last_log:Some(\"T0-N626983344707000793.0\")}, target: 626983344707000793, my_vote: <T1-N626982245195372582:->, my_last_log_id: T0-N626982245195372582.0\n\u001b[2m2026-12-24T10:11:33.501885Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mopenraft::engine::engine_impl\u001b[0m\u001b[2m:\u001b[0m openraft::engine::engine_impl::Engine<_, _>::handle_vote_resp: seen a greater log id: T0-N626983344707000793.0\n\u001b[2m2026-12-24T10:11:33.501892Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mopenraft::engine::handler::vote_handler\u001b[0m\u001b[2m:\u001b[0m vote is changing from <T1-N626982245195372582:-> to <T1-N626983344707000793:->\n\u001b[2m2026-12-24T10:11:33.550620Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mopenraft::core::raft_core\u001b[0m\u001b[2m:\u001b[0m received Notification::VoteResponse: openraft::core::raft_core::RaftCore<_, _, _, _>::handle_notification_inner, now: 10:11:33.550614, resp: {<T1-N626983344707000793:->, last_log:None}\n\u001b[2m2026-12-24T10:11:34.422771Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mopenraft::raft::api::protocol\u001b[0m\u001b[2m:\u001b[0m Raft::vote(): rpc: {vote:<T2-N626983344707000793:->, last_log:T0-N626983344707000793.0, leadership_transfer_from:None}\n\u001b[2m2026-12-24T10:11:34.423984Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mopenraft::core::raft_core\u001b[0m\u001b[2m:\u001b[0m received RaftMsg::RequestVote: openraft::core::raft_core::RaftCore<_, _, _, _>::handle_api_msg, now: 10:11:34.423978, vote_request: {vote:<T2-N626983344707000793:->, last_log:T0-N626983344707000793.0, leadership_transfer_from:None}\n\u001b[2m2026-12-24T10:11:34.426822Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mopenraft::core::raft_core\u001b[0m\u001b[2m:\u001b[0m openraft::core::raft_core::RaftCore<_, _, _, _>::handle_vote_request: req: {vote:<T2-N626983344707000793:->, last_log:T0-N626983344707000793.0, leadership_transfer_from:None}\n\u001b[2m2026-12-24T10:11:34.427861Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mopenraft::engine::engine_impl\u001b[0m\u001b[2m:\u001b[0m handle vote request: req: {vote:<T2-N626983344707000793:->, last_log:T0-N626983344707000793.0, leadership_transfer_from:None}\n\u001b[2m2026-12-24T10:11:34.428882Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mopenraft::engine::engine_impl\u001b[0m\u001b[2m:\u001b[0m handle vote request: my_vote: <T1-N626983344707000793:->, my_last_log_id: T0-N626982245195372582.0, lease: now: 10:11:34.427857, last_update: 10:11:33.501894(925.963345ms ago), lease: 0ns, expire at: 10:11:33.501894(0ns since now)\n\u001b[2m2026-12-24T10:11:34.429604Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mopenraft::engine::handler::vote_handler\u001b[0m\u001b[2m:\u001b[0m vote is changing from <T1-N626983344707000793:-> to <T2-N626983344707000793:->\n\u001b[2m2026-12-24T10:11:34.430629Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mopenraft::engine::engine_impl\u001b[0m\u001b[2m:\u001b[0m handle vote request result: req: {vote:<T2-N626983344707000793:->, last_log:T0-N626983344707000793.0, leadership_transfer_from:None}, result: Ok(())\n\u001b[2m2026-12-24T10:11:34.435166Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mopenraft::core::raft_core\u001b[0m\u001b[2m:\u001b[0m received Notification::VoteResponse: openraft::core::raft_core::RaftCore<_, _, _, _>::handle_notification_inner, now: 10:11:34.435163, resp: {<T2-N626983344707000793:->, last_log:None}\n\u001b[2m2026-12-24T10:11:34.480263Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mopenraft::engine::handler::vote_handler\u001b[0m\u001b[2m:\u001b[0m vote is changing from <T2-N626983344707000793:-> to <T2-N626983344707000793:Q>\n\u001b[2m2026-12-24T10:11:35.196643Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mvirtax_cluster::raft::log\u001b[0m\u001b[2m:\u001b[0m this node keeps the cluster's changes in its log compact from this entry on, as rules 3 have it \u001b[3mfrom\u001b[0m\u001b[2m=\u001b[0m3\n\u001b[2m2026-12-24T10:20:01.081855Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mvirtax_control::sizes\u001b[0m\u001b[2m:\u001b[0m sizes \u001b[3mallocated_in_arenas_bytes\u001b[0m\u001b[2m=\u001b[0m23312864 \u001b[3mallocated_mapped_bytes\u001b[0m\u001b[2m=\u001b[0m26779648 \u001b[3mallocated_free_bytes\u001b[0m\u001b[2m=\u001b[0m1623584 \u001b[3mstate_rows\u001b[0m\u001b[2m=\u001b[0m3647 \u001b[3mstate_bytes\u001b[0m\u001b[2m=\u001b[0m156373 \u001b[3mstate_versions\u001b[0m\u001b[2m=\u001b[0m3 \u001b[3mevents_kept\u001b[0m\u001b[2m=\u001b[0m1817 \u001b[3mrows_store_buffers_bytes\u001b[0m\u001b[2m=\u001b[0m997362 \u001b[3mrows_store_journal_bytes\u001b[0m\u001b[2m=\u001b[0m751554 \u001b[3mlog_buffers_bytes\u001b[0m\u001b[2m=\u001b[0m382328 \u001b[3mlog_journal_bytes\u001b[0m\u001b[2m=\u001b[0m313361\n"
+   }
+  },
+  {
+   "future": "KXK",
+   "moment": 1,
+   "acked": 1773,
+   "answered_after_seconds": 0.315377619,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 6,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 0,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "apart_ms": 1035,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 0,
+    "n3": 0
+   }
+  },
+  {
+   "future": "KKX",
+   "moment": 1,
+   "acked": 1773,
+   "answered_after_seconds": 1.09083797,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 6,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 1,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "apart_ms": 573,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 0,
+    "n3": 0
+   }
+  },
+  {
+   "future": "XXK",
+   "moment": 1,
+   "acked": 1773,
+   "answered_after_seconds": 7.200122658,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 2,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 0,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "apart_ms": null,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 0,
+    "n3": 0
+   }
+  },
+  {
+   "future": "XKX",
+   "moment": 1,
+   "acked": 1773,
+   "answered_after_seconds": 0,
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 0,
+   "takes_writes": false,
+   "twice": 0,
+   "unacknowledged_but_there": 0,
+   "verdict": "no-answer",
+   "why": "Post \"http://10.200.0.3:7400/virtax.control.network.Network/Create\": context deadline exceeded",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "apart_ms": null,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 0,
+    "n3": 0
+   },
+   "servers_said": {
+    "n1": ":46.642512Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mlsm_tree::tree\u001b[0m\u001b[2m:\u001b[0m Recovering LSM-tree at /var/lib/virtax/control/control/state.rows/keyspaces/14\n\u001b[2m2026-12-24T10:21:46.642518Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mlsm_tree::version::recovery\u001b[0m\u001b[2m:\u001b[0m Recovering current manifest at /var/lib/virtax/control/control/state.rows/keyspaces/14/v0\n\u001b[2m2026-12-24T10:21:46.642624Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mlsm_tree::tree\u001b[0m\u001b[2m:\u001b[0m Recovering LSM-tree at /var/lib/virtax/control/control/state.rows/keyspaces/40\n\u001b[2m2026-12-24T10:21:46.642633Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mlsm_tree::version::recovery\u001b[0m\u001b[2m:\u001b[0m Recovering current manifest at /var/lib/virtax/control/control/state.rows/keyspaces/40/v0\n\u001b[2m2026-12-24T10:21:46.642728Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mlsm_tree::tree\u001b[0m\u001b[2m:\u001b[0m Recovering LSM-tree at /var/lib/virtax/control/control/state.rows/keyspaces/8\n\u001b[2m2026-12-24T10:21:46.642735Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mlsm_tree::version::recovery\u001b[0m\u001b[2m:\u001b[0m Recovering current manifest at /var/lib/virtax/control/control/state.rows/keyspaces/8/v0\n\u001b[2m2026-12-24T10:21:46.643674Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mlsm_tree::tree\u001b[0m\u001b[2m:\u001b[0m Recovering LSM-tree at /var/lib/virtax/control/control/state.rows/keyspaces/18\n\u001b[2m2026-12-24T10:21:46.643742Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mlsm_tree::version::recovery\u001b[0m\u001b[2m:\u001b[0m Recovering current manifest at /var/lib/virtax/control/control/state.rows/keyspaces/18/v0\n\u001b[2m2026-12-24T10:21:46.643955Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mlsm_tree::tree\u001b[0m\u001b[2m:\u001b[0m Recovering LSM-tree at /var/lib/virtax/control/control/state.rows/keyspaces/38\n\u001b[2m2026-12-24T10:21:46.644185Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mlsm_tree::version::recovery\u001b[0m\u001b[2m:\u001b[0m Recovering current manifest at /var/lib/virtax/control/control/state.rows/keyspaces/38/v0\n\u001b[2m2026-12-24T10:21:46.644662Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mlsm_tree::tree\u001b[0m\u001b[2m:\u001b[0m Recovering LSM-tree at /var/lib/virtax/control/control/state.rows/keyspaces/51\n\u001b[2m2026-12-24T10:21:46.645079Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mlsm_tree::version::recovery\u001b[0m\u001b[2m:\u001b[0m Recovering current manifest at /var/lib/virtax/control/control/state.rows/keyspaces/51/v0\n\u001b[2m2026-12-24T10:21:46.785424Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mopenraft::storage::helper\u001b[0m\u001b[2m:\u001b[0m get_initial_state: vote: <T2-N626983344707000793:Q>, last_purged_log_id: None, last_applied: T2-N626983344707000793.1720, committed: T2-N626983344707000793.1720, last_log_id: T2-N626983344707000793.1721\n\u001b[2m2026-12-24T10:21:46.791070Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mopenraft::storage::helper\u001b[0m\u001b[2m:\u001b[0m load membership from log: [1721..1722)\n\u001b[2m2026-12-24T10:21:46.792740Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mopenraft::storage::helper\u001b[0m\u001b[2m:\u001b[0m load key log ids from (None,T2-N626983344707000793.1721]\n\u001b[2m2026-12-24T10:21:49.331201Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mopenraft::engine::engine_impl\u001b[0m\u001b[2m:\u001b[0m startup begin: state: RaftState { vote: Leased { data: Vote { leader_id: LeaderId { term: 2, node_id: 626983344707000793 }, committed: true }, last_update: Some(TokioInstant(Instant { tv_sec: 4, tv_nsec: 499393926 })), lease: 0ns, lease_enabled: true }, log_ids: LogIdList { purged: None, key_log_ids: [LogId { leader_id: LeaderId { term: 0, node_id: 626983344707000793 }, index: 0 }, LogId { leader_id: LeaderId { term: 2, node_id: 626983344707000793 }, index: 1721 }] }, membership_state: MembershipState { committed: StoredMembership { log_id: Some(LogId { leader_id: LeaderId { term: 0, node_id: 626983344707000793 }, index: 0 }), membership: Membership { configs: [{626980046172116160, 626982245195372582, 626983344707000793}], nodes: {626980046172116160: BasicNode { addr: \"10.200.0.1\" }, 626982245195372582: BasicNode { addr: \"10.200.0.3\" }, 626983344707000793: BasicNode { addr: \"10.200.0.2\" }} } }, effective: StoredMembership { log_id: Some(LogId { leader_id: LeaderId { term: 0, node_id: 626983344707000793 }, index: 0 }), membership: Membership { configs: [{626980046172116160, 626982245195372582, 626983344707000793}], nodes: {626980046172116160: BasicNode { addr: \"10.200.0.1\" }, 626982245195372582: BasicNode { addr: \"10.200.0.3\" }, 626983344707000793: BasicNode { addr: \"10.200.0.2\" }} } } }, snapshot_meta: SnapshotMeta { last_log_id: Some(LogId { leader_id: LeaderId { term: 2, node_id: 626983344707000793 }, index: 1720 }), last_membership: StoredMembership { log_id: Some(LogId { leader_id: LeaderId { term: 0, node_id: 626983344707000793 }, index: 0 }), membership: Membership { configs: [{626980046172116160, 626982245195372582, 626983344707000793}], nodes: {626980046172116160: BasicNode { addr: \"10.200.0.1\" }, 626982245195372582: BasicNode { addr: \"10.200.0.3\" }, 626983344707000793: BasicNode { addr: \"10.200.0.2\" }} } } }, last_leader_contact: None, last_inflight_id: 0, server_state: Learner, io_state: IOState { building_snapshot: false, log_progress: IOProgress { accepted: Some(Log(LogIOId { committed_vote: CommittedVote { leader_id: LeaderId { term: 2, node_id: 626983344707000793 } }, log_id: None })), submitted: Some(Log(LogIOId { committed_vote: CommittedVote { leader_id: LeaderId { term: 2, node_id: 626983344707000793 } }, log_id: None })), flushed: Some(Log(LogIOId { committed_vote: CommittedVote { leader_id: LeaderId { term: 2, node_id: 626983344707000793 } }, log_id: None })), id: \"626980046172116160\", name: \"LogIO\" }, apply_progress: IOProgress { accepted: Some(LogId { leader_id: LeaderId { term: 2, node_id: 626983344707000793 }, index: 1720 }), submitted: Some(LogId { leader_id: LeaderId { term: 2, node_id: 626983344707000793 }, index: 1720 }), flushed: Some(LogId { leader_id: LeaderId { term: 2, node_id: 626983344707000793 }, index: 1720 }), id: \"626980046172116160\", name: \"Apply\" }, snapshot: IOProgress { accepted: Some(LogId { leader_id: LeaderId { term: 2, node_id: 626983344707000793 }, index: 1720 }), submitted: Some(LogId { leader_id: LeaderId { term: 2, node_id: 626983344707000793 }, index: 1720 }), flushed: Some(LogId { leader_id: LeaderId { term: 2, node_id: 626983344707000793 }, index: 1720 }), id: \"626980046172116160\", name: \"Snapshot\" }, cluster_committed: MonotonicIncrease { value: None }, purged: IOProgress { accepted: None, submitted: None, flushed: None, id: \"626980046172116160\", name: \"Purge\" } }, purge_upto: None, progress_id_gen: SharedIdGenerator { next_id: 1 } }, is_leader: false, is_campaigner: true\n\u001b[2m2026-12-24T10:21:49.340670Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mopenraft::engine::engine_impl\u001b[0m\u001b[2m:\u001b[0m startup done, id=626980046172116160, target_state: Follower\n\u001b[2m2026-12-24T10:21:49.349675Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mopenraft::core::raft_core\u001b[0m\u001b[2m:\u001b[0m received RaftMsg::Initialize: openraft::core::raft_core::RaftCore<_, _, _, _>::handle_api_msg, members: Membership { configs: [{626980046172116160, 626982245195372582, 626983344707000793}], nodes: {626980046172116160: BasicNode { addr: \"10.200.0.1\" }, 626982245195372582: BasicNode { addr: \"10.200.0.3\" }, 626983344707000793: BasicNode { addr: \"10.200.0.2\" }} }\n\u001b[2m2026-12-24T10:21:49.353757Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mopenraft::engine::engine_impl\u001b[0m\u001b[2m:\u001b[0m Engine::check_initialize(): cannot initialize: last_log_id: T2-N626983344707000793.1721, vote: <T2-N626983344707000793:Q>\n\u001b[2m2026-12-24T10:21:49.441071Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mvirtax_program\u001b[0m\u001b[2m:\u001b[0m listening \u001b[3mat\u001b[0m\u001b[2m=\u001b[0m10.200.0.1:7400\n\u001b[2m2026-12-24T10:21:49.450077Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mvirtax_program\u001b[0m\u001b[2m:\u001b[0m listening \u001b[3mat\u001b[0m\u001b[2m=\u001b[0m10.200.0.1:7401\n\u001b[2m2026-12-24T10:21:49.450097Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mvirtax_program\u001b[0m\u001b[2m:\u001b[0m listening \u001b[3mat\u001b[0m\u001b[2m=\u001b[0m10.200.0.1:7402\n\u001b[2m2026-12-24T10:22:49.455451Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mvirtax_control::sizes\u001b[0m\u001b[2m:\u001b[0m sizes \u001b[3mallocated_in_arenas_bytes\u001b[0m\u001b[2m=\u001b[0m5945728 \u001b[3mallocated_mapped_bytes\u001b[0m\u001b[2m=\u001b[0m25841664 \u001b[3mallocated_free_bytes\u001b[0m\u001b[2m=\u001b[0m1050240 \u001b[3mstate_rows\u001b[0m\u001b[2m=\u001b[0m3443 \u001b[3mstate_bytes\u001b[0m\u001b[2m=\u001b[0m147011 \u001b[3mstate_versions\u001b[0m\u001b[2m=\u001b[0m2 \u001b[3mevents_kept\u001b[0m\u001b[2m=\u001b[0m2 \u001b[3mrows_store_buffers_bytes\u001b[0m\u001b[2m=\u001b[0m939269 \u001b[3mrows_store_journal_bytes\u001b[0m\u001b[2m=\u001b[0m707263 \u001b[3mlog_buffers_bytes\u001b[0m\u001b[2m=\u001b[0m359412 \u001b[3mlog_journal_bytes\u001b[0m\u001b[2m=\u001b[0m294000\n",
+    "n2": ".349284Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mopenraft::core::heartbeat::worker\u001b[0m\u001b[2m:\u001b[0m HeartbeatWorker(id=626983344707000793, target=626982245195372582) failed to send a heartbeat: Err(Elapsed(()))\n\u001b[2m2026-12-24T10:21:46.385546Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mopenraft::core::heartbeat::worker\u001b[0m\u001b[2m:\u001b[0m HeartbeatWorker(id=626983344707000793, target=626980046172116160) failed to send a heartbeat: Err(Elapsed(()))\n\u001b[2m2026-12-24T10:21:46.606042Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mopenraft::core::heartbeat::worker\u001b[0m\u001b[2m:\u001b[0m HeartbeatWorker(id=626983344707000793, target=626982245195372582) failed to send a heartbeat: Err(Elapsed(()))\n\u001b[2m2026-12-24T10:21:46.644078Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mopenraft::core::heartbeat::worker\u001b[0m\u001b[2m:\u001b[0m HeartbeatWorker(id=626983344707000793, target=626980046172116160) failed to send a heartbeat: Err(Elapsed(()))\n\u001b[2m2026-12-24T10:21:46.727505Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[1mgrpc.server\u001b[0m\u001b[1m{\u001b[0m\u001b[3motel.name\u001b[0m\u001b[2m=\u001b[0mvirtax.control.network.Network/Create \u001b[3motel.kind\u001b[0m\u001b[2m=\u001b[0m\"server\" \u001b[3mrpc.system\u001b[0m\u001b[2m=\u001b[0m\"grpc\" \u001b[3mrpc.service\u001b[0m\u001b[2m=\u001b[0m\"virtax.control.network.Network\" \u001b[3mrpc.method\u001b[0m\u001b[2m=\u001b[0m\"Create\"\u001b[1m}\u001b[0m\u001b[2m:\u001b[0m \u001b[2mvirtax_cluster::proposer\u001b[0m\u001b[2m:\u001b[0m a change was not agreed \u001b[3merror\u001b[0m\u001b[2m=\u001b[0mhas to forward request to: None, None\n\u001b[2m2026-12-24T10:21:46.859517Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mopenraft::core::heartbeat::worker\u001b[0m\u001b[2m:\u001b[0m HeartbeatWorker(id=626983344707000793, target=626982245195372582) failed to send a heartbeat: Err(Elapsed(()))\n\u001b[2m2026-12-24T10:21:46.897089Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mopenraft::core::heartbeat::worker\u001b[0m\u001b[2m:\u001b[0m HeartbeatWorker(id=626983344707000793, target=626980046172116160) failed to send a heartbeat: Err(Elapsed(()))\n\u001b[2m2026-12-24T10:21:47.115309Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mopenraft::core::heartbeat::worker\u001b[0m\u001b[2m:\u001b[0m HeartbeatWorker(id=626983344707000793, target=626982245195372582) failed to send a heartbeat: Err(Elapsed(()))\n\u001b[2m2026-12-24T10:21:47.158358Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mopenraft::core::heartbeat::worker\u001b[0m\u001b[2m:\u001b[0m HeartbeatWorker(id=626983344707000793, target=626980046172116160) failed to send a heartbeat: Err(Elapsed(()))\n\u001b[2m2026-12-24T10:21:47.366209Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mopenraft::core::heartbeat::worker\u001b[0m\u001b[2m:\u001b[0m HeartbeatWorker(id=626983344707000793, target=626982245195372582) failed to send a heartbeat: Err(Elapsed(()))\n\u001b[2m2026-12-24T10:21:47.409471Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mopenraft::core::heartbeat::worker\u001b[0m\u001b[2m:\u001b[0m HeartbeatWorker(id=626983344707000793, target=626980046172116160) failed to send a heartbeat: Err(Elapsed(()))\n\u001b[2m2026-12-24T10:21:47.617384Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mopenraft::core::heartbeat::worker\u001b[0m\u001b[2m:\u001b[0m HeartbeatWorker(id=626983344707000793, target=626982245195372582) failed to send a heartbeat: Err(Elapsed(()))\n\u001b[2m2026-12-24T10:21:47.665301Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mopenraft::core::heartbeat::worker\u001b[0m\u001b[2m:\u001b[0m HeartbeatWorker(id=626983344707000793, target=626980046172116160) failed to send a heartbeat: Err(Elapsed(()))\n\u001b[2m2026-12-24T10:21:47.870181Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mopenraft::core::heartbeat::worker\u001b[0m\u001b[2m:\u001b[0m HeartbeatWorker(id=626983344707000793, target=626982245195372582) failed to send a heartbeat: Err(Elapsed(()))\n\u001b[2m2026-12-24T10:21:47.920368Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mopenraft::core::heartbeat::worker\u001b[0m\u001b[2m:\u001b[0m HeartbeatWorker(id=626983344707000793, target=626980046172116160) failed to send a heartbeat: Err(Elapsed(()))\n\u001b[2m2026-12-24T10:21:48.121633Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mopenraft::core::heartbeat::worker\u001b[0m\u001b[2m:\u001b[0m HeartbeatWorker(id=626983344707000793, target=626982245195372582) failed to send a heartbeat: Err(Elapsed(()))\n\u001b[2m2026-12-24T10:21:48.171890Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mopenraft::core::heartbeat::worker\u001b[0m\u001b[2m:\u001b[0m HeartbeatWorker(id=626983344707000793, target=626980046172116160) failed to send a heartbeat: Err(Elapsed(()))\n\u001b[2m2026-12-24T10:21:48.272421Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[1mgrpc.server\u001b[0m\u001b[1m{\u001b[0m\u001b[3motel.name\u001b[0m\u001b[2m=\u001b[0mvirtax.control.network.Network/Create \u001b[3motel.kind\u001b[0m\u001b[2m=\u001b[0m\"server\" \u001b[3mrpc.system\u001b[0m\u001b[2m=\u001b[0m\"grpc\" \u001b[3mrpc.service\u001b[0m\u001b[2m=\u001b[0m\"virtax.control.network.Network\" \u001b[3mrpc.method\u001b[0m\u001b[2m=\u001b[0m\"Create\"\u001b[1m}\u001b[0m\u001b[2m:\u001b[0m \u001b[2mvirtax_cluster::proposer\u001b[0m\u001b[2m:\u001b[0m a change was not agreed \u001b[3merror\u001b[0m\u001b[2m=\u001b[0mhas to forward request to: None, None\n\u001b[2m2026-12-24T10:21:48.373550Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mopenraft::core::heartbeat::worker\u001b[0m\u001b[2m:\u001b[0m HeartbeatWorker(id=626983344707000793, target=626982245195372582) failed to send a heartbeat: Err(Elapsed(()))\n\u001b[2m2026-12-24T10:21:48.423495Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mopenraft::core::heartbeat::worker\u001b[0m\u001b[2m:\u001b[0m HeartbeatWorker(id=626983344707000793, target=626980046172116160) failed to send a heartbeat: Err(Elapsed(()))\n\u001b[2m2026-12-24T10:21:48.625056Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mopenraft::core::heartbeat::worker\u001b[0m\u001b[2m:\u001b[0m HeartbeatWorker(id=626983344707000793, target=626982245195372582) failed to send a heartbeat: Err(Elapsed(()))\n\u001b[2m2026-12-24T10:21:48.675433Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mopenraft::core::heartbeat::worker\u001b[0m\u001b[2m:\u001b[0m HeartbeatWorker(id=626983344707000793, target=626980046172116160) failed to send a heartbeat: Err(Elapsed(()))\n\u001b[2m2026-12-24T10:21:48.877326Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mopenraft::core::heartbeat::worker\u001b[0m\u001b[2m:\u001b[0m HeartbeatWorker(id=626983344707000793, target=626982245195372582) failed to send a heartbeat: Err(Elapsed(()))\n\u001b[2m2026-12-24T10:21:48.927332Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mopenraft::core::heartbeat::worker\u001b[0m\u001b[2m:\u001b[0m HeartbeatWorker(id=626983344707000793, target=626980046172116160) failed to send a heartbeat: Err(Elapsed(()))\n\u001b[2m2026-12-24T10:21:49.138219Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mopenraft::core::heartbeat::worker\u001b[0m\u001b[2m:\u001b[0m HeartbeatWorker(id=626983344707000793, target=626982245195372582) failed to send a heartbeat: Err(Elapsed(()))\n\u001b[2m2026-12-24T10:21:49.205101Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mopenraft::core::heartbeat::worker\u001b[0m\u001b[2m:\u001b[0m HeartbeatWorker(id=626983344707000793, target=626980046172116160) failed to send a heartbeat: Ok(Err(Unreachable(Unreachable { source: BoxedErrorSource { inner: virtax_cluster::raft::network::Failed: code: 'Unknown error', message: \"transport error\", source: tonic::transport::Error(Transport, hyper::Error(Io, Kind(ConnectionReset))) } })))\n\u001b[2m2026-12-24T10:21:49.232107Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mopenraft::core::heartbeat::worker\u001b[0m\u001b[2m:\u001b[0m HeartbeatWorker(id=626983344707000793, target=626980046172116160) failed to send a heartbeat: Ok(Err(Unreachable(Unreachable { source: BoxedErrorSource { inner: virtax_cluster::raft::network::Failed: code: 'The service is currently unavailable', message: \"tcp connect error\", source: tonic::transport::Error(Transport, ConnectError(ConnectError(\"tcp connect error\", 10.200.0.1:7402, Os { code: 111, kind: ConnectionRefused, message: \"Connection refused\" }))) } })))\n\u001b[2m2026-12-24T10:21:49.480222Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mopenraft::core::heartbeat::worker\u001b[0m\u001b[2m:\u001b[0m HeartbeatWorker(id=626983344707000793, target=626982245195372582) failed to send a heartbeat: Err(Elapsed(()))\n\u001b[2m2026-12-24T10:21:49.669263Z\u001b[0m \u001b[33m WARN\u001b[0m \u001b[2mopenraft::core::heartbeat::worker\u001b[0m\u001b[2m:\u001b[0m HeartbeatWorker(id=626983344707000793, target=626982245195372582) failed to send a heartbeat: Ok(Err(Unreachable(Unreachable { source: BoxedErrorSource { inner: virtax_cluster::raft::network::Failed: code: 'Unknown error', message: \"transport error\", source: tonic::transport::Error(Transport, hyper::Error(Io, Kind(ConnectionReset))) } })))\n\u001b[2m2026-12-24T10:22:09.587123Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mvirtax_control::sizes\u001b[0m\u001b[2m:\u001b[0m sizes \u001b[3mallocated_in_arenas_bytes\u001b[0m\u001b[2m=\u001b[0m8672016 \u001b[3mallocated_mapped_bytes\u001b[0m\u001b[2m=\u001b[0m26779648 \u001b[3mallocated_free_bytes\u001b[0m\u001b[2m=\u001b[0m871664 \u001b[3mstate_rows\u001b[0m\u001b[2m=\u001b[0m3569 \u001b[3mstate_bytes\u001b[0m\u001b[2m=\u001b[0m152408 \u001b[3mstate_versions\u001b[0m\u001b[2m=\u001b[0m2 \u001b[3mevents_kept\u001b[0m\u001b[2m=\u001b[0m1778 \u001b[3mrows_store_buffers_bytes\u001b[0m\u001b[2m=\u001b[0m930280 \u001b[3mrows_store_journal_bytes\u001b[0m\u001b[2m=\u001b[0m706898 \u001b[3mlog_buffers_bytes\u001b[0m\u001b[2m=\u001b[0m387891 \u001b[3mlog_journal_bytes\u001b[0m\u001b[2m=\u001b[0m342869\n",
+    "n3": "ecovering current manifest at /var/lib/virtax/control/control/state.rows/keyspaces/14/v0\n\u001b[2m2026-12-24T10:21:46.407058Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mlsm_tree::tree\u001b[0m\u001b[2m:\u001b[0m Recovering LSM-tree at /var/lib/virtax/control/control/state.rows/keyspaces/40\n\u001b[2m2026-12-24T10:21:46.407069Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mlsm_tree::version::recovery\u001b[0m\u001b[2m:\u001b[0m Recovering current manifest at /var/lib/virtax/control/control/state.rows/keyspaces/40/v0\n\u001b[2m2026-12-24T10:21:46.407154Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mlsm_tree::tree\u001b[0m\u001b[2m:\u001b[0m Recovering LSM-tree at /var/lib/virtax/control/control/state.rows/keyspaces/8\n\u001b[2m2026-12-24T10:21:46.407163Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mlsm_tree::version::recovery\u001b[0m\u001b[2m:\u001b[0m Recovering current manifest at /var/lib/virtax/control/control/state.rows/keyspaces/8/v0\n\u001b[2m2026-12-24T10:21:46.407278Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mlsm_tree::tree\u001b[0m\u001b[2m:\u001b[0m Recovering LSM-tree at /var/lib/virtax/control/control/state.rows/keyspaces/18\n\u001b[2m2026-12-24T10:21:46.407284Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mlsm_tree::version::recovery\u001b[0m\u001b[2m:\u001b[0m Recovering current manifest at /var/lib/virtax/control/control/state.rows/keyspaces/18/v0\n\u001b[2m2026-12-24T10:21:46.407367Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mlsm_tree::tree\u001b[0m\u001b[2m:\u001b[0m Recovering LSM-tree at /var/lib/virtax/control/control/state.rows/keyspaces/38\n\u001b[2m2026-12-24T10:21:46.407373Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mlsm_tree::version::recovery\u001b[0m\u001b[2m:\u001b[0m Recovering current manifest at /var/lib/virtax/control/control/state.rows/keyspaces/38/v0\n\u001b[2m2026-12-24T10:21:46.407456Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mlsm_tree::tree\u001b[0m\u001b[2m:\u001b[0m Recovering LSM-tree at /var/lib/virtax/control/control/state.rows/keyspaces/51\n\u001b[2m2026-12-24T10:21:46.407462Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mlsm_tree::version::recovery\u001b[0m\u001b[2m:\u001b[0m Recovering current manifest at /var/lib/virtax/control/control/state.rows/keyspaces/51/v0\n\u001b[2m2026-12-24T10:21:46.627383Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mvirtax_cluster::raft::machine\u001b[0m\u001b[2m:\u001b[0m the state is brought from where it was kept to what was applied \u001b[3mfrom\u001b[0m\u001b[2m=\u001b[0m1781 \u001b[3mto\u001b[0m\u001b[2m=\u001b[0m1783 \u001b[3mreplayed\u001b[0m\u001b[2m=\u001b[0m3\n\u001b[2m2026-12-24T10:21:46.734399Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mopenraft::storage::helper\u001b[0m\u001b[2m:\u001b[0m get_initial_state: vote: <T2-N626983344707000793:Q>, last_purged_log_id: None, last_applied: T2-N626983344707000793.1783, committed: T2-N626983344707000793.1783, last_log_id: T2-N626983344707000793.1784\n\u001b[2m2026-12-24T10:21:46.746143Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mopenraft::storage::helper\u001b[0m\u001b[2m:\u001b[0m load membership from log: [1784..1785)\n\u001b[2m2026-12-24T10:21:46.747505Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mopenraft::storage::helper\u001b[0m\u001b[2m:\u001b[0m load key log ids from (None,T2-N626983344707000793.1784]\n\u001b[2m2026-12-24T10:21:49.301148Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mopenraft::engine::engine_impl\u001b[0m\u001b[2m:\u001b[0m startup begin: state: RaftState { vote: Leased { data: Vote { leader_id: LeaderId { term: 2, node_id: 626983344707000793 }, committed: true }, last_update: Some(TokioInstant(Instant { tv_sec: 4, tv_nsec: 609639788 })), lease: 0ns, lease_enabled: true }, log_ids: LogIdList { purged: None, key_log_ids: [LogId { leader_id: LeaderId { term: 0, node_id: 626983344707000793 }, index: 0 }, LogId { leader_id: LeaderId { term: 2, node_id: 626983344707000793 }, index: 1784 }] }, membership_state: MembershipState { committed: StoredMembership { log_id: Some(LogId { leader_id: LeaderId { term: 0, node_id: 626983344707000793 }, index: 0 }), membership: Membership { configs: [{626980046172116160, 626982245195372582, 626983344707000793}], nodes: {626980046172116160: BasicNode { addr: \"10.200.0.1\" }, 626982245195372582: BasicNode { addr: \"10.200.0.3\" }, 626983344707000793: BasicNode { addr: \"10.200.0.2\" }} } }, effective: StoredMembership { log_id: Some(LogId { leader_id: LeaderId { term: 0, node_id: 626983344707000793 }, index: 0 }), membership: Membership { configs: [{626980046172116160, 626982245195372582, 626983344707000793}], nodes: {626980046172116160: BasicNode { addr: \"10.200.0.1\" }, 626982245195372582: BasicNode { addr: \"10.200.0.3\" }, 626983344707000793: BasicNode { addr: \"10.200.0.2\" }} } } }, snapshot_meta: SnapshotMeta { last_log_id: Some(LogId { leader_id: LeaderId { term: 2, node_id: 626983344707000793 }, index: 1783 }), last_membership: StoredMembership { log_id: Some(LogId { leader_id: LeaderId { term: 0, node_id: 626983344707000793 }, index: 0 }), membership: Membership { configs: [{626980046172116160, 626982245195372582, 626983344707000793}], nodes: {626980046172116160: BasicNode { addr: \"10.200.0.1\" }, 626982245195372582: BasicNode { addr: \"10.200.0.3\" }, 626983344707000793: BasicNode { addr: \"10.200.0.2\" }} } } }, last_leader_contact: None, last_inflight_id: 0, server_state: Learner, io_state: IOState { building_snapshot: false, log_progress: IOProgress { accepted: Some(Log(LogIOId { committed_vote: CommittedVote { leader_id: LeaderId { term: 2, node_id: 626983344707000793 } }, log_id: None })), submitted: Some(Log(LogIOId { committed_vote: CommittedVote { leader_id: LeaderId { term: 2, node_id: 626983344707000793 } }, log_id: None })), flushed: Some(Log(LogIOId { committed_vote: CommittedVote { leader_id: LeaderId { term: 2, node_id: 626983344707000793 } }, log_id: None })), id: \"626982245195372582\", name: \"LogIO\" }, apply_progress: IOProgress { accepted: Some(LogId { leader_id: LeaderId { term: 2, node_id: 626983344707000793 }, index: 1783 }), submitted: Some(LogId { leader_id: LeaderId { term: 2, node_id: 626983344707000793 }, index: 1783 }), flushed: Some(LogId { leader_id: LeaderId { term: 2, node_id: 626983344707000793 }, index: 1783 }), id: \"626982245195372582\", name: \"Apply\" }, snapshot: IOProgress { accepted: Some(LogId { leader_id: LeaderId { term: 2, node_id: 626983344707000793 }, index: 1783 }), submitted: Some(LogId { leader_id: LeaderId { term: 2, node_id: 626983344707000793 }, index: 1783 }), flushed: Some(LogId { leader_id: LeaderId { term: 2, node_id: 626983344707000793 }, index: 1783 }), id: \"626982245195372582\", name: \"Snapshot\" }, cluster_committed: MonotonicIncrease { value: None }, purged: IOProgress { accepted: None, submitted: None, flushed: None, id: \"626982245195372582\", name: \"Purge\" } }, purge_upto: None, progress_id_gen: SharedIdGenerator { next_id: 1 } }, is_leader: false, is_campaigner: true\n\u001b[2m2026-12-24T10:21:49.314411Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mopenraft::engine::engine_impl\u001b[0m\u001b[2m:\u001b[0m startup done, id=626982245195372582, target_state: Follower\n\u001b[2m2026-12-24T10:21:49.321316Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mopenraft::core::raft_core\u001b[0m\u001b[2m:\u001b[0m received RaftMsg::Initialize: openraft::core::raft_core::RaftCore<_, _, _, _>::handle_api_msg, members: Membership { configs: [{626980046172116160, 626982245195372582, 626983344707000793}], nodes: {626980046172116160: BasicNode { addr: \"10.200.0.1\" }, 626982245195372582: BasicNode { addr: \"10.200.0.3\" }, 626983344707000793: BasicNode { addr: \"10.200.0.2\" }} }\n\u001b[2m2026-12-24T10:21:49.326782Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mopenraft::engine::engine_impl\u001b[0m\u001b[2m:\u001b[0m Engine::check_initialize(): cannot initialize: last_log_id: T2-N626983344707000793.1784, vote: <T2-N626983344707000793:Q>\n\u001b[2m2026-12-24T10:21:49.420202Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mvirtax_program\u001b[0m\u001b[2m:\u001b[0m listening \u001b[3mat\u001b[0m\u001b[2m=\u001b[0m10.200.0.3:7400\n\u001b[2m2026-12-24T10:21:49.427158Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mvirtax_program\u001b[0m\u001b[2m:\u001b[0m listening \u001b[3mat\u001b[0m\u001b[2m=\u001b[0m10.200.0.3:7401\n\u001b[2m2026-12-24T10:21:49.429768Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mvirtax_program\u001b[0m\u001b[2m:\u001b[0m listening \u001b[3mat\u001b[0m\u001b[2m=\u001b[0m10.200.0.3:7402\n\u001b[2m2026-12-24T10:22:49.435105Z\u001b[0m \u001b[32m INFO\u001b[0m \u001b[2mvirtax_control::sizes\u001b[0m\u001b[2m:\u001b[0m sizes \u001b[3mallocated_in_arenas_bytes\u001b[0m\u001b[2m=\u001b[0m6071504 \u001b[3mallocated_mapped_bytes\u001b[0m\u001b[2m=\u001b[0m25841664 \u001b[3mallocated_free_bytes\u001b[0m\u001b[2m=\u001b[0m1047344 \u001b[3mstate_rows\u001b[0m\u001b[2m=\u001b[0m3569 \u001b[3mstate_bytes\u001b[0m\u001b[2m=\u001b[0m152408 \u001b[3mstate_versions\u001b[0m\u001b[2m=\u001b[0m2 \u001b[3mevents_kept\u001b[0m\u001b[2m=\u001b[0m2 \u001b[3mrows_store_buffers_bytes\u001b[0m\u001b[2m=\u001b[0m961080 \u001b[3mrows_store_journal_bytes\u001b[0m\u001b[2m=\u001b[0m722688 \u001b[3mlog_buffers_bytes\u001b[0m\u001b[2m=\u001b[0m370368 \u001b[3mlog_journal_bytes\u001b[0m\u001b[2m=\u001b[0m302727\n"
+   }
+  },
+  {
+   "future": "KXX",
+   "moment": 1,
+   "acked": 1773,
+   "answered_after_seconds": 6.609317544,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 2,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 0,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "apart_ms": null,
+   "disk_waited_ms": {
+    "n1": 105,
+    "n2": 0,
+    "n3": 0
+   }
+  },
+  {
+   "future": "XXX",
+   "moment": 1,
+   "acked": 1773,
+   "answered_after_seconds": 6.614135394,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 2,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 0,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "apart_ms": null,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 0,
+    "n3": 0
+   }
+  }
+ ]
+}

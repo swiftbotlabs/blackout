@@ -1,0 +1,157 @@
+{
+ "run": "influxdb3-1224-111431-ee4a",
+ "case": "influxdb3",
+ "image": "docker.io/library/influxdb:3.12.4-core",
+ "servers": 1,
+ "at": "2026-12-24T11:14:31Z",
+ "virtax": {
+  "build": "f4b34be023851dd2",
+  "sdk": "0.1.19"
+ },
+ "behind": [],
+ "added": {},
+ "careless_ms": null,
+ "disks_back_seconds": null,
+ "no_writeback": true,
+ "added_after_a_cut": {},
+ "then_seconds": null,
+ "instants": [
+  {
+   "moment": 1,
+   "after": "",
+   "stalled": [],
+   "all_paused_after_ms": 27.9,
+   "all_captured_after_ms": 7.5,
+   "all_ready_after_ms": 2162.7,
+   "directions_checked": 2,
+   "orphans": []
+  },
+  {
+   "moment": 2,
+   "after": "",
+   "stalled": [],
+   "all_paused_after_ms": 27.0,
+   "all_captured_after_ms": 4.4,
+   "all_ready_after_ms": 331.2,
+   "directions_checked": 2,
+   "orphans": []
+  }
+ ],
+ "planned": 4,
+ "results": [
+  {
+   "future": "K",
+   "moment": 1,
+   "acked": 2441,
+   "answered_after_seconds": 1.712381997,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 2,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 4,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "apart_ms": null,
+   "disk_waited_ms": {
+    "n1": 0
+   }
+  },
+  {
+   "future": "K",
+   "moment": 2,
+   "acked": 2715,
+   "answered_after_seconds": 1.519947154,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 2,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 4,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "apart_ms": null,
+   "disk_waited_ms": {
+    "n1": 0
+   }
+  },
+  {
+   "future": "X",
+   "moment": 1,
+   "acked": 2441,
+   "answered_after_seconds": 0,
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 0,
+   "takes_writes": false,
+   "twice": 0,
+   "unacknowledged_but_there": 0,
+   "verdict": "no-answer",
+   "why": "Get \"http://10.200.0.1:8181/api/v3/query_sql?db=ledger&format=json&q=SELECT%20record%20FROM%20ledger\": dial tcp 10.200.0.1:8181: connect: connection refused",
+   "ended": {
+    "n1": {
+     "disk_waited_ms": 4,
+     "ended": 56,
+     "how": "exit status 1",
+     "last_words": "2026-12-24T11:18:25.724417Z  WARN influxdb3: async triggers (run_asynchronous) currently default to unlimited concurrency; in a future release the default --async-trigger-concurrency-limit will change to 8. Set --async-trigger-concurrency-limit explicitly to keep the concurrency you want across upgrades.\n2026-12-24T11:18:25.729210Z  INFO influxdb3_lib::commands::serve: query concurrency limit computed from effective parallelism max_concurrent_queries=50\n2026-12-24T11:18:25.729701Z  INFO influxdb3_lib::commands::serve: server starting node_id=n1 git_hash=4f12e593bd7f24a2df517a0cf32b126919934581 version=3.12.4 uuid=c2107281-ec8a-4f04-8ece-990cb2ef7f51 num_cpus=1 product_name=\"InfluxDB 3 Core\"\n2026-12-24T11:18:25.730303Z  INFO influxdb3_clap_blocks::object_store: Object Store db_dir=\"/var/lib/influxdb3/data\" object_store_type=\"Directory\"\n2026-12-24T11:18:25.730486Z  INFO influxdb3_lib::commands::serve: initialising parquet cache\n2026-12-24T11:18:25.731337Z  INFO influxdb3_lib::commands::serve: Creating shared query executor num_threads=1\n2026-12-24T11:18:25.733592Z  WARN executor: DedicatedExecutor dropped without calling shutdown()\n2026-12-24T11:18:25.733983Z  WARN executor: DedicatedExecutor dropped without waiting for worker termination\n2026-12-24T11:18:25.734405Z  WARN executor: DedicatedExecutor dropped without calling shutdown()\n2026-12-24T11:18:25.734435Z  WARN executor: DedicatedExecutor dropped without waiting for worker termination\n2026-12-24T11:18:25.735153Z  INFO influxdb3_cache::parquet_cache: cache request handler closed\n2026-12-24T11:18:25.735649Z  INFO influxdb3_lib: io runtime stopped\nServe command failed: failed to initialize catalog: catalog internal error: v2\u2192v3 migration failed: catalog file format error: buffer too short: expected at least 64 bytes, got 0\n"
+    }
+   },
+   "unknown_at_cut": 4,
+   "apart_ms": null,
+   "disk_waited_ms": {
+    "n1": 4
+   },
+   "servers_said": {
+    "n1": ""
+   }
+  },
+  {
+   "future": "X",
+   "moment": 2,
+   "acked": 2715,
+   "answered_after_seconds": 0,
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 0,
+   "takes_writes": false,
+   "twice": 0,
+   "unacknowledged_but_there": 0,
+   "verdict": "no-answer",
+   "why": "Get \"http://10.200.0.1:8181/api/v3/query_sql?db=ledger&format=json&q=SELECT%20record%20FROM%20ledger\": dial tcp 10.200.0.1:8181: connect: connection refused",
+   "ended": {
+    "n1": {
+     "disk_waited_ms": 0,
+     "ended": 55,
+     "how": "exit status 1",
+     "last_words": "2026-12-24T11:18:36.830929Z  WARN influxdb3: async triggers (run_asynchronous) currently default to unlimited concurrency; in a future release the default --async-trigger-concurrency-limit will change to 8. Set --async-trigger-concurrency-limit explicitly to keep the concurrency you want across upgrades.\n2026-12-24T11:18:36.834055Z  INFO influxdb3_lib::commands::serve: query concurrency limit computed from effective parallelism max_concurrent_queries=50\n2026-12-24T11:18:36.834690Z  INFO influxdb3_lib::commands::serve: server starting node_id=n1 git_hash=4f12e593bd7f24a2df517a0cf32b126919934581 version=3.12.4 uuid=ee334d17-26c9-4a84-8595-a5149a01022a num_cpus=1 product_name=\"InfluxDB 3 Core\"\n2026-12-24T11:18:36.835153Z  INFO influxdb3_clap_blocks::object_store: Object Store db_dir=\"/var/lib/influxdb3/data\" object_store_type=\"Directory\"\n2026-12-24T11:18:36.835753Z  INFO influxdb3_lib::commands::serve: initialising parquet cache\n2026-12-24T11:18:36.836097Z  INFO influxdb3_lib::commands::serve: Creating shared query executor num_threads=1\n2026-12-24T11:18:36.837974Z  WARN executor: DedicatedExecutor dropped without calling shutdown()\n2026-12-24T11:18:36.838693Z  WARN executor: DedicatedExecutor dropped without waiting for worker termination\n2026-12-24T11:18:36.839163Z  WARN executor: DedicatedExecutor dropped without calling shutdown()\n2026-12-24T11:18:36.839281Z  WARN executor: DedicatedExecutor dropped without waiting for worker termination\n2026-12-24T11:18:36.839765Z  INFO influxdb3_cache::parquet_cache: cache request handler closed\n2026-12-24T11:18:36.844596Z  INFO influxdb3_lib: io runtime stopped\nServe command failed: failed to initialize catalog: catalog internal error: v2\u2192v3 migration failed: catalog file format error: buffer too short: expected at least 64 bytes, got 0\n"
+    }
+   },
+   "unknown_at_cut": 4,
+   "apart_ms": null,
+   "disk_waited_ms": {
+    "n1": 0
+   },
+   "servers_said": {
+    "n1": ""
+   }
+  }
+ ]
+}

@@ -1,0 +1,4 @@
+n1: 8 of 8 connections are in the fork too, with the same ports and the same socket in the kernel; 0 opened since, 0 reset, 0 with data that the other end has not confirmed; in the last 8 seconds 100 segments came in and 90 went out
+n2: 9 of 9 connections are in the fork too, with the same ports and the same socket in the kernel; 0 opened since, 0 reset, 0 with data that the other end has not confirmed; in the last 8 seconds 106 segments came in and 91 went out
+n3: 8 of 8 connections are in the fork too, with the same ports and the same socket in the kernel; 0 opened since, 0 reset, 0 with data that the other end has not confirmed; in the last 8 seconds 103 segments came in and 125 went out
+client: 1 of 1 connections are in the fork too, with the same ports and the same socket in the kernel; 0 opened since, 0 reset, 0 with data that the other end has not confirmed; in the last 8 seconds 7 segments came in and 10 went out
