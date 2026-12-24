@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"crypto/rand"
 	"encoding/binary"
 	"encoding/hex"
@@ -37,7 +38,10 @@ const (
 
 	lookEvery  = 20 * time.Millisecond
 	greetEvery = 250 * time.Millisecond
-	fresh      = 2 * time.Second // for so long after it got its address, a machine says hello at every look
+	// For so long after it got its address, a machine says hello at every look, and keeps what its programs send to a
+	// peer it has not met yet. After that a peer that is not there has lost power.
+	fresh = 2 * time.Second
+	keeps = 64 // packets for one peer
 )
 
 // A mark is eight random bytes and the time in nanoseconds. A fork starts with its source's random state, so until the
@@ -73,6 +77,7 @@ type overlay struct {
 	outer   map[netip.Addr]netip.Addr // overlay address -> virtax address
 	inner   map[netip.Addr]netip.Addr // virtax address -> overlay address
 	blocked map[netip.Addr]bool
+	waiting map[netip.Addr][][]byte // for peers not met yet
 	dirs    map[netip.Addr]*direction
 	asleep  map[netip.Addr]direction     // dirs as they were when this machine was frozen
 	slept   time.Time                    // when that was, to within a look
@@ -93,7 +98,7 @@ func newOverlay(self string, block int, forked func()) (*overlay, error) {
 		return nil, err
 	}
 	o := &overlay{tun: tun, udp: udp, self: addr, block: block, here: virtaxAddress, forked: forked, outer: map[netip.Addr]netip.Addr{},
-		inner: map[netip.Addr]netip.Addr{}, blocked: map[netip.Addr]bool{}, dirs: map[netip.Addr]*direction{}}
+		inner: map[netip.Addr]netip.Addr{}, blocked: map[netip.Addr]bool{}, waiting: map[netip.Addr][][]byte{}, dirs: map[netip.Addr]*direction{}}
 	go o.out()
 	go o.in()
 	go o.attend()
@@ -131,6 +136,7 @@ func (o *overlay) look() {
 	o.at, o.since = now, time.Now()
 	clear(o.outer)
 	clear(o.inner)
+	clear(o.waiting)
 	if fork {
 		o.slept, o.apart, o.asleep = o.looked, map[netip.Addr]time.Duration{}, map[netip.Addr]direction{}
 		for peer, d := range o.dirs {
@@ -210,6 +216,12 @@ func (o *overlay) meet(from, who netip.Addr) {
 		if _, before := o.apart[who]; o.asleep != nil && !before {
 			o.apart[who] = time.Since(o.slept)
 		}
+		if time.Since(o.since) < fresh {
+			for _, packet := range o.waiting[who] {
+				o.send(who, packet)
+			}
+		}
+		delete(o.waiting, who)
 	}
 	o.mu.Unlock()
 	if news {
@@ -238,32 +250,38 @@ func (o *overlay) dir(peer netip.Addr) *direction {
 }
 
 func (o *overlay) out() {
-	buf := make([]byte, header+65536)
+	buf := make([]byte, 65536)
 	for {
-		n, err := o.tun.Read(buf[header:])
+		n, err := o.tun.Read(buf)
 		if err != nil {
 			fail("reading the overlay device: " + err.Error())
 		}
-		if n < 20 || buf[header]>>4 != 4 {
+		if n < 20 || buf[0]>>4 != 4 {
 			continue
 		}
-		to := netip.AddrFrom4([4]byte(buf[header+16 : header+20]))
+		to := netip.AddrFrom4([4]byte(buf[16:20]))
 		o.mu.Lock()
-		dst, known := o.outer[to]
-		if !known || o.blocked[to] {
-			o.mu.Unlock()
-			continue
+		if _, met := o.outer[to]; met {
+			o.send(to, buf[:n])
+		} else if time.Since(o.since) < fresh && len(o.waiting[to]) < keeps {
+			o.waiting[to] = append(o.waiting[to], bytes.Clone(buf[:n]))
 		}
-		d, m := o.dir(to), newMark()
-		d.tx++
-		d.marks[d.tx%remembers] = m
-		buf[0] = kindData
-		binary.BigEndian.PutUint64(buf[1:], d.tx)
-		copy(buf[9:], m[:])
-		// Under the lock, so that numbers leave in order: a packet the receiver has means every lower number was sent too.
-		o.udp.WriteToUDPAddrPort(buf[:header+n], netip.AddrPortFrom(dst, port))
 		o.mu.Unlock()
 	}
+}
+
+// send is called with the lock held, so that numbers leave in order: a packet the receiver has means that every lower
+// number was sent too.
+func (o *overlay) send(to netip.Addr, packet []byte) {
+	if o.blocked[to] {
+		return
+	}
+	d, m := o.dir(to), newMark()
+	d.tx++
+	d.marks[d.tx%remembers] = m
+	framed := binary.BigEndian.AppendUint64([]byte{kindData}, d.tx)
+	framed = append(append(framed, m[:]...), packet...)
+	o.udp.WriteToUDPAddrPort(framed, netip.AddrPortFrom(o.outer[to], port))
 }
 
 func (o *overlay) in() {

@@ -41,7 +41,7 @@ func bare(t *testing.T, self, here string) *overlay {
 	}
 	t.Cleanup(func() { udp.Close() })
 	o := &overlay{udp: udp, self: peer(self), block: 28, forked: func() {}, outer: map[netip.Addr]netip.Addr{},
-		inner: map[netip.Addr]netip.Addr{}, blocked: map[netip.Addr]bool{}, dirs: map[netip.Addr]*direction{}}
+		inner: map[netip.Addr]netip.Addr{}, blocked: map[netip.Addr]bool{}, waiting: map[netip.Addr][][]byte{}, dirs: map[netip.Addr]*direction{}}
 	o.moveTo(here)
 	return o
 }
@@ -135,5 +135,22 @@ func TestNeighbours(t *testing.T) {
 	all := o.neighbours()
 	if len(all) != 15 || all[0] != peer("10.96.0.16") || all[14] != peer("10.96.0.31") {
 		t.Errorf("got %v", all)
+	}
+}
+
+// What a program sends in the moment before its machine met the peer again is kept, and not for longer.
+func TestPacketsWaitForAPeer(t *testing.T) {
+	o, n2 := bare(t, "10.200.0.1", "10.96.0.1"), peer("10.200.0.2")
+	o.waiting[n2] = [][]byte{packet("10.200.0.1", "10.200.0.2"), packet("10.200.0.1", "10.200.0.2")}
+	o.meet(peer("10.96.0.2"), n2)
+	if o.dir(n2).tx != 2 || len(o.waiting[n2]) != 0 {
+		t.Errorf("sent %d, %d still wait", o.dir(n2).tx, len(o.waiting[n2]))
+	}
+	o.moveTo("10.97.0.1")
+	o.waiting[n2] = [][]byte{packet("10.200.0.1", "10.200.0.2")}
+	o.since = o.since.Add(-fresh)
+	o.meet(peer("10.97.0.2"), n2)
+	if o.dir(n2).tx != 2 || len(o.waiting[n2]) != 0 {
+		t.Error("a packet waited for a server that had lost power")
 	}
 }
