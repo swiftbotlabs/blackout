@@ -44,11 +44,12 @@ class Case:
         return f"{SUBNET}.{100 if node == CLIENT else int(node[1:])}"
 
     def fill(self, text: str, node: str) -> str:
-        """Puts a server's own words in: {name}, {ip}, and {each:...} for one entry per server, joined by commas."""
+        """Puts a server's own words in: {name}, {ip}, {id}, which is 2 for n2, and {each:...} for one entry per server,
+        joined by commas."""
         def each(found: re.Match[str]) -> str:
             return ",".join(self.fill(found[1].replace("<", "{").replace(">", "}"), n) for n in self.nodes)
         text = re.sub(r"\{each:([^{}]*)\}", each, text)
-        return text.replace("{name}", node).replace("{ip}", self.inner(node))
+        return text.replace("{name}", node).replace("{ip}", self.inner(node)).replace("{id}", node.removeprefix("n"))
 
 
 def load(path: str | Path, add: dict[str, Path] | None = None, made: bool = False) -> Case:

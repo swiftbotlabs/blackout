@@ -1,0 +1,34 @@
+# Three Kafka brokers, which are its controllers too, and a topic with three copies. A write counts once two of them have
+# it (acks=all, min.insync.replicas=2). When it reaches a disk is left to the kernel, as Kafka recommends:
+# https://kafka.apache.org/44/operations/hardware-and-os/#application-vs-os-flush-management
+name = "kafka"
+
+[database]
+image = "docker.io/apache/kafka:4.4.0"
+servers = 3
+memory_mb = 768
+command = ["sh", "-c", """
+cd /opt/kafka/bin && export KAFKA_HEAP_OPTS='-Xms256m -Xmx256m'
+./kafka-storage.sh format --ignore-formatted --cluster-id MkU3OEVBNTcwNTJENDM2Qk --config /blackout/kafka.properties &&
+exec ./kafka-server-start.sh /blackout/kafka.properties
+"""]
+
+[database.files]
+"/blackout/kafka.properties" = """
+process.roles=broker,controller
+node.id={id}
+controller.quorum.voters={each:<id>@<ip>:9093}
+listeners=PLAINTEXT://{ip}:9092,CONTROLLER://{ip}:9093
+listener.security.protocol.map=PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT
+inter.broker.listener.name=PLAINTEXT
+controller.listener.names=CONTROLLER
+log.dirs=/var/lib/kafka/data
+"""
+
+[client]
+driver = "kafka"
+url = "{ip}:9092"
+
+[freeze]
+after_seconds = 60
+answer_within_seconds = 120

@@ -50,6 +50,8 @@ func newDriver(cfg loadConfig) driver {
 		return &natsDriver{names: cfg.Names, servers: cfg.Servers}
 	case "http":
 		return newHTTPDriver(cfg.Servers, cfg.Calls)
+	case "kafka":
+		return &kafkaDriver{names: cfg.Names, servers: cfg.Servers}
 	case "virtax":
 		return &virtaxDriver{names: cfg.Names, servers: cfg.Servers}
 	}
