@@ -221,19 +221,27 @@ class Lab:
             return node, await self.v.disk.copy(boot, labels=self.labels, wait=True)
         self.earlier = dict(await asyncio.gather(*(one(n) for n in self.case.nodes)))
 
-    async def future(self, points: dict[str, virtax.Point], word: str) -> Running:
-        """One future: a server marked K is a fork with its memory, one marked X boots from what its disk held, and one
-        marked B from what it had held some seconds before."""
-        network = await self.network(word)
+    async def future(self, points: dict[str, virtax.Point], word: str, network: virtax.Network) -> tuple[Running, asyncio.Task[dict[str, virtax.Placed]]]:
+        """One future: the machines that kept running, and the ones that lost power, which take their time to boot. A server
+        marked K is a fork with its memory, as the client is; one marked X boots from what its disk held, and one marked B
+        from what it had held some seconds before."""
+        fate = dict(zip(self.case.nodes, word)) | {CLIENT: "K"}
 
-        async def one(node: str, point: virtax.Point) -> tuple[str, virtax.Placed]:
-            fate = "K" if node == CLIENT else word[int(node[1:]) - 1]
-            boot = self.earlier[node] if fate == "B" else next(d.disk for d in point.disks if d.name == "boot")
-            disk = await self.v.disk.copy(boot, labels=self.labels, wait=True)
-            if fate != "K":
-                return node, await self.machine(virtax.FromOci(disk=disk), f"{word}-{node}", [self.net(network)], **self.settings(node))
-            return node, await self.machine(virtax.FromPoint(point=point.id, disk=disk), f"{word}-{node}", [self.net(network)])
-        return Running(network.id, dict(await asyncio.gather(*(one(n, p) for n, p in points.items()))))
+        async def one(node: str) -> tuple[str, virtax.Placed]:
+            held = self.earlier[node] if fate[node] == "B" else next(d.disk for d in points[node].disks if d.name == "boot")
+            disk = await self.v.disk.copy(held, labels=self.labels, wait=True)
+            if fate[node] == "K":
+                return node, await self.machine(virtax.FromPoint(point=points[node].id, disk=disk), f"{word}-{node}", [self.net(network)])
+            return node, await self.machine(virtax.FromOci(disk=disk), f"{word}-{node}", [self.net(network)], **self.settings(node))
+
+        async def those(wanted: bool) -> dict[str, virtax.Placed]:
+            return dict(await asyncio.gather(*(one(n) for n in points if (fate[n] == "K") == wanted)))
+        back = asyncio.create_task(those(False))
+        try:
+            return Running(network.id, await those(True)), back
+        except BaseException:
+            back.cancel()
+            raise
 
     async def crossings(self, cluster: Running, remember: list[str]) -> tuple[list[dict[str, Any]], int]:
         """Checks the cut among the machines that kept their memory: every packet one had received must be one the
@@ -257,12 +265,13 @@ class Lab:
 
     # Cleaning up
 
-    async def drop(self, cluster: Running) -> None:
+    async def drop(self, network: virtax.NetworkId) -> None:
+        """Removes a network and every machine on it, also those of a future that broke off halfway."""
         async def one(m: virtax.Placed) -> None:
             await self.v.machine.stop(m, force=True, wait=True)
             await self.v.machine.remove(m, disks="all")
-        await asyncio.gather(*(one(m) for m in cluster.machines.values()))
-        await self.v.network.remove(cluster.network)
+        await asyncio.gather(*(one(m) for m in await self.v.machine.list(network=network)))
+        await self.v.network.remove(network)
 
     async def sweep(self) -> None:
         await sweep(self.v, self.run, self.say)

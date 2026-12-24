@@ -52,21 +52,34 @@ async def warm(lab: Lab, case: Case, source) -> None:
 
 async def live(lab: Lab, case: Case, points, word: str, keep: bool) -> dict:
     """Lives through one future and judges it by the ledger of its own client."""
+    network = await lab.network(word)
+    try:
+        return await lived(lab, case, points, word, network)
+    finally:
+        if not keep:
+            await lab.drop(network.id)
+
+
+async def lived(lab: Lab, case: Case, points, word: str, network) -> dict:
     t0 = time.monotonic()
-    cluster = await lab.future(points, word)
-    started = time.monotonic() - t0
-    remember = [n for n, c in zip(case.nodes, word) if c == "K"] + [CLIENT]
-    wrong, checked = await lab.crossings(cluster, remember)
-    at_cut = await lab.ask(cluster.machines[CLIENT], "load", "stop")
-    await asyncio.gather(*(lab.ask(cluster.machines[n], "node", "stall", False) for n in lab.stalled if n in remember))
-    await lab.connect(cluster)
+    cluster, back = await lab.future(points, word, network)
+    try:
+        started = time.monotonic() - t0
+        kept = [n for n, c in zip(case.nodes, word) if c == "K"]
+        wrong, checked = await lab.crossings(cluster, [*kept, CLIENT])
+        at_cut = await lab.ask(cluster.machines[CLIENT], "load", "stop")
+        await asyncio.gather(*(lab.ask(cluster.machines[n], "node", "stall", False) for n in lab.stalled if n in kept))
+        await lab.connect(cluster)  # the servers that kept running go on together
+        cluster.machines |= await back  # and those that lost power come back when they have booted
+        away = time.monotonic() - t0
+        await lab.connect(cluster)
+    finally:
+        back.cancel()
     verdict = await lab.ask(cluster.machines[CLIENT], "load", "check",
                             {"seconds": case.answer_within, "settle": case.settle_seconds})
     servers = await lab.servers(cluster)
-    if not keep:
-        await lab.drop(cluster)
     result = {"future": word, **verdict, "ended": {n: s for n, s in servers.items() if s["ended"]}, "unknown_at_cut": at_cut["unknown"],
-              "started_seconds": round(started, 2), "orphans": wrong, "directions_checked": checked}
+              "forked_seconds": round(started, 2), "all_back_seconds": round(away, 2), "orphans": wrong, "directions_checked": checked}
     if report.outcome(result) != "kept":  # the first thing to ask is what the servers said
         result["servers_said"] = {n: s.get("says", "") for n, s in servers.items()}
     say(report.line(result))
@@ -101,7 +114,7 @@ async def run(args) -> int:
             before = await lab.ask(source.machines[CLIENT], "load", "state")
             points, times = await lab.freeze(source, gap_ms=args.careless)
             say(f"frozen: all paused after {times.get('all_paused_after_ms', 0):.0f} ms; {before['acked']} writes acknowledged just before")
-            await lab.drop(source)
+            await lab.drop(source.network)
             done = {"case": case.name, "image": case.image, "servers": case.servers, "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                     "virtax": {"build": (await client.cluster.version()).build, "sdk": virtax.__version__},
                     "behind": list(case.behind), "stalled": lab.stalled, "careless_ms": args.careless,
