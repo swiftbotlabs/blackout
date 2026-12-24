@@ -1,0 +1,147 @@
+diff --git a/worker/storage/src/engine/layer.rs b/worker/storage/src/engine/layer.rs
+--- a/worker/storage/src/engine/layer.rs
++++ b/worker/storage/src/engine/layer.rs
+@@ -2003,18 +2003,28 @@ impl Layer {
+             // The largest of the writes that wait, at each look: a write that
+             // waits again after a grant cleared it is guarded again. The room
+             // guarded for them is the room each needs.
+-            match self.room_wanted.load(std::sync::atomic::Ordering::Acquire) {
+-                0 => self
+-                    .room_needed
+-                    .store(self.needs(writes), std::sync::atomic::Ordering::Release),
++            let (wanted, needed) = (u64::from(through) + 1, self.needs(writes));
++            let needs_more = match self.room_wanted.load(std::sync::atomic::Ordering::Acquire) {
++                0 => {
++                    self.room_needed
++                        .store(needed, std::sync::atomic::Ordering::Release);
++                    true
++                }
+                 _ => {
+                     self.room_needed
+-                        .fetch_max(self.needs(writes), std::sync::atomic::Ordering::AcqRel);
++                        .fetch_max(needed, std::sync::atomic::Ordering::AcqRel)
++                        < needed
+                 }
++            };
++            let wants_more = self
++                .room_wanted
++                .fetch_max(wanted, std::sync::atomic::Ordering::AcqRel)
++                < wanted;
++            // Only what is new wakes the others: the writes that wait would
++            // else wake each other at every look, on end and with no pause.
++            if needs_more || wants_more {
++                self.changed.notify_all();
+             }
+-            self.room_wanted
+-                .fetch_max(u64::from(through) + 1, std::sync::atomic::Ordering::AcqRel);
+-            self.changed.notify_all();
+             if said.elapsed() >= ROOM_SAID_EVERY {
+                 *said = Instant::now();
+                 tracing::warn!(layer = %self.name, waited_ms = began.elapsed().as_millis(), "a write waits for room in the pool: the worker's share of the pool is short, and the live layer holds no place for where the write would go");
+diff --git a/worker/storage/tests/engine/short_pool.rs b/worker/storage/tests/engine/short_pool.rs
+--- a/worker/storage/tests/engine/short_pool.rs
++++ b/worker/storage/tests/engine/short_pool.rs
+@@ -1450,6 +1450,103 @@ fn at_a_pool_with_no_reserve_left_writes_wait_without_spinning() {
+     model.check(&disk);
+ }
+ 
++/// As above, with several writes that wait at once, as a guest's queue has
++/// them: each looks at the log every 20 ms, and none wakes the others.
++fn writes_that_wait_together_wait_without_spinning(writers: u64) {
++    let place = short_place(32);
++    let volume = VolumeName::from("v");
++    place
++        .record
++        .put("v", 4 * DISK, &[], Some("v-0"), Some("worker-0"));
++    let source = place.worker("worker-0");
++    source.hold_cleaning(true);
++    let disk = source.warm(&volume).expect("warm");
++    let _watch = watch(
++        "writes that wait together",
++        Duration::from_secs(200),
++        &place,
++        &[(&source, "v-0")],
++    );
++    let mut model = Model::new(4 * DISK);
++    scribble(&mut model, &disk, 6, 50);
++    disk.flush().expect("a flush");
++    settle(&source);
++    fill_to(&place, 0);
++    let (tell, told) = std::sync::mpsc::channel();
++    let writing: Vec<_> = (0..writers)
++        .map(|writer| {
++            let (disk, tell) = (Arc::clone(&disk), tell.clone());
++            thread::spawn(move || {
++                let own = std::fs::read_link("/proc/thread-self").expect("a thread");
++                tell.send(Path::new("/proc").join(own)).expect("told");
++                for round in 0..16 / writers {
++                    disk.write(2 * writer * MIB, &pattern(round + 1, (2 * MIB) as usize))
++                        .expect("a write");
++                }
++            })
++        })
++        .collect();
++    let threads: Vec<_> = told.iter().take(writers as usize).collect();
++    // How often the writers let go of the processor of their own accord, and
++    // for how long they had it, all together.
++    let spent = || {
++        threads.iter().fold((0, Duration::ZERO), |(wakes, ran), thread| {
++            let read = |file| std::fs::read_to_string(thread.join(file)).expect("a thread's file");
++            let own: u64 = read("status")
++                .lines()
++                .find_map(|line| line.strip_prefix("voluntary_ctxt_switches:"))
++                .and_then(|count| count.trim().parse().ok())
++                .expect("a count");
++            let ns = read("schedstat")
++                .split(' ')
++                .next()
++                .and_then(|ns| ns.parse().ok())
++                .expect("a time");
++            (wakes + own, ran + Duration::from_nanos(ns))
++        })
++    };
++    let since = Instant::now();
++    while source.waiting_volumes(Duration::from_secs(1)).is_empty() {
++        assert!(
++            since.elapsed() < Duration::from_secs(30),
++            "the volume says it waits"
++        );
++        thread::sleep(Duration::from_millis(50));
++    }
++    let before = spent();
++    thread::sleep(Duration::from_secs(2));
++    let after = spent();
++    let (wakes, ran) = (after.0 - before.0, after.1 - before.1);
++    eprintln!("virtax-short-together: {writers} writes that wait woke {wakes} times in 2 s and ran {ran:?}");
++    assert!(writing.iter().all(|one| !one.is_finished()), "the writes wait");
++    hand_back(&place, usize::MAX);
++    within_a_minute("the writes once room came", &source, &["v-0"], move || {
++        for one in writing {
++            one.join().expect("the writes");
++        }
++    });
++    settle(&source);
++    assert!(
++        wakes <= 2 * 100 * writers,
++        "{writers} writes that wait woke {wakes} times in 2 s and ran {ran:?}: a look every 20 ms is 100 each"
++    );
++}
++
++#[test]
++fn one_write_waits_without_spinning() {
++    writes_that_wait_together_wait_without_spinning(1);
++}
++
++#[test]
++fn two_writes_wait_without_spinning() {
++    writes_that_wait_together_wait_without_spinning(2);
++}
++
++#[test]
++fn eight_writes_wait_without_spinning() {
++    writes_that_wait_together_wait_without_spinning(8);
++}
++
+ /// Counts the grants and loans asked of the cluster.
+ struct Asks {
+     inner: Arc<View>,

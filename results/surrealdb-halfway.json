@@ -1,0 +1,102 @@
+{
+ "run": "surrealdb-1224-220546-205d",
+ "case": "surrealdb",
+ "image": "docker.io/surrealdb/surrealdb:v4.1.5",
+ "servers": 1,
+ "at": "2026-12-24T22:05:46Z",
+ "virtax": {
+  "build": "d9ad17fef3331ffd",
+  "sdk": "0.1.20"
+ },
+ "behind": [],
+ "added": {},
+ "careless_ms": null,
+ "disks_back_seconds": null,
+ "no_writeback": true,
+ "added_after_a_cut": {},
+ "then_seconds": null,
+ "hunt": null,
+ "instants": [
+  {
+   "moment": 1,
+   "after": "",
+   "stalled": [],
+   "all_paused_after_ms": 21.9,
+   "all_stored_after_ms": 588.8,
+   "stood_still_ms": 652.0,
+   "directions_checked": 2,
+   "orphans": []
+  }
+ ],
+ "planned": 2,
+ "results": [
+  {
+   "future": "X",
+   "moment": 1,
+   "acked": 4932,
+   "answered_after_seconds": 7.349835583,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 2,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 0,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 0,
+   "alone_ms": 0,
+   "held_ms": 0,
+   "disk_waited_ms": {
+    "n1": 0
+   }
+  },
+  {
+   "future": "X",
+   "moment": 1,
+   "written": [
+    0,
+    1
+   ],
+   "acked": 4932,
+   "answered_after_seconds": 10.519062295,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 2,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 0,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 0,
+   "alone_ms": 0,
+   "held_ms": 0,
+   "disk_waited_ms": {
+    "n1": 0
+   }
+  }
+ ],
+ "halfway": [
+  {
+   "moment": 1,
+   "files": [
+    [
+     "/data/ledger.db/LOCK"
+    ]
+   ]
+  }
+ ]
+}

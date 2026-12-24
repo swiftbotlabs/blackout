@@ -18,7 +18,8 @@ type driver interface {
 	write(ctx context.Context, record string) error
 	// read returns every record and how often it is there, asked for the way that promises the most.
 	read(ctx context.Context) (map[string]int, error)
-	// copyOf returns every record that one server holds, without asking the others.
+	// copyOf returns every record that one server holds, without asking the others; nil for a server that is not one of
+	// those which the database keeps the records on.
 	copyOf(ctx context.Context, server int) (map[string]int, error)
 }
 
@@ -61,10 +62,10 @@ func newDriver(cfg loadConfig) driver {
 
 func seconds(s float64) time.Duration { return time.Duration(s * float64(time.Second)) }
 
-func record(writer, n int) string { return fmt.Sprintf("w%d-%07d", writer, n) }
+func record(writer, n int) string { return fmt.Sprintf("w%02d-%06d", writer, n) }
 
 // late is the writer that is none of the case's: it writes after the cut, to see that the cluster takes writes again.
-const late = 9
+const late = 99
 
 // The ledger is what the client knows. It is in memory only: the client is forked with its memory in every future, so
 // each future is judged by what the client knew at the instant of the cut.
@@ -106,8 +107,11 @@ func load(path string) {
 		"state": with(func(struct{}) (any, error) { return l.state(), nil }),
 		"stop":  with(func(struct{}) (any, error) { l.stop(); return l.state(), nil }),
 		"go on": with(func(struct{}) (any, error) { l.goOn(); go whenForked(l.stop); return "ok", nil }),
-		"check": with(func(within struct{ Seconds, Settle float64 }) (any, error) {
-			return l.check(d, cfg.Names, seconds(within.Seconds), seconds(within.Settle)), nil
+		"check": with(func(within struct {
+			Seconds, Settle float64
+			Hurry           bool
+		}) (any, error) {
+			return l.check(d, cfg.Names, seconds(within.Seconds), seconds(within.Settle), within.Hurry), nil
 		}),
 	})
 	go whenForked(l.stop) // each future is judged by what was confirmed before the cut
@@ -209,6 +213,7 @@ type verdict struct {
 // own says how the copy of one server compares with what the cluster as a whole answered.
 type own struct {
 	Lacks int    `json:"lacks"`
+	Newer bool   `json:"newer,omitempty"` // and yet it has the last record that was written: it is not behind, it has a hole
 	More  int    `json:"more"`
 	Why   string `json:"why,omitempty"` // it could not be read
 }
@@ -220,8 +225,9 @@ func (o own) same() bool { return o == own{} }
 //
 // A record is called lost only when it is missing from every answer of a settling time, and a server is called apart only
 // when it is so for as long as the cluster had to answer: catching up is not a fault. What counts is what the cluster
-// holds in the end, not what its first answer had, and a read that fails shows nothing at all.
-func (l *ledger) check(d driver, names []string, within, settle time.Duration) verdict {
+// holds in the end, not what its first answer had, and a read that fails shows nothing at all. In a hurry the servers get
+// no time to agree once a record is lost.
+func (l *ledger) check(d driver, names []string, within, settle time.Duration, hurry bool) verdict {
 	l.stop()
 	l.mu.Lock()
 	acked, unknown := l.acked, l.unknown
@@ -285,13 +291,19 @@ func (l *ledger) check(d driver, names []string, within, settle time.Duration) v
 			var o own
 			if try(10*time.Second, func(ctx context.Context) (err error) { mine, err = d.copyOf(ctx, i); return },
 				func(err error) { o.Why = err.Error() }) {
+				if mine == nil {
+					delete(v.Copies, name)
+					settled[name] = true
+					continue
+				}
 				o = apart(mine, there)
+				o.Newer = o.Lacks > 0 && mine[added] > 0
 			}
 			v.Copies[name] = o
 			settled[name] = o.same() && v.Writes == wrote
 			all = all && o.same()
 		}
-		if all || time.Since(start) > within {
+		if all || hurry && lost || time.Since(start) > within {
 			if answered && !v.Writes {
 				v.Why = refused
 			}

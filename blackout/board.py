@@ -22,7 +22,7 @@ def say(text: str) -> None:
 
 
 class Board:
-    """`tries` has the word and the moment of each future that will be lived through."""
+    """`tries` has the word and the moment of each future that will be run, or of several alike in one row."""
     drawing: Board | None = None  # the one that is on the terminal now
 
     def __init__(self, tries: list[tuple[str, int]], out=sys.stderr) -> None:
@@ -41,10 +41,10 @@ class Board:
         self.began.setdefault(row, time.monotonic())
         self.rows[row] = ("", doing)
 
-    def end(self, row: int, result: dict) -> None:
-        self.rows[row] = (report.outcome(result), report.told(result))
+    def end(self, row: int, results: list[dict]) -> None:
+        self.rows[row] = (report.worst(results), report.together(results))
         if not self.live:
-            say(f"{self.names[row]}  {report.told(result)}")
+            say(f"{self.names[row]}  {report.together(results)}")
 
     def line(self, row: int) -> str:
         outcome, text = self.rows[row]

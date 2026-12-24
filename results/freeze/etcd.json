@@ -1,0 +1,2462 @@
+{
+ "case": "etcd-default",
+ "writers": 8,
+ "clusters": 4,
+ "rounds": 4,
+ "times": 6,
+ "at": "2026-12-24T16:15:15Z",
+ "virtax": "f4b34be023851dd2",
+ "ways": {
+  "alone": "capture all, asked for at the same moment",
+  "early": "pause all, capture all, let go",
+  "stored": "pause all, capture all, let go when every snapshot is stored: blackout"
+ },
+ "freezes": [
+  {
+   "cluster": 1,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 2,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 3,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 4,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 4,
+   "way": "early",
+   "stood_still_ms": 377.0,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 1,
+   "way": "early",
+   "stood_still_ms": 728.1,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 3,
+   "way": "early",
+   "stood_still_ms": 857.5,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 2,
+   "way": "early",
+   "stood_still_ms": 855.5,
+   "directions_checked": 12,
+   "orphans": [
+    {
+     "from": "n2",
+     "to": "n3",
+     "received": 303
+    }
+   ]
+  },
+  {
+   "cluster": 1,
+   "way": "stored",
+   "stood_still_ms": 970.8,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 3,
+   "way": "stored",
+   "stood_still_ms": 909.0,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 4,
+   "way": "stored",
+   "stood_still_ms": 1670.3,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 2,
+   "way": "stored",
+   "stood_still_ms": 1665.6,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 2,
+   "way": "early",
+   "stood_still_ms": 414.6,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 4,
+   "way": "early",
+   "stood_still_ms": 540.6,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 1,
+   "way": "early",
+   "stood_still_ms": 770.0,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 3,
+   "way": "early",
+   "stood_still_ms": 769.8,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 2,
+   "way": "stored",
+   "stood_still_ms": 1088.4,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 4,
+   "way": "stored",
+   "stood_still_ms": 1142.9,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 1,
+   "way": "stored",
+   "stood_still_ms": 1810.7,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 3,
+   "way": "stored",
+   "stood_still_ms": 1596.6,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 2,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": [
+    {
+     "from": "n3",
+     "to": "n2",
+     "received": 419
+    }
+   ]
+  },
+  {
+   "cluster": 1,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": [
+    {
+     "from": "client",
+     "to": "n1",
+     "received": 185
+    },
+    {
+     "from": "client",
+     "to": "n2",
+     "received": 300
+    }
+   ]
+  },
+  {
+   "cluster": 4,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": [
+    {
+     "from": "n2",
+     "to": "n3",
+     "received": 247
+    }
+   ]
+  },
+  {
+   "cluster": 3,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": [
+    {
+     "from": "n3",
+     "to": "client",
+     "received": 127
+    }
+   ]
+  },
+  {
+   "cluster": 2,
+   "way": "stored",
+   "stood_still_ms": 980.4,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 4,
+   "way": "stored",
+   "stood_still_ms": 1293.8,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 3,
+   "way": "stored",
+   "stood_still_ms": 1083.2,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 1,
+   "way": "stored",
+   "stood_still_ms": 1431.1,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 4,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 3,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 2,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": [
+    {
+     "from": "n1",
+     "to": "n3",
+     "received": 307
+    },
+    {
+     "from": "n2",
+     "to": "client",
+     "received": 156
+    }
+   ]
+  },
+  {
+   "cluster": 1,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": [
+    {
+     "from": "client",
+     "to": "n2",
+     "received": 373
+    },
+    {
+     "from": "client",
+     "to": "n3",
+     "received": 292
+    }
+   ]
+  },
+  {
+   "cluster": 3,
+   "way": "early",
+   "stood_still_ms": 1066.4,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 4,
+   "way": "early",
+   "stood_still_ms": 1089.7,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 1,
+   "way": "early",
+   "stood_still_ms": 1063.2,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 2,
+   "way": "early",
+   "stood_still_ms": 1067.6,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 3,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": [
+    {
+     "from": "n2",
+     "to": "n1",
+     "received": 745
+    }
+   ]
+  },
+  {
+   "cluster": 2,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": [
+    {
+     "from": "n2",
+     "to": "n1",
+     "received": 840
+    },
+    {
+     "from": "n3",
+     "to": "n1",
+     "received": 589
+    },
+    {
+     "from": "client",
+     "to": "n1",
+     "received": 357
+    }
+   ]
+  },
+  {
+   "cluster": 1,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": [
+    {
+     "from": "n2",
+     "to": "n1",
+     "received": 607
+    }
+   ]
+  },
+  {
+   "cluster": 4,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": [
+    {
+     "from": "n1",
+     "to": "n2",
+     "received": 843
+    },
+    {
+     "from": "n3",
+     "to": "n2",
+     "received": 467
+    },
+    {
+     "from": "client",
+     "to": "n2",
+     "received": 434
+    }
+   ]
+  },
+  {
+   "cluster": 4,
+   "way": "early",
+   "stood_still_ms": 1564.7,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 3,
+   "way": "early",
+   "stood_still_ms": 922.8,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 1,
+   "way": "early",
+   "stood_still_ms": 1504.2,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 2,
+   "way": "early",
+   "stood_still_ms": 1395.0,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 4,
+   "way": "stored",
+   "stood_still_ms": 736.2,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 2,
+   "way": "stored",
+   "stood_still_ms": 1501.8,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 3,
+   "way": "stored",
+   "stood_still_ms": 1761.0,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 1,
+   "way": "stored",
+   "stood_still_ms": 1768.4,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 6,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 5,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 8,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 7,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 6,
+   "way": "early",
+   "stood_still_ms": 409.3,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 7,
+   "way": "early",
+   "stood_still_ms": 946.2,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 5,
+   "way": "early",
+   "stood_still_ms": 691.3,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 8,
+   "way": "early",
+   "stood_still_ms": 949.4,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 6,
+   "way": "stored",
+   "stood_still_ms": 951.9,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 5,
+   "way": "stored",
+   "stood_still_ms": 1448.6,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 7,
+   "way": "stored",
+   "stood_still_ms": 803.0,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 8,
+   "way": "stored",
+   "stood_still_ms": 1429.8,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 8,
+   "way": "early",
+   "stood_still_ms": 790.8,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 6,
+   "way": "early",
+   "stood_still_ms": 796.0,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 5,
+   "way": "early",
+   "stood_still_ms": 793.7,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 7,
+   "way": "early",
+   "stood_still_ms": 852.3,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 8,
+   "way": "stored",
+   "stood_still_ms": 885.4,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 6,
+   "way": "stored",
+   "stood_still_ms": 1931.0,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 5,
+   "way": "stored",
+   "stood_still_ms": 1904.8,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 7,
+   "way": "stored",
+   "stood_still_ms": 1398.4,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 6,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 5,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 7,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 8,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 6,
+   "way": "stored",
+   "stood_still_ms": 975.8,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 7,
+   "way": "stored",
+   "stood_still_ms": 746.4,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 8,
+   "way": "stored",
+   "stood_still_ms": 1010.7,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 5,
+   "way": "stored",
+   "stood_still_ms": 1355.6,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 6,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": [
+    {
+     "from": "n1",
+     "to": "n2",
+     "received": 769
+    },
+    {
+     "from": "n3",
+     "to": "n2",
+     "received": 963
+    }
+   ]
+  },
+  {
+   "cluster": 8,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": [
+    {
+     "from": "n1",
+     "to": "n2",
+     "received": 518
+    },
+    {
+     "from": "n3",
+     "to": "n2",
+     "received": 174
+    },
+    {
+     "from": "client",
+     "to": "n2",
+     "received": 375
+    },
+    {
+     "from": "client",
+     "to": "n3",
+     "received": 225
+    }
+   ]
+  },
+  {
+   "cluster": 7,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": [
+    {
+     "from": "n1",
+     "to": "client",
+     "received": 130
+    },
+    {
+     "from": "n3",
+     "to": "client",
+     "received": 410
+    }
+   ]
+  },
+  {
+   "cluster": 5,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": [
+    {
+     "from": "n2",
+     "to": "client",
+     "received": 187
+    },
+    {
+     "from": "n2",
+     "to": "n3",
+     "received": 593
+    }
+   ]
+  },
+  {
+   "cluster": 5,
+   "way": "early",
+   "stood_still_ms": 453.5,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 7,
+   "way": "early",
+   "stood_still_ms": 756.3,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 8,
+   "way": "early",
+   "stood_still_ms": 911.0,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 6,
+   "way": "early",
+   "stood_still_ms": 909.1,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 5,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 6,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 7,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 8,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": [
+    {
+     "from": "n1",
+     "to": "n2",
+     "received": 567
+    },
+    {
+     "from": "n1",
+     "to": "n3",
+     "received": 668
+    },
+    {
+     "from": "n3",
+     "to": "n2",
+     "received": 218
+    },
+    {
+     "from": "client",
+     "to": "n2",
+     "received": 429
+    }
+   ]
+  },
+  {
+   "cluster": 5,
+   "way": "early",
+   "stood_still_ms": 1061.8,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 8,
+   "way": "early",
+   "stood_still_ms": 808.3,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 6,
+   "way": "early",
+   "stood_still_ms": 778.3,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 7,
+   "way": "early",
+   "stood_still_ms": 1061.8,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 8,
+   "way": "stored",
+   "stood_still_ms": 658.0,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 6,
+   "way": "stored",
+   "stood_still_ms": 684.7,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 7,
+   "way": "stored",
+   "stood_still_ms": 1926.5,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 5,
+   "way": "stored",
+   "stood_still_ms": 1920.6,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 12,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 10,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 11,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 9,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 10,
+   "way": "early",
+   "stood_still_ms": 988.6,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 11,
+   "way": "early",
+   "stood_still_ms": 989.0,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 9,
+   "way": "early",
+   "stood_still_ms": 485.7,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 12,
+   "way": "early",
+   "stood_still_ms": 989.0,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 9,
+   "way": "stored",
+   "stood_still_ms": 700.0,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 11,
+   "way": "stored",
+   "stood_still_ms": 832.0,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 12,
+   "way": "stored",
+   "stood_still_ms": 1716.3,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 10,
+   "way": "stored",
+   "stood_still_ms": 1225.6,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 10,
+   "way": "early",
+   "stood_still_ms": 362.5,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 9,
+   "way": "early",
+   "stood_still_ms": 530.9,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 11,
+   "way": "early",
+   "stood_still_ms": 942.8,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 12,
+   "way": "early",
+   "stood_still_ms": 1058.7,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 11,
+   "way": "stored",
+   "stood_still_ms": 1528.3,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 10,
+   "way": "stored",
+   "stood_still_ms": 966.0,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 12,
+   "way": "stored",
+   "stood_still_ms": 1857.0,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 9,
+   "way": "stored",
+   "stood_still_ms": 1347.5,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 11,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 12,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 9,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 10,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": [
+    {
+     "from": "n2",
+     "to": "n3",
+     "received": 174
+    }
+   ]
+  },
+  {
+   "cluster": 12,
+   "way": "stored",
+   "stood_still_ms": 641.5,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 9,
+   "way": "stored",
+   "stood_still_ms": 1285.2,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 11,
+   "way": "stored",
+   "stood_still_ms": 1872.6,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 10,
+   "way": "stored",
+   "stood_still_ms": 1927.6,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 9,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 12,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 11,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 10,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 12,
+   "way": "early",
+   "stood_still_ms": 229.0,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 11,
+   "way": "early",
+   "stood_still_ms": 710.8,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 9,
+   "way": "early",
+   "stood_still_ms": 708.4,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 10,
+   "way": "early",
+   "stood_still_ms": 229.2,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 10,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 11,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 12,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 9,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": [
+    {
+     "from": "n3",
+     "to": "n1",
+     "received": 462
+    }
+   ]
+  },
+  {
+   "cluster": 9,
+   "way": "early",
+   "stood_still_ms": 405.7,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 11,
+   "way": "early",
+   "stood_still_ms": 1122.3,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 12,
+   "way": "early",
+   "stood_still_ms": 772.7,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 10,
+   "way": "early",
+   "stood_still_ms": 555.2,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 10,
+   "way": "stored",
+   "stood_still_ms": 971.5,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 9,
+   "way": "stored",
+   "stood_still_ms": 778.0,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 12,
+   "way": "stored",
+   "stood_still_ms": 1390.4,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 11,
+   "way": "stored",
+   "stood_still_ms": 1638.2,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 13,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 16,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 14,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 15,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 13,
+   "way": "early",
+   "stood_still_ms": 657.5,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 16,
+   "way": "early",
+   "stood_still_ms": 894.5,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 15,
+   "way": "early",
+   "stood_still_ms": 804.7,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 14,
+   "way": "early",
+   "stood_still_ms": 850.9,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 13,
+   "way": "stored",
+   "stood_still_ms": 978.4,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 16,
+   "way": "stored",
+   "stood_still_ms": 1110.9,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 15,
+   "way": "stored",
+   "stood_still_ms": 1049.9,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 14,
+   "way": "stored",
+   "stood_still_ms": 1881.7,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 15,
+   "way": "early",
+   "stood_still_ms": 623.0,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 13,
+   "way": "early",
+   "stood_still_ms": 623.1,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 14,
+   "way": "early",
+   "stood_still_ms": 398.3,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 16,
+   "way": "early",
+   "stood_still_ms": 622.9,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 15,
+   "way": "stored",
+   "stood_still_ms": 969.6,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 16,
+   "way": "stored",
+   "stood_still_ms": 962.5,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 13,
+   "way": "stored",
+   "stood_still_ms": 2147.6,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 14,
+   "way": "stored",
+   "stood_still_ms": 983.5,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 16,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": [
+    {
+     "from": "n1",
+     "to": "client",
+     "received": 84
+    },
+    {
+     "from": "n2",
+     "to": "n1",
+     "received": 553
+    }
+   ]
+  },
+  {
+   "cluster": 14,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": [
+    {
+     "from": "n1",
+     "to": "n2",
+     "received": 157
+    },
+    {
+     "from": "n3",
+     "to": "n2",
+     "received": 453
+    }
+   ]
+  },
+  {
+   "cluster": 15,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": [
+    {
+     "from": "n2",
+     "to": "client",
+     "received": 142
+    }
+   ]
+  },
+  {
+   "cluster": 13,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": [
+    {
+     "from": "n1",
+     "to": "n2",
+     "received": 660
+    }
+   ]
+  },
+  {
+   "cluster": 16,
+   "way": "stored",
+   "stood_still_ms": 806.6,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 13,
+   "way": "stored",
+   "stood_still_ms": 1642.8,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 15,
+   "way": "stored",
+   "stood_still_ms": 1633.6,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 14,
+   "way": "stored",
+   "stood_still_ms": 2007.4,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 13,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 16,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 14,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": [
+    {
+     "from": "n2",
+     "to": "client",
+     "received": 154
+    }
+   ]
+  },
+  {
+   "cluster": 15,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": [
+    {
+     "from": "n1",
+     "to": "n3",
+     "received": 544
+    },
+    {
+     "from": "n2",
+     "to": "n3",
+     "received": 252
+    }
+   ]
+  },
+  {
+   "cluster": 14,
+   "way": "early",
+   "stood_still_ms": 505.6,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 16,
+   "way": "early",
+   "stood_still_ms": 1336.6,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 13,
+   "way": "early",
+   "stood_still_ms": 1429.9,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 15,
+   "way": "early",
+   "stood_still_ms": 601.1,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 16,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": [
+    {
+     "from": "n2",
+     "to": "n1",
+     "received": 743
+    },
+    {
+     "from": "client",
+     "to": "n1",
+     "received": 213
+    }
+   ]
+  },
+  {
+   "cluster": 14,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": [
+    {
+     "from": "n2",
+     "to": "client",
+     "received": 176
+    },
+    {
+     "from": "n2",
+     "to": "n3",
+     "received": 545
+    }
+   ]
+  },
+  {
+   "cluster": 15,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": [
+    {
+     "from": "n1",
+     "to": "n3",
+     "received": 777
+    },
+    {
+     "from": "n2",
+     "to": "client",
+     "received": 242
+    }
+   ]
+  },
+  {
+   "cluster": 13,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": [
+    {
+     "from": "n1",
+     "to": "n3",
+     "received": 1173
+    },
+    {
+     "from": "n2",
+     "to": "n3",
+     "received": 642
+    },
+    {
+     "from": "client",
+     "to": "n3",
+     "received": 412
+    }
+   ]
+  },
+  {
+   "cluster": 13,
+   "way": "early",
+   "stood_still_ms": 465.5,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 14,
+   "way": "early",
+   "stood_still_ms": 711.9,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 15,
+   "way": "early",
+   "stood_still_ms": 815.8,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 16,
+   "way": "early",
+   "stood_still_ms": 921.2,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 14,
+   "way": "stored",
+   "stood_still_ms": 665.7,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 15,
+   "way": "stored",
+   "stood_still_ms": 1915.7,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 13,
+   "way": "stored",
+   "stood_still_ms": 2213.9,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 16,
+   "way": "stored",
+   "stood_still_ms": 1506.1,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 17,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 20,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 18,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 19,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 17,
+   "way": "early",
+   "stood_still_ms": 991.1,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 20,
+   "way": "early",
+   "stood_still_ms": 695.8,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 18,
+   "way": "early",
+   "stood_still_ms": 695.7,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 19,
+   "way": "early",
+   "stood_still_ms": 417.0,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 18,
+   "way": "stored",
+   "stood_still_ms": 916.6,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 20,
+   "way": "stored",
+   "stood_still_ms": 1171.7,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 17,
+   "way": "stored",
+   "stood_still_ms": 986.0,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 19,
+   "way": "stored",
+   "stood_still_ms": 1371.6,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 19,
+   "way": "early",
+   "stood_still_ms": 1022.5,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 18,
+   "way": "early",
+   "stood_still_ms": 612.2,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 20,
+   "way": "early",
+   "stood_still_ms": 612.1,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 17,
+   "way": "early",
+   "stood_still_ms": 1024.7,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 19,
+   "way": "stored",
+   "stood_still_ms": 926.1,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 20,
+   "way": "stored",
+   "stood_still_ms": 909.4,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 17,
+   "way": "stored",
+   "stood_still_ms": 1161.2,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 18,
+   "way": "stored",
+   "stood_still_ms": 1040.2,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 19,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": [
+    {
+     "from": "n2",
+     "to": "n1",
+     "received": 603
+    },
+    {
+     "from": "n3",
+     "to": "n1",
+     "received": 153
+    },
+    {
+     "from": "client",
+     "to": "n1",
+     "received": 137
+    }
+   ]
+  },
+  {
+   "cluster": 17,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": [
+    {
+     "from": "n2",
+     "to": "client",
+     "received": 148
+    }
+   ]
+  },
+  {
+   "cluster": 18,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 20,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": [
+    {
+     "from": "n1",
+     "to": "n2",
+     "received": 268
+    },
+    {
+     "from": "n3",
+     "to": "client",
+     "received": 413
+    },
+    {
+     "from": "n3",
+     "to": "n2",
+     "received": 392
+    }
+   ]
+  },
+  {
+   "cluster": 17,
+   "way": "stored",
+   "stood_still_ms": 668.5,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 20,
+   "way": "stored",
+   "stood_still_ms": 2133.9,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 18,
+   "way": "stored",
+   "stood_still_ms": 1950.2,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 19,
+   "way": "stored",
+   "stood_still_ms": 2566.4,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 18,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": [
+    {
+     "from": "n2",
+     "to": "n3",
+     "received": 189
+    }
+   ]
+  },
+  {
+   "cluster": 20,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": [
+    {
+     "from": "n1",
+     "to": "n2",
+     "received": 332
+    },
+    {
+     "from": "n3",
+     "to": "n2",
+     "received": 459
+    },
+    {
+     "from": "client",
+     "to": "n2",
+     "received": 166
+    }
+   ]
+  },
+  {
+   "cluster": 17,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 19,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": [
+    {
+     "from": "n2",
+     "to": "n1",
+     "received": 760
+    },
+    {
+     "from": "n2",
+     "to": "n3",
+     "received": 675
+    },
+    {
+     "from": "n3",
+     "to": "n1",
+     "received": 306
+    },
+    {
+     "from": "client",
+     "to": "n1",
+     "received": 207
+    }
+   ]
+  },
+  {
+   "cluster": 19,
+   "way": "early",
+   "stood_still_ms": 383.4,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 18,
+   "way": "early",
+   "stood_still_ms": 1465.7,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 17,
+   "way": "early",
+   "stood_still_ms": 1469.4,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 20,
+   "way": "early",
+   "stood_still_ms": 862.4,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 17,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 19,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": [
+    {
+     "from": "n3",
+     "to": "n2",
+     "received": 1049
+    }
+   ]
+  },
+  {
+   "cluster": 20,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 18,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": [
+    {
+     "from": "n1",
+     "to": "client",
+     "received": 211
+    }
+   ]
+  },
+  {
+   "cluster": 18,
+   "way": "early",
+   "stood_still_ms": 911.0,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 20,
+   "way": "early",
+   "stood_still_ms": 1247.6,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 19,
+   "way": "early",
+   "stood_still_ms": 1197.8,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 17,
+   "way": "early",
+   "stood_still_ms": 720.6,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 20,
+   "way": "stored",
+   "stood_still_ms": 1260.4,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 18,
+   "way": "stored",
+   "stood_still_ms": 886.5,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 19,
+   "way": "stored",
+   "stood_still_ms": 2177.3,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 17,
+   "way": "stored",
+   "stood_still_ms": 2147.0,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 22,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 23,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 21,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 24,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 22,
+   "way": "early",
+   "stood_still_ms": 919.6,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 23,
+   "way": "early",
+   "stood_still_ms": 780.0,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 21,
+   "way": "early",
+   "stood_still_ms": 892.5,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 24,
+   "way": "early",
+   "stood_still_ms": 359.5,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 21,
+   "way": "stored",
+   "stood_still_ms": 860.6,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 23,
+   "way": "stored",
+   "stood_still_ms": 761.1,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 24,
+   "way": "stored",
+   "stood_still_ms": 1906.2,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 22,
+   "way": "stored",
+   "stood_still_ms": 1341.1,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 22,
+   "way": "early",
+   "stood_still_ms": 1008.9,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 21,
+   "way": "early",
+   "stood_still_ms": 665.8,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 24,
+   "way": "early",
+   "stood_still_ms": 1029.5,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 23,
+   "way": "early",
+   "stood_still_ms": 665.6,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 21,
+   "way": "stored",
+   "stood_still_ms": 946.0,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 23,
+   "way": "stored",
+   "stood_still_ms": 1278.4,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 24,
+   "way": "stored",
+   "stood_still_ms": 777.1,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 22,
+   "way": "stored",
+   "stood_still_ms": 1655.1,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 24,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 21,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 23,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 22,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 24,
+   "way": "stored",
+   "stood_still_ms": 965.1,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 23,
+   "way": "stored",
+   "stood_still_ms": 883.2,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 22,
+   "way": "stored",
+   "stood_still_ms": 1042.7,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 21,
+   "way": "stored",
+   "stood_still_ms": 994.3,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 22,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 24,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": [
+    {
+     "from": "n1",
+     "to": "client",
+     "received": 124
+    }
+   ]
+  },
+  {
+   "cluster": 23,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": [
+    {
+     "from": "n2",
+     "to": "client",
+     "received": 132
+    }
+   ]
+  },
+  {
+   "cluster": 21,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": [
+    {
+     "from": "n1",
+     "to": "client",
+     "received": 163
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "received": 691
+    },
+    {
+     "from": "n3",
+     "to": "client",
+     "received": 483
+    },
+    {
+     "from": "n3",
+     "to": "n2",
+     "received": 695
+    },
+    {
+     "from": "client",
+     "to": "n2",
+     "received": 227
+    }
+   ]
+  },
+  {
+   "cluster": 22,
+   "way": "early",
+   "stood_still_ms": 463.0,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 23,
+   "way": "early",
+   "stood_still_ms": 660.5,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 24,
+   "way": "early",
+   "stood_still_ms": 1020.6,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 21,
+   "way": "early",
+   "stood_still_ms": 660.6,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 22,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 23,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 21,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 24,
+   "way": "alone",
+   "stood_still_ms": null,
+   "directions_checked": 12,
+   "orphans": [
+    {
+     "from": "n1",
+     "to": "n2",
+     "received": 776
+    },
+    {
+     "from": "n3",
+     "to": "n2",
+     "received": 274
+    }
+   ]
+  },
+  {
+   "cluster": 21,
+   "way": "early",
+   "stood_still_ms": 970.0,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 22,
+   "way": "early",
+   "stood_still_ms": 409.6,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 23,
+   "way": "early",
+   "stood_still_ms": 1408.9,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 24,
+   "way": "early",
+   "stood_still_ms": 1092.8,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 24,
+   "way": "stored",
+   "stood_still_ms": 1319.3,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 22,
+   "way": "stored",
+   "stood_still_ms": 968.7,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 23,
+   "way": "stored",
+   "stood_still_ms": 2419.6,
+   "directions_checked": 12,
+   "orphans": []
+  },
+  {
+   "cluster": 21,
+   "way": "stored",
+   "stood_still_ms": 924.5,
+   "directions_checked": 12,
+   "orphans": []
+  }
+ ]
+}

@@ -11,15 +11,17 @@ import (
 )
 
 func TestRecordsAreFoundInPlainTextAndInBase64(t *testing.T) {
-	coded := base64.StdEncoding.EncodeToString([]byte(record(1, 2)))
-	got := named([]byte(`{"kvs": [{"key": "` + coded + `"}, {"key": "cmVhZHk="}], "names": ["` + record(0, 7) + `", "` + record(0, 7) + `"]}`))
-	if len(got) != 2 || got[record(1, 2)] != 1 || got[record(0, 7)] != 2 {
-		t.Fatalf("got %v", got)
+	for _, r := range []string{record(0, 7), record(63, 999999), record(late, 1)} {
+		coded := base64.StdEncoding.EncodeToString([]byte(r))
+		got := named([]byte(`{"kvs": [{"key": "` + coded + `"}, {"key": "cmVhZHk="}], "names": ["` + r + `", "` + r + `"]}`))
+		if len(got) != 1 || got[r] != 3 {
+			t.Errorf("%s: got %v", r, got)
+		}
 	}
 }
 
 func TestNumbersAreJSON(t *testing.T) {
-	for r, want := range map[string]string{record(2, 13): "20000013", record(0, 7): "7", record(0, 0): "0"} {
+	for r, want := range map[string]string{record(2, 13): "2000013", record(0, 7): "7", record(0, 0): "0"} {
 		if got := number(r); got != want {
 			t.Errorf("%s: got %s, want %s", r, got, want)
 		}
@@ -48,7 +50,7 @@ func TestARefusalGoesToAnotherServerNextTime(t *testing.T) {
 			t.Fatalf("write %d: %v", n, err)
 		}
 	}
-	if want := `PUT /p/w3-0000005?wait=true {"id": 30000005, "k": "dzMtMDAwMDAwNQ=="}`; len(asked) != 4 || asked[3] != want {
+	if want := `PUT /p/w03-000005?wait=true {"id": 3000005, "k": "dzAzLTAwMDAwNQ=="}`; len(asked) != 4 || asked[3] != want {
 		t.Fatalf("asked %q", asked)
 	}
 }

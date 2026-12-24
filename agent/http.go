@@ -47,7 +47,7 @@ func newHTTPDriver(servers []string, calls httpCalls) *httpDriver {
 	return d
 }
 
-var web = &http.Client{Transport: &http.Transport{MaxIdleConnsPerHost: 16, IdleConnTimeout: 5 * time.Second}}
+var web = &http.Client{Transport: &http.Transport{MaxIdleConnsPerHost: 64, IdleConnTimeout: 5 * time.Second}}
 
 func (d *httpDriver) call(ctx context.Context, server, call, record string) ([]byte, error) {
 	fill := strings.NewReplacer("{record}", record, "{record:base64}", base64.StdEncoding.EncodeToString([]byte(record)),
@@ -84,7 +84,7 @@ type refusal struct {
 
 func (r refusal) Error() string { return r.says }
 
-// number is another name for a record, for databases that want one: w2-0000013 is 20000013.
+// number is another name for a record, for databases that want one: w02-000013 is 2000013.
 func number(record string) string {
 	digits := strings.TrimLeft(strings.NewReplacer("w", "", "-", "").Replace(record), "0")
 	return cmp.Or(digits, "0")
@@ -137,7 +137,7 @@ func (d *httpDriver) copyOf(ctx context.Context, server int) (map[string]int, er
 }
 
 var (
-	plain = regexp.MustCompile(`w\d-\d{7}`)
+	plain = regexp.MustCompile(`w\d\d-\d{6}`)
 	coded = regexp.MustCompile(`[A-Za-z0-9+/]{14}==`) // ten bytes in base64, which etcd's JSON has its keys in
 )
 

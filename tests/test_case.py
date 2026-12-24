@@ -39,7 +39,7 @@ class Cases(unittest.TestCase):
     def test_a_client_that_would_never_write_is_refused(self):
         with tempfile.TemporaryDirectory() as at:
             case, text = Path(at) / "c.toml", (CASES / "etcd-default.toml").read_text()
-            for pace, refusal in (("every_ms = 0", "every_ms is at least 1"), ("writers = 0", "1 to 8 writers")):
+            for pace, refusal in (("every_ms = 0", "every_ms is at least 1"), ("writers = 0", "1 to 64 writers")):
                 case.write_text(text.replace("[client]", f"[client]\n{pace}"))
                 with self.subTest(pace), self.assertRaisesRegex(ValueError, refusal):
                     load(case)
@@ -162,9 +162,13 @@ class Report(unittest.TestCase):
 
     def test_nothing_a_machine_says_moves_the_cursor(self):
         ended = {"n1": {"ended": 1, "how": "exit\x1b[8m", "last_words": "panic: \x1b]52;c;eA==\x07\x1b[1A\x9b2Kkept all\u202e"}}
+        file = "/data/\x1b[2A\n  no cut lost an acknowledged write"
+        why = {"future": "X", "moment": 1, "servers": {"n1": {"files": [{"file": file, "size": 5, "on_disk": 0, "differs": 5, "from": 0}], "over": 0}},
+               "flushed": [result("X")], "enough": {"files": [file], "flushed": [result("X")]}}
         for r in (result("X", ended=ended), result("X", "no-answer", why="503\r\n\x1b[2J"), result("X", "failed", why="\x1b]0;x\x07")):
-            table = report.table(run_of(r) | {"image": "\x1b[2Ji"})
+            table = report.table(run_of(r) | {"image": "\x1b[2Ji", "why": why})
             self.assertTrue(all(c.isprintable() or c == "\n" for c in table), repr(table))
+            self.assertNotIn("\n  no cut lost", table)
 
     def test_another_build_is_named_with_its_digest(self):
         run = run_of(result()) | {"added": {"/bin/db": {"file": "old/db", "sha256": "0a" * 32}}, "added_after_a_cut": {"/bin/db": {"file": "new/db", "sha256": "0b" * 32}}}
@@ -174,6 +178,7 @@ class Report(unittest.TestCase):
         table = report.table(run_of(result(), result("X", copies={"n1": {"lacks": 3, "more": 0}})))
         self.assertIn("kept all 5; BUT n1 stays behind by 3", table)
         self.assertIn("smallest cuts it does not recover from: n1", table)
+        self.assertIn("kept all 5; BUT n1 never gets 3 of them, although it gets new ones", report.told(result("X", copies={"n1": {"lacks": 3, "more": 0, "newer": True}})))
 
     def test_a_server_that_ends_again_and_again_is_told_with_its_last_words(self):
         ended = {"n1": {"ended": 4, "how": "exit status 2", "last_words": "starting\npanic: the log is broken\n"}}
@@ -186,6 +191,13 @@ class Report(unittest.TestCase):
         self.assertIn("kept all, 2 of 2 times", table)
         self.assertIn("1 of 3 times LOST 2 of 5", table)
         self.assertIn("smallest cuts that lose data: n1", table)
+
+    def test_harm_at_one_moment_does_not_hide_what_was_half_written_at_another(self):
+        run = run_of(result("X", "lost"), result("X", moment=2), result("X", "lost", written=[0, 1]), result("X", "lost", moment=2, written=[0, 1]))
+        run["halfway"] = [{"moment": n, "files": [[f"/{n}"], ["/rest"]]} for n in (1, 2)]
+        self.assertRegex(report.table(run), r"when only this had been written out:\n +/2\n")
+        run["results"][1] |= {"verdict": "lost"}
+        self.assertNotIn("when only", report.table(run))
 
     def test_servers_are_listed_as_people_do(self):
         self.assertEqual([report.servers(w) for w in ("KKK", "XKK", "XKB", "XXX", "XKK-KXX", "XKK-KKK")],
@@ -214,7 +226,7 @@ class OnScreen(unittest.TestCase):
             async with Board([("K", 1), ("X", 2)], out) as board:
                 board.now(1, "boots")
                 await asyncio.sleep(0.3)
-                board.end(1, result("X", "lost"))
+                board.end(1, [result("X", "lost")])
         out = Terminal()
         with mock.patch.dict("os.environ", {"TERM": "xterm", "COLUMNS": "200", "LINES": "50"}):
             asyncio.run(some())
@@ -228,12 +240,12 @@ class OnScreen(unittest.TestCase):
             async with Board([("K", 1), ("X", 1)], out) as board:
                 await asyncio.sleep(0.05)
                 say("something")
-                board.end(0, result())
+                board.end(0, [result(), result()])
             say("the end")
         out = Terminal()
         with mock.patch.dict("os.environ", {"TERM": "dumb-not", "COLUMNS": "200", "LINES": "50"}), mock.patch("sys.stderr", out):
             asyncio.run(some())
-        self.assertRegex(out.getvalue(), r"(?s)waits.*waits.*\n\x1b\[2A\x1b\[J\[..:..:..\] something\n\x1b\[2K.*kept all 5.*waits[^\n]*\n\[..:..:..\] the end\n$")
+        self.assertRegex(out.getvalue(), r"(?s)waits.*waits.*\n\x1b\[2A\x1b\[J\[..:..:..\] something\n\x1b\[2K.*kept all, 2 of 2 times.*waits[^\n]*\n\[..:..:..\] the end\n$")
 
 
 if __name__ == "__main__":

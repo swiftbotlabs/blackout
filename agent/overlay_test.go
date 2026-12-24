@@ -168,7 +168,7 @@ func TestAForkWaitsForThoseThatWokeUpWithIt(t *testing.T) {
 	if err := <-done; err != nil || !still {
 		t.Error(err, still)
 	}
-	if went := o.goOn(); still || went.Alone != 23 || went.Held < 40 {
+	if went := o.goOn(true); still || went.Alone != 23 || went.Held < 40 {
 		t.Errorf("held is %v, it had %d ms alone and was held for %d", still, went.Alone, went.Held)
 	}
 }
@@ -190,9 +190,36 @@ func TestAMachineThatWasMovedGoesOnByItself(t *testing.T) {
 		t.Fatalf("held still: %v", held)
 	}
 	o.moveTo("10.97.0.1") // a fork, whose address was as late as that
-	if !slices.Equal(held, []bool{true, false, true}) || o.goOn().Alone != 1000 {
+	if !slices.Equal(held, []bool{true, false, true}) || o.goOn(true).Alone != 1000 {
 		t.Errorf("held still: %v", held)
 	}
+}
+
+func TestAMachineThatIsNotFrozenAgainRests(t *testing.T) {
+	o := bare(t, "10.200.0.1", "10.96.0.1")
+	says := func(when string, looks, greets time.Duration) {
+		t.Helper()
+		if l, g := o.pace(); l != looks || g != greets {
+			t.Errorf("%s: it looks every %v and says hello every %v", when, l, g)
+		}
+	}
+	later := func() { o.since, o.woke = o.since.Add(-fresh), o.woke.Add(-fresh) }
+	says("while it is new", lookEvery, greetFresh)
+	later()
+	says("while it may be frozen", lookEvery, greetEvery)
+	o.wake()
+	says("while it has no address after it woke up", lookEvery, greetEvery)
+	o.moveTo("10.97.0.1")
+	says("while it is new as a fork", lookEvery, greetFresh)
+	later()
+	says("while it waits for the others", lookCalmly, greetEvery)
+	o.goOn(false)
+	says("when it goes on and may be frozen", lookEvery, greetEvery)
+	o.goOn(true)
+	says("when it is told that it goes on, and was not held still", lookEvery, greetEvery)
+	o.still(true)
+	o.goOn(true)
+	says("when it goes on for the last time", lookCalmly, greetCalmly)
 }
 
 // A peer that lost power counts its packets from one again, and one that woke up as a fork goes on counting.
@@ -316,7 +343,7 @@ func TestPacketsWaitForAPeer(t *testing.T) {
 		t.Error("a packet did not wait for a fork that woke up late")
 	}
 	wakes("10.98.0")
-	o.goOn()
+	o.goOn(true)
 	o.meet(peer("10.98.0.2"), n2, nonce{1})
 	if o.dir(n2).tx != 3 || len(o.waiting[n2]) != 0 {
 		t.Error("a packet waited for a server that had lost power")

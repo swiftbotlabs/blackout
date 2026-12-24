@@ -1,0 +1,495 @@
+diff --git a/worker/storage/src/engine/engine.rs b/worker/storage/src/engine/engine.rs
+--- a/worker/storage/src/engine/engine.rs
++++ b/worker/storage/src/engine/engine.rs
+@@ -15,7 +15,7 @@ use super::format::{
+     BLOCK, BLOCK_U64, LayerState, MapHeader, PinnedOpen, Pushed, decode_extents, tag,
+ };
+ use super::layer::{
+-    KEPT_FOR_FOLLOWER, Layer, Log, LogStats, Phase, keep_clean, newest_checkpoint, push,
++    KEPT_FOR_FOLLOWER, Layer, Log, LogStats, Phase, Replay, keep_clean, newest_checkpoint, push,
+     referenced, replay,
+ };
+ use super::place::{Found, PoolPlace, Stream};
+@@ -28,11 +28,15 @@ mod follow;
+ #[path = "let_go.rs"]
+ mod let_go;
+ 
++use follow::Pooled;
+ pub use follow::{Followed, Released, Tail};
+ 
+ type Slot = Arc<Mutex<Option<Arc<Disk>>>>;
+ 
+ const CHUNKS_EVERY: Duration = Duration::from_secs(10);
++/// Why a copy of a layer's log that reads back whole is not read as the layer.
++const SHORTER: &str =
++    "the pool has more of its log than this copy, as after a power loss on this worker";
+ /// What a warm read of a frozen layer from the pool before opening it, with
+ /// the engine's leave to hold it until the layer is opened.
+ struct Read {
+@@ -1233,10 +1237,13 @@ impl Engine {
+         if !LayerStore::exists(&self.shared.layers_root, name.as_str()) {
+             return Ok(false);
+         }
+-        let why = match self.local_store_fits(name, found, live) {
+-            Ok(()) => return Ok(true),
+-            Err(why) => why,
+-        };
++        match self.local_store_fits(name, found, live) {
++            Ok(()) => Ok(true),
++            Err(why) => self.set_aside(name, why).map(|()| false),
++        }
++    }
++
++    fn set_aside(&self, name: &LayerName, why: String) -> Result<(), EngineError> {
+         let dir = self.shared.layers_root.join(escaped(name.as_str()));
+         let aside = self.shared.layers_root.join(super::room::DROPPED);
+         static ASIDE: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+@@ -1253,7 +1260,7 @@ impl Engine {
+                 source,
+             })?;
+         super::room::deleted(&[away]);
+-        Ok(false)
++        Ok(())
+     }
+ 
+     /// Runs `open` for layer `name` while no other opening of that layer
+@@ -1627,10 +1634,12 @@ impl Engine {
+         found.refuse_overwritten(&any)?;
+         let mine = self.holds_all(&found);
+         if self.set_aside_unless_fits(name, &found, true)? {
+-            let layer = self.recovered(name, &found, Phase::Sealed)?;
+-            self.remember(&layer);
+-            self.start_pushing(&layer);
+-            return Ok(layer);
++            if let Some(layer) = self.recovered(name, &found, Phase::Sealed)? {
++                self.remember(&layer);
++                self.start_pushing(&layer);
++                return Ok(layer);
++            }
++            self.set_aside(name, SHORTER.to_owned())?;
+         }
+         if mine && !found.log.is_empty() {
+             let layer = self.replayed(name, &found, end, Phase::Sealed)?;
+@@ -2098,12 +2107,16 @@ impl Engine {
+         Ok(Some(layer))
+     }
+ 
++    /// The layer as this worker's copy has it; none when the pool has more of
++    /// its log. Both hold the log from its start, so the one that goes
++    /// further is the layer: a worker that lost its power comes back without
++    /// what its kernel had not written out yet, and the pool may have that.
+     fn recovered(
+         &self,
+         name: &LayerName,
+         found: &Found,
+         phase: Phase,
+-    ) -> Result<Arc<Layer>, EngineError> {
++    ) -> Result<Option<Arc<Layer>>, EngineError> {
+         let store = LayerStore::open(
+             &self.shared.layers_root,
+             name.as_str(),
+@@ -2124,6 +2137,11 @@ impl Engine {
+             layer_tag,
+         );
+         let replayed = replay(&store, layer_tag, newest.as_ref())?;
++        let pool = Pooled::new(&found.log, self.shared.segment, None);
++        if Replay::goes_on(&replayed, &pool, layer_tag, self.shared.segment)? {
++            store.fetches_ended();
++            return Ok(None);
++        }
+         let pooled = match store.local_from() {
+             0 => BLOCK_U64,
+             from => from + BLOCK_U64,
+@@ -2166,7 +2184,7 @@ impl Engine {
+         refuse_unplaced(name, &layer)?;
+         layer.set_map_places(found.map.clone());
+         layer.set_checkpoints(&found.checkpoint, newest.as_ref(), from);
+-        Ok(layer)
++        Ok(Some(layer))
+     }
+ 
+     fn replayed(
+@@ -2332,14 +2350,21 @@ impl Engine {
+             true => self.local_store_fits(name, &found, true),
+             false => Err("it has no record".to_owned()),
+         };
++        let (fits, recovered) = match fits {
++            Ok(()) => match self.recovered(name, &found, Phase::Live).transpose() {
++                Some(recovered) => (Ok(()), Some(recovered)),
++                None => (Err(SHORTER.to_owned()), None),
++            },
++            Err(why) => (Err(why), None),
++        };
+         let held = match &fits {
+             Ok(()) => None,
+             Err(_) => self.hold(name)?,
+         };
+-        let opened = match fits {
+-            Ok(()) => self.recovered(name, &found, Phase::Live),
+-            Err(_) if !found.log.is_empty() => self.replayed(name, &found, end, Phase::Live),
+-            Err(_) => {
++        let opened = match recovered {
++            Some(recovered) => recovered,
++            None if !found.log.is_empty() => self.replayed(name, &found, end, Phase::Live),
++            None => {
+                 if open_here && !segments.iter().any(|segment| segment.layer() == Some(&any)) {
+                     tracing::warn!(%volume, layer = %name, "a live layer the volume's record has open on this worker is opened with nothing in it: this worker holds no record of it and the cluster names no place of it; if it held anything, that is lost");
+                 }
+diff --git a/worker/storage/src/engine/follow.rs b/worker/storage/src/engine/follow.rs
+--- a/worker/storage/src/engine/follow.rs
++++ b/worker/storage/src/engine/follow.rs
+@@ -169,7 +169,7 @@ const READ_AHEAD: u64 = 4 << 20;
+ 
+ /// The places of the pool a live layer's log is in, read straight from the
+ /// pool and kept only for one read on: another worker is still writing them.
+-struct Pooled<'a> {
++pub(super) struct Pooled<'a> {
+     places: &'a BTreeMap<u32, PoolPlace>,
+     segment: u64,
+     /// Where the pool has the log up to: what lies before it is written and
+@@ -181,7 +181,11 @@ struct Pooled<'a> {
+ }
+ 
+ impl<'a> Pooled<'a> {
+-    fn new(places: &'a BTreeMap<u32, PoolPlace>, segment: u64, through: Option<u64>) -> Self {
++    pub(super) fn new(
++        places: &'a BTreeMap<u32, PoolPlace>,
++        segment: u64,
++        through: Option<u64>,
++    ) -> Self {
+         Self {
+             places,
+             segment,
+diff --git a/worker/storage/src/engine/layer.rs b/worker/storage/src/engine/layer.rs
+--- a/worker/storage/src/engine/layer.rs
++++ b/worker/storage/src/engine/layer.rs
+@@ -2641,6 +2641,29 @@ impl Replay {
+         }
+     }
+ 
++    /// Whether `log` holds, whole, the batch that comes after what `read` has:
++    /// where that ends, or in the next segment.
++    pub fn goes_on(
++        read: &Replayed,
++        log: &dyn LogBytes,
++        layer_tag: u64,
++        segment: u64,
++    ) -> Result<bool, StoreError> {
++        for at in [read.end, (read.end / segment + 1) * segment + BLOCK_U64] {
++            let next = Checkpoint {
++                extents: Vec::new(),
++                at,
++                seq: read.seq,
++                slot: 0,
++            };
++            let next = Self::starting(layer_tag, segment, Some(&next));
++            if matches!(next.batch(log, None)?, Batch::Whole(_)) {
++                return Ok(true);
++            }
++        }
++        Ok(false)
++    }
++
+     pub fn replayed(self) -> Replayed {
+         Replayed {
+             map: self.map,
+@@ -2998,14 +3021,12 @@ fn soon(shared: &Shared, held: &Checkpoints) -> bool {
+         .is_some_and(|apart| held.begun.is_some_and(|begun| begun.elapsed() < apart))
+ }
+ 
+-fn write_checkpoint(
+-    shared: &Arc<Shared>,
+-    layer: &Arc<Layer>,
+-    snapshot: &Snapshot,
+-) -> Result<u8, EngineError> {
++/// Syncs this worker's own copy of the layer's log up to `through`, from the
++/// newest checkpoint on: what lies before that was synced for it.
++fn sync_through(shared: &Shared, layer: &Layer, through: u64) -> Result<(), EngineError> {
+     let since = layer.checkpoints().at.max(layer.store.local_from());
+     let first = layer.store.ordinal(since);
+-    let last = layer.store.ordinal(snapshot.safe.saturating_sub(1));
++    let last = layer.store.ordinal(through.saturating_sub(1));
+     for ordinal in first..=last {
+         if u64::from(ordinal + 1) * shared.segment > layer.store.local_from()
+             && layer.store.has_ordinal(ordinal)
+@@ -3016,6 +3037,15 @@ fn write_checkpoint(
+                 .map_err(|error| EngineError::Invalid(error.to_string()))?;
+         }
+     }
++    Ok(())
++}
++
++fn write_checkpoint(
++    shared: &Arc<Shared>,
++    layer: &Arc<Layer>,
++    snapshot: &Snapshot,
++) -> Result<u8, EngineError> {
++    sync_through(shared, layer, snapshot.safe)?;
+     let mark = shared.pools.mark();
+     let stream = encode_map(layer.tag, snapshot.end, snapshot.seq, &snapshot.extents);
+     let layout = Stream {
+@@ -4405,6 +4435,10 @@ fn finish(shared: &Arc<Shared>, layer: &Arc<Layer>) -> Result<(), EngineError> {
+         let log = layer.log();
+         (log.end, log.seq)
+     };
++    // Before the map is in the pool: once it is, this worker reads the layer
++    // from its own copy and checks none of it, so a copy whose end a power
++    // loss took would be read as zeros for good.
++    sync_through(shared, layer, end)?;
+     let extents = layer
+         .map
+         .read()
+diff --git a/worker/storage/tests/engine.rs b/worker/storage/tests/engine.rs
+--- a/worker/storage/tests/engine.rs
++++ b/worker/storage/tests/engine.rs
+@@ -5105,6 +5105,9 @@ mod bound;
+ 
+ #[path = "engine/reused.rs"]
+ mod reused;
++
++#[path = "engine/power.rs"]
++mod power;
+ struct CrashingAtFrozen {
+     inner: Arc<View>,
+     armed: Arc<AtomicBool>,
+diff --git a/worker/storage/tests/engine/follow.rs b/worker/storage/tests/engine/follow.rs
+--- a/worker/storage/tests/engine/follow.rs
++++ b/worker/storage/tests/engine/follow.rs
+@@ -6,7 +6,7 @@ const SIZE: u64 = 32 * MIB;
+ /// The cluster's change at a switch, as far as the storage servers see it:
+ /// the volume open on `to`, and the places `from` held for its live layer
+ /// held by `to`.
+-fn switched(place: &Place, live: &str, from: &str, to: &str) {
++pub(super) fn switched(place: &Place, live: &str, from: &str, to: &str) {
+     let mut state = place.record.state.lock().expect("record");
+     let layer = AnyLayer::Disk(LayerName::from(live));
+     for segment in &mut state.segments {
+diff --git a/worker/storage/tests/engine/power.rs b/worker/storage/tests/engine/power.rs
+new file mode 100644
+--- /dev/null
++++ b/worker/storage/tests/engine/power.rs
+@@ -0,0 +1,224 @@
++//! What a worker reads of a disk after it lost its power and came back: its
++//! own copy of a layer holds only what was synced, and the pool may hold more.
++
++use std::collections::BTreeMap;
++use std::os::unix::fs::MetadataExt;
++use std::path::PathBuf;
++
++use super::*;
++
++const SIZE: u64 = 32 * MIB;
++
++/// The worker's own files as they were when they were last synced, by device
++/// and inode, for the directories a test watches.
++static SYNCED: Mutex<BTreeMap<(u64, u64), Vec<u8>>> = Mutex::new(BTreeMap::new());
++static WATCHED: Mutex<Vec<PathBuf>> = Mutex::new(Vec::new());
++
++fn note(file: libc::c_int) {
++    let open = PathBuf::from(format!("/proc/self/fd/{file}"));
++    let Ok(path) = std::fs::read_link(&open) else {
++        return;
++    };
++    let watched = WATCHED
++        .lock()
++        .is_ok_and(|watched| watched.iter().any(|root| path.starts_with(root)));
++    if !watched || !path.is_file() {
++        return;
++    }
++    if let (Ok(about), Ok(bytes)) = (std::fs::metadata(&open), std::fs::read(&open))
++        && let Ok(mut synced) = SYNCED.lock()
++    {
++        synced.insert((about.dev(), about.ino()), bytes);
++    }
++}
++
++/// Stands before the C library's: a sync of a watched file is noted with what
++/// the file holds, and made.
++#[unsafe(no_mangle)]
++extern "C" fn fdatasync(file: libc::c_int) -> libc::c_int {
++    note(file);
++    // SAFETY: the call takes the descriptor alone, as the caller gave it.
++    unsafe { libc::syscall(libc::SYS_fdatasync, file) as libc::c_int }
++}
++
++/// As [`fdatasync`].
++#[unsafe(no_mangle)]
++extern "C" fn fsync(file: libc::c_int) -> libc::c_int {
++    note(file);
++    // SAFETY: the call takes the descriptor alone, as the caller gave it.
++    unsafe { libc::syscall(libc::SYS_fsync, file) as libc::c_int }
++}
++
++/// A worker whose directory is watched from its start.
++fn watched(place: &Place, node: &str) -> Arc<Engine> {
++    let root = place
++        .dir
++        .path()
++        .canonicalize()
++        .expect("the place's directory")
++        .join(node);
++    WATCHED.lock().expect("the watched").push(root);
++    place.worker(node)
++}
++
++/// The worker loses its power: every file under its directory keeps its name
++/// and its length, and holds what it held when it was last synced, or
++/// nothing.
++fn lose_power(place: &Place, node: &str) {
++    let mut left = vec![place.dir.path().join(node)];
++    while let Some(directory) = left.pop() {
++        for entry in std::fs::read_dir(&directory).expect("the worker's directory") {
++            let path = entry.expect("an entry").path();
++            if path.is_dir() {
++                left.push(path);
++                continue;
++            }
++            let about = std::fs::metadata(&path).expect("a file");
++            let mut bytes = SYNCED
++                .lock()
++                .expect("the synced")
++                .get(&(about.dev(), about.ino()))
++                .cloned()
++                .unwrap_or_default();
++            bytes.resize(usize::try_from(about.len()).expect("a length"), 0);
++            std::fs::write(&path, bytes).expect("the file as it was synced");
++        }
++    }
++}
++
++/// Volume "v" on worker-0, written, flushed and all in the pool.
++fn written(place: &Place, model: &mut Model, seed: u64, writes: usize) -> Arc<Engine> {
++    place
++        .record
++        .put("v", SIZE, &[], Some("v-0"), Some("worker-0"));
++    let engine = watched(place, "worker-0");
++    let disk = engine.warm(&VolumeName::from("v")).expect("warm");
++    scribble(model, &disk, seed, writes);
++    disk.flush().expect("a flush");
++    settle(&engine);
++    engine
++}
++
++#[test]
++fn a_frozen_layer_whole_in_the_pool_reads_the_same_on_its_worker_after_a_power_loss() {
++    let place = Place::small();
++    let mut model = Model::new(SIZE);
++    let engine = written(&place, &mut model, 41, 40);
++    engine
++        .freeze(&VolumeName::from("v"), LayerName::from("v-1"))
++        .expect("freeze");
++    settle(&engine);
++    assert!(place.record.whole(&AnyLayer::Disk(LayerName::from("v-0"))));
++    let _ = engine.stop();
++    lose_power(&place, "worker-0");
++    place
++        .record
++        .put("copy", SIZE, &["v-0"], Some("copy-0"), Some("worker-1"));
++    let other = place.worker("worker-1");
++    model.check(
++        &other
++            .warm(&VolumeName::from("copy"))
++            .expect("warm the copy on another worker"),
++    );
++    place
++        .record
++        .put("v", SIZE, &["v-0"], Some("v-1"), Some("worker-0"));
++    let engine = place.worker("worker-0");
++    model.check(
++        &engine
++            .warm(&VolumeName::from("v"))
++            .expect("warm on the worker that lost its power"),
++    );
++}
++
++#[test]
++fn a_live_layer_all_in_the_pool_keeps_every_write_when_its_worker_loses_its_power() {
++    let place = Place::small();
++    let mut model = Model::new(SIZE);
++    let engine = written(&place, &mut model, 42, 40);
++    let _ = engine.stop();
++    lose_power(&place, "worker-0");
++    let engine = place.worker("worker-0");
++    let disk = engine
++        .warm(&VolumeName::from("v"))
++        .expect("warm on the worker that lost its power");
++    model.check(&disk);
++    scribble(&mut model, &disk, 43, 40);
++    model.check(&disk);
++    engine
++        .freeze(&VolumeName::from("v"), LayerName::from("v-1"))
++        .expect("freeze");
++    settle(&engine);
++    place
++        .record
++        .put("copy", SIZE, &["v-0"], Some("copy-0"), Some("worker-1"));
++    let other = place.worker("worker-1");
++    model.check(
++        &other
++            .warm(&VolumeName::from("copy"))
++            .expect("warm the copy on another worker"),
++    );
++}
++
++#[test]
++fn a_frozen_layer_finished_after_a_power_loss_holds_every_write_the_pool_had() {
++    let place = Place::small();
++    let mut model = Model::new(SIZE);
++    let engine = written(&place, &mut model, 44, 40);
++    // Every write is in the pool; what tells that the layer is whole is not.
++    place.set_broken(true);
++    engine
++        .freeze(&VolumeName::from("v"), LayerName::from("v-1"))
++        .expect("freeze");
++    thread::sleep(Duration::from_millis(100));
++    let _ = engine.stop();
++    place.set_broken(false);
++    assert!(!place.record.whole(&AnyLayer::Disk(LayerName::from("v-0"))));
++    lose_power(&place, "worker-0");
++    place
++        .record
++        .put("v", SIZE, &["v-0"], Some("v-1"), Some("worker-0"));
++    let engine = place.worker("worker-0");
++    let disk = engine
++        .warm(&VolumeName::from("v"))
++        .expect("warm on the worker that lost its power");
++    settle(&engine);
++    assert!(place.record.whole(&AnyLayer::Disk(LayerName::from("v-0"))));
++    model.check(&disk);
++    place
++        .record
++        .put("copy", SIZE, &["v-0"], Some("copy-0"), Some("worker-1"));
++    let other = place.worker("worker-1");
++    model.check(
++        &other
++            .warm(&VolumeName::from("copy"))
++            .expect("warm the copy on another worker"),
++    );
++}
++
++#[test]
++fn a_disk_moves_on_from_a_worker_that_lost_its_power() {
++    let place = Place::small();
++    let volume = VolumeName::from("v");
++    let mut model = Model::new(SIZE);
++    let engine = written(&place, &mut model, 45, 1);
++    let _ = engine.stop();
++    lose_power(&place, "worker-0");
++    let source = place.worker("worker-0");
++    let disk = source
++        .warm(&volume)
++        .expect("warm on the worker that lost its power");
++    // Whatever the disk holds now is what its machine goes on from.
++    disk.read(0, &mut model.bytes)
++        .expect("a read of the whole disk");
++    let destination = place.worker("worker-1");
++    destination.follow(&volume, None).expect("a follow");
++    let released = source
++        .release(&volume, Duration::from_secs(30))
++        .expect("a release");
++    follow::switched(&place, "v-0", "worker-0", "worker-1");
++    let taken = destination
++        .take_over(&volume, &released.tail, false)
++        .expect("a take over");
++    model.check(&taken);
++}

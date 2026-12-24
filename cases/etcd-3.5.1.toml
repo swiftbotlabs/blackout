@@ -1,7 +1,9 @@
-# An etcd with a fault that is rare: a server that loses power at the wrong instant comes back without a write that it
-# counts as done, for good, and does not notice. 3.5.0 to 3.5.2 have it, 3.5.3 and 3.5.4 repaired it:
+# An etcd with a fault: a server that loses power at the wrong instant comes back without a write that it counts as done,
+# for good, and does not notice. 3.5.0 to 3.5.2 have it, 3.5.3 and 3.5.4 repaired it:
 # https://groups.google.com/a/kubernetes.io/g/dev/c/B7gJs88XtQc/m/rSgNOzV2BwAJ
-# One freeze seldom meets that instant, so this is a case for --hunt. The client writes as fast as it can.
+# Ten times a second etcd notes on its disk up to where it has applied the log. A write that is just being applied counts
+# already then, although it is not on the disk. So the instant is rare, unless applying a write takes long. Here it does:
+# each write is a transaction that first looks at every key there is.
 name = "etcd-3.5.1"
 
 [database]
@@ -16,10 +18,11 @@ command = ["/usr/local/bin/etcd", "--name={name}", "--data-dir=/data", "--listen
 [client]
 driver = "http"
 url = "http://{ip}:2379"
-writers = 8
+writers = 16
 every_ms = 1
 setup = ['POST /v3/kv/put {"key": "cmVhZHk=", "value": "MQ=="}']
-write = 'POST /v3/kv/put {"key": "{record:base64}", "value": "MQ=="}'
+# The condition holds for any key that is there.
+write = 'POST /v3/kv/txn {"compare": [{"key": "AA==", "rangeEnd": "AA==", "target": "CREATE", "result": "GREATER", "createRevision": "0"}], "success": [{"requestPut": {"key": "{record:base64}", "value": "MQ=="}}]}'
 # Every key there is. The first read is linearizable: the leader asks a majority first. The other is what one member holds.
 read = 'POST /v3/kv/range {"key": "AA==", "range_end": "AA==", "keys_only": true}'
 copy = 'POST /v3/kv/range {"key": "AA==", "range_end": "AA==", "keys_only": true, "serializable": true}'

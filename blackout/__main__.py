@@ -39,18 +39,19 @@ def arguments() -> argparse.Namespace:
     r.add_argument("case")
     r.add_argument("--only", metavar="WORDS", help="only these futures, such as XKK,XXX; XKK@2 is XKK of the second moment alone")
     r.add_argument("--parallel", type=at_least_one, default=1, metavar="N", help="futures alive at the same time (1)")
-    r.add_argument("--moments", type=at_least_one, default=1, metavar="N", help="freeze the running cluster this often, and live through every future of each moment (1)")
+    r.add_argument("--moments", type=at_least_one, default=1, metavar="N", help="freeze the running cluster this often, and run every future of each moment (1)")
     r.add_argument("--between", type=float, default=5, metavar="SECONDS", help="how long it runs on between two moments (5)")
-    r.add_argument("--times", type=at_least_one, default=1, metavar="N", help="live through each future of a moment this often: the same cut can end in more than one way (1)")
+    r.add_argument("--times", type=at_least_one, default=1, metavar="N", help="run each future of a moment this often: the same cut can end in more than one way (1)")
     r.add_argument("--add", type=added, action="append", default=[], metavar="INSIDE=FILE", help="put this file in the servers' image, in place of what the case adds there: another build of the database, say")
     r.add_argument("--disks-back", type=float, metavar="SECONDS", help="a server that loses power also finds its disk as it was this long before, as when the virtax worker under it fails; such a server is marked B, not X")
     r.add_argument("--no-writeback", action="store_true", help="the servers' kernels write nothing to disk by themselves, so that what the database did not flush is gone after a power cut, and not only its last half minute")
+    r.add_argument("--halfway", action="store_true", help="cut the power also while Linux is halfway through writing out what the servers had not flushed: one file after another, once from the first to the last and once the other way round")
     r.add_argument("--careless", type=int, metavar="MS", help="capture the machines one after another, this long apart, while they run: the check of that moment has to object")
     r.add_argument("--then", type=float, metavar="SECONDS", help="the power goes a second time, this long after the servers that had lost it started again: XKK-KXX is the future in which the first server loses it, and then the two others")
     r.add_argument("--hold", action="store_true", help="leave the frozen moments in the cluster when the run ends, for --again")
-    r.add_argument("--hunt", type=at_least_one, metavar="N", help="freeze the running cluster up to this often, live through the futures of each moment before the next, and stop at the first in which something goes wrong. That moment stays in the cluster, for --again")
+    r.add_argument("--hunt", type=at_least_one, metavar="N", help="freeze the running cluster up to this often, run the futures of each moment before the next, and stop at the first in which something goes wrong. That moment stays in the cluster, for --again")
     r.add_argument("--again", metavar="RESULT", help="start no cluster: go back to the moments that the run with this result held. A file given with --add is then what servers that lose power come back with: the fixed build, say, on the disk that the old one left behind")
-    r.add_argument("--keep", action="store_true", help="leave the futures running, to look inside")
+    r.add_argument("--keep", action="store_true", help="leave the futures running, to look inside, but not those that look for a missing flush or go with --halfway")
     r.add_argument("--out", metavar="FILE", help="where to write the result as JSON")
     r.add_argument("--agent", default=str(HERE / "build" / "blackout-agent"), help=argparse.SUPPRESS)
     c = sub.add_parser("clean", help="show what runs left in the cluster, and remove it")
@@ -62,6 +63,8 @@ def arguments() -> argparse.Namespace:
     args = top.parse_args()
     if args.what == "run" and args.then is not None and args.then < 0:
         top.error("--then takes 0 seconds or more")
+    if args.what == "run" and args.halfway and (args.disks_back or args.then is not None):
+        top.error("--halfway does not go with --disks-back and --then")
     if args.what == "run" and args.again and (args.moments > 1 or args.careless or args.disks_back or args.hold or args.no_writeback):
         top.error("--again freezes nothing, so --moments, --careless, --disks-back, --no-writeback and --hold say nothing there")
     if args.what == "run" and args.hunt and (args.moments > 1 or args.again or args.hold or args.keep or args.careless or args.then is not None):

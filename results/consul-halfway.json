@@ -1,0 +1,1183 @@
+{
+ "run": "consul-1224-214522-501b",
+ "case": "consul",
+ "image": "docker.io/hashicorp/consul:2.1.1",
+ "servers": 3,
+ "at": "2026-12-24T21:45:22Z",
+ "virtax": {
+  "build": "d9ad17fef3331ffd",
+  "sdk": "0.1.20"
+ },
+ "behind": [],
+ "added": {},
+ "careless_ms": null,
+ "disks_back_seconds": null,
+ "no_writeback": true,
+ "added_after_a_cut": {},
+ "then_seconds": null,
+ "hunt": null,
+ "instants": [
+  {
+   "moment": 1,
+   "after": "",
+   "stalled": [],
+   "all_paused_after_ms": 31.2,
+   "all_stored_after_ms": 1125.1,
+   "stood_still_ms": 1234.7,
+   "directions_checked": 12,
+   "orphans": []
+  }
+ ],
+ "planned": 20,
+ "results": [
+  {
+   "future": "XKK",
+   "moment": 1,
+   "acked": 4847,
+   "answered_after_seconds": 2.7364780140000002,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0,
+     "why": "Get \"http://10.200.0.1:8500/v1/kv/?keys&stale\": dial tcp 10.200.0.1:8500: connect: connection refused"
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 104,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 4,
+   "verdict": "kept",
+   "ended": {
+    "n1": {
+     "ended": 53,
+     "disk_waited_ms": 0,
+     "how": "exit status 1",
+     "last_words": "==> failed to setup node ID: NodeID in /consul/data/node-id is invalid: uuid string is wrong length\n"
+    }
+   },
+   "unknown_at_cut": 4,
+   "alone_ms": 343,
+   "held_ms": 1467,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 1,
+    "n3": 97
+   },
+   "servers_said": {
+    "n1": "",
+    "n2": "zing LAN area manager\n2026-12-24T21:45:52.162Z [INFO]  agent.server.autopilot: reconciliation now disabled\n2026-12-24T21:45:52.195Z [INFO]  agent.server: Adding LAN server: server=\"n2 (Addr: tcp/10.200.0.2:8300) (DC: dc1)\"\n2026-12-24T21:45:52.227Z [INFO]  agent.server: Handled event for server in area: event=member-join server=n2.dc1 area=wan\n2026-12-24T21:45:52.299Z [INFO]  agent.server.serf.lan: serf: EventMemberJoin: n3 10.200.0.3\n2026-12-24T21:45:52.315Z [INFO]  agent.server: Adding LAN server: server=\"n3 (Addr: tcp/10.200.0.3:8300) (DC: dc1)\"\n2026-12-24T21:45:52.355Z [INFO]  agent.server.cert-manager: initialized server certificate management\n2026-12-24T21:45:52.369Z [INFO]  agent.server.serf.wan: serf: EventMemberJoin: n3.dc1 10.200.0.3\n2026-12-24T21:45:52.370Z [INFO]  agent.server: Handled event for server in area: event=member-join server=n3.dc1 area=wan\n2026-12-24T21:45:52.390Z [INFO]  agent: Started DNS server: address=0.0.0.0:8600 network=tcp\n2026-12-24T21:45:52.393Z [INFO]  agent: Started DNS server: address=0.0.0.0:8600 network=udp\n2026-12-24T21:45:52.400Z [INFO]  agent.http: Registered resource endpoint: endpoint=/api/demo/v1/album\n2026-12-24T21:45:52.401Z [INFO]  agent.http: Registered resource endpoint: endpoint=/api/demo/v1/concept\n2026-12-24T21:45:52.401Z [INFO]  agent.http: Registered resource endpoint: endpoint=/api/demo/v2/artist\n2026-12-24T21:45:52.402Z [INFO]  agent.http: Registered resource endpoint: endpoint=/api/multicluster/v2/exportedservices\n2026-12-24T21:45:52.402Z [INFO]  agent.http: Registered resource endpoint: endpoint=/api/multicluster/v2/computedexportedservices\n2026-12-24T21:45:52.402Z [INFO]  agent.http: Registered resource endpoint: endpoint=/api/demo/v1/executive\n2026-12-24T21:45:52.402Z [INFO]  agent.http: Registered resource endpoint: endpoint=/api/demo/v1/recordlabel\n2026-12-24T21:45:52.402Z [INFO]  agent.http: Registered resource endpoint: endpoint=/api/demo/v1/artist\n2026-12-24T21:45:52.402Z [INFO]  agent.http: Registered resource endpoint: endpoint=/api/demo/v2/album\n2026-12-24T21:45:52.402Z [INFO]  agent.http: Registered resource endpoint: endpoint=/api/demo/v2/festival\n2026-12-24T21:45:52.402Z [INFO]  agent.http: Registered resource endpoint: endpoint=/api/multicluster/v2/namespaceexportedservices\n2026-12-24T21:45:52.402Z [INFO]  agent.http: Registered resource endpoint: endpoint=/api/multicluster/v2/partitionexportedservices\n2026-12-24T21:45:52.402Z [INFO]  agent.http: Registered resource endpoint: endpoint=/api/internal/v1/tombstone\n2026-12-24T21:45:52.403Z [INFO]  agent: Starting server: address=[::]:8500 network=tcp protocol=http\n2026-12-24T21:45:52.405Z [INFO]  agent: started state syncer\n2026-12-24T21:45:52.405Z [INFO]  agent: Consul agent running!\n2026-12-24T21:45:52.412Z [INFO]  agent: Started gRPC listeners: port_name=grpc_tls address=[::]:8503 network=tcp\n2026-12-24T21:45:52.415Z [INFO]  agent: Retry join is supported for the following discovery methods: cluster=LAN discovery_methods=\"aliyun aws azure digitalocean gce k8s linode mdns os packet scaleway softlayer srv tencentcloud triton vsphere\"\n2026-12-24T21:45:52.415Z [INFO]  agent: Joining cluster...: cluster=LAN\n2026-12-24T21:45:52.415Z [INFO]  agent: (LAN) joining: lan_addresses=[\"10.200.0.1\", \"10.200.0.2\", \"10.200.0.3\"]\n2026-12-24T21:45:52.451Z [INFO]  agent: (LAN) joined: number_of_nodes=2\n2026-12-24T21:45:52.451Z [INFO]  agent: Join cluster completed. Synced with initial agents: cluster=LAN num_agents=2\n2026-12-24T21:45:52.777Z [INFO]  agent.server.serf.lan: serf: EventMemberJoin: n1 10.200.0.1\n2026-12-24T21:45:52.778Z [INFO]  agent.server: Adding LAN server: server=\"n1 (Addr: tcp/10.200.0.1:8300) (DC: dc1)\"\n2026-12-24T21:45:52.818Z [INFO]  agent.server: Found expected number of peers, attempting bootstrap: peers=\"10.200.0.3:8300,10.200.0.1:8300,10.200.0.2:8300\"\n2026-12-24T21:45:52.851Z [INFO]  agent.server.serf.wan: serf: EventMemberJoin: n1.dc1 10.200.0.1\n2026-12-24T21:45:52.852Z [INFO]  agent.server: Handled event for server in area: event=member-join server=n1.dc1 area=wan\n2026-12-24T21:45:57.969Z [INFO]  agent.server: New leader elected: payload=n3\n2026-12-24T21:45:59.304Z [INFO]  agent: Synced node info\n2026-12-24T21:46:03.617Z [ERROR] agent: Failed to check for updates: error=\"Get \\\"https://checkpoint-api.hashicorp.com/v1/check/consul?arch=amd64&os=linux&signature=ae09a813-5a98-22c1-649e-a28a3c60f3b6&version=2.1.1\\\": dial tcp: lookup checkpoint-api.hashicorp.com on 10.128.0.1:53: no such host\"\n2026-12-24T21:47:15.718Z [INFO]  agent.server.memberlist.lan: memberlist: Suspect n3 has failed, no acks received\n2026-12-24T21:47:16.084Z [WARN]  agent: error getting server health from server: server=n3 error=\"context deadline exceeded\"\n2026-12-24T21:47:16.529Z [WARN]  agent: error getting server health from server: server=n1 error=\"context deadline exceeded\"\n2026-12-24T21:47:16.529Z [WARN]  agent: error getting server health from server: server=n2 error=\"context deadline exceeded\"\n2026-12-24T21:47:18.206Z [WARN]  agent: error getting server health from server: server=n1 error=\"context deadline exceeded\"\n2026-12-24T21:47:18.690Z [INFO]  agent.server.memberlist.lan: memberlist: Suspect n1 has failed, no acks received\n2026-12-24T21:47:19.011Z [INFO]  agent.server.raft.logstore.verifier: verification checksum OK: elapsed=10.475425837s leaderChecksum=6e7ee3c0516f859e rangeEnd=4844 rangeStart=1 readChecksum=6e7ee3c0516f859e\n2026-12-24T21:47:19.523Z [WARN]  agent: error getting server health from server: server=n1 error=\"context deadline exceeded\"\n2026-12-24T21:47:21.278Z [INFO]  agent.server.memberlist.lan: memberlist: Suspect n1 has failed, no acks received\n2026-12-24T21:47:21.523Z [WARN]  agent: error getting server health from server: server=n1 error=\"context deadline exceeded\"\n2026-12-24T21:47:21.632Z [INFO]  agent.server.serf.lan: serf: EventMemberFailed: n1 10.200.0.1\n2026-12-24T21:47:21.662Z [INFO]  agent.server: Removing LAN server: server=\"n1 (Addr: tcp/10.200.0.1:8300) (DC: dc1)\"\n2026-12-24T21:47:22.271Z [INFO]  agent.server.serf.lan: serf: EventMemberLeave (forced): n1 10.200.0.1\n2026-12-24T21:47:22.295Z [INFO]  agent.server: Removing LAN server: server=\"n1 (Addr: tcp/10.200.0.1:8300) (DC: dc1)\"\n2026-12-24T21:47:22.571Z [INFO]  agent.server.memberlist.wan: memberlist: Suspect n1.dc1 has failed, no acks received\n2026-12-24T21:47:32.573Z [INFO]  agent.server.memberlist.wan: memberlist: Suspect n1.dc1 has failed, no acks received\n2026-12-24T21:47:36.962Z [ERROR] agent.server.memberlist.lan: memberlist: Failed fallback TCP ping: timeout 1s: write tcp 10.200.0.2:47436->10.200.0.3:8301: i/o timeout\n2026-12-24T21:47:42.964Z [ERROR] agent.server: yamux: keepalive failed: i/o deadline reached\n2026-12-24T21:47:42.976Z [ERROR] agent: yamux: keepalive failed: i/o deadline reached\n2026-12-24T21:47:42.996Z [ERROR] agent.server.rpc: multiplex conn accept failed: conn=from=10.200.0.1:49105 error=\"keepalive timeout\"\n2026-12-24T21:47:43.007Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:47:43.010Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:47:43.010Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:47:43.010Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:47:47.270Z [INFO]  agent.server.memberlist.wan: memberlist: Suspect n1.dc1 has failed, no acks received\n2026-12-24T21:47:49.480Z [INFO]  agent.server.serf.wan: serf: EventMemberLeave: n1.dc1 10.200.0.1\n2026-12-24T21:47:49.496Z [INFO]  agent.server: Handled event for server in area: event=member-leave server=n1.dc1 area=wan\n2026-12-24T21:48:08.334Z [INFO]  agent.server.raft.logstore.verifier: verification checksum OK: elapsed=13.657308ms leaderChecksum=ee1850b4aa422828 rangeEnd=4898 rangeStart=4844 readChecksum=ee1850b4aa422828\n",
+    "n3": "  agent.server: member joined, marking health alive: member=n1 partition=default\n2026-12-24T21:45:58.358Z [INFO]  agent.server: member joined, marking health alive: member=n3 partition=default\n2026-12-24T21:45:58.540Z [INFO]  agent.server: federation state anti-entropy synced\n2026-12-24T21:46:01.994Z [INFO]  agent: Synced node info\n2026-12-24T21:46:21.491Z [ERROR] agent: Failed to check for updates: error=\"Get \\\"https://checkpoint-api.hashicorp.com/v1/check/consul?arch=amd64&os=linux&signature=9eb2407d-ad5a-963c-7552-34f46d445eb8&version=2.1.1\\\": dial tcp: lookup checkpoint-api.hashicorp.com on 10.128.0.1:53: no such host\"\n2026-12-24T21:47:15.261Z [WARN]  agent.server.raft: failed to contact: server-id=38ec29eb-b880-7b2b-d129-d38c10a9ba5e time=5.808129686s\n2026-12-24T21:47:16.880Z [WARN]  agent: error getting server health from server: server=n1 error=\"context deadline exceeded\"\n2026-12-24T21:47:17.220Z [WARN]  agent: error getting server health from server: server=n3 error=\"context deadline exceeded\"\n2026-12-24T21:47:17.221Z [WARN]  agent: error getting server health from server: server=n2 error=\"context deadline exceeded\"\n2026-12-24T21:47:17.314Z [INFO]  agent.server.memberlist.lan: memberlist: Suspect n1 has failed, no acks received\n2026-12-24T21:47:18.169Z [WARN]  agent.server.memberlist.lan: memberlist: Refuting a suspect message (from: n2)\n2026-12-24T21:47:18.601Z [WARN]  agent: error getting server health from server: server=n1 error=\"context deadline exceeded\"\n2026-12-24T21:47:19.424Z [INFO]  agent.server.memberlist.wan: memberlist: Suspect n1.dc1 has failed, no acks received\n2026-12-24T21:47:19.955Z [INFO]  agent.server.memberlist.lan: memberlist: Suspect n1 has failed, no acks received\n2026-12-24T21:47:20.054Z [WARN]  agent: error getting server health from server: server=n1 error=\"context deadline exceeded\"\n2026-12-24T21:47:20.995Z [INFO]  agent.server.raft.logstore.verifier: verification checksum OK: elapsed=12.396987359s leaderChecksum=6e7ee3c0516f859e rangeEnd=4844 rangeStart=1 readChecksum=6e7ee3c0516f859e\n2026-12-24T21:47:21.434Z [WARN]  agent: error getting server health from server: server=n1 error=\"context deadline exceeded\"\n2026-12-24T21:47:21.777Z [INFO]  agent.server.memberlist.lan: memberlist: Marking n1 as failed, suspect timeout reached (0 peer confirmations)\n2026-12-24T21:47:21.802Z [INFO]  agent.server.serf.lan: serf: EventMemberFailed: n1 10.200.0.1\n2026-12-24T21:47:21.849Z [INFO]  agent.server: Removing LAN server: server=\"n1 (Addr: tcp/10.200.0.1:8300) (DC: dc1)\"\n2026-12-24T21:47:22.100Z [INFO]  agent.server: member failed, marking health critical: member=n1 partition=default\n2026-12-24T21:47:22.275Z [INFO]  agent.server.memberlist.lan: memberlist: Suspect n1 has failed, no acks received\n2026-12-24T21:47:22.440Z [INFO]  agent.server.autopilot: Attempting removal of failed server node: id=38ec29eb-b880-7b2b-d129-d38c10a9ba5e name=n1 address=10.200.0.1:8300\n2026-12-24T21:47:22.448Z [INFO]  agent.server.serf.lan: serf: EventMemberLeave (forced): n1 10.200.0.1\n2026-12-24T21:47:22.465Z [INFO]  agent.server: Removing LAN server: server=\"n1 (Addr: tcp/10.200.0.1:8300) (DC: dc1)\"\n2026-12-24T21:47:22.470Z [INFO]  agent.server.raft: updating configuration: command=RemoveServer server-id=38ec29eb-b880-7b2b-d129-d38c10a9ba5e server-addr= servers=\"[{Suffrage:Voter ID:2efd0f15-2f8c-ea2f-ade6-dcf3f563c352 Address:10.200.0.3:8300} {Suffrage:Voter ID:28a29192-a963-4e96-f91c-77eedf0a053a Address:10.200.0.2:8300}]\"\n2026-12-24T21:47:22.522Z [INFO]  agent.server.raft: removed peer, stopping replication: peer=38ec29eb-b880-7b2b-d129-d38c10a9ba5e last-index=4890\n2026-12-24T21:47:22.600Z [INFO]  agent.server.autopilot: removed server: id=38ec29eb-b880-7b2b-d129-d38c10a9ba5e\n2026-12-24T21:47:22.600Z [INFO]  agent.server: deregistering member: member=n1 partition=default reason=left\n2026-12-24T21:47:23.433Z [WARN]  agent: error getting server health from server: server=n1 error=\"context deadline exceeded\"\n2026-12-24T21:47:24.437Z [ERROR] agent.server.raft: failed to heartbeat to: peer=10.200.0.1:8300 backoff time=10ms error=\"msgpack decode error [pos 10258]: read tcp 10.200.0.3:46367->10.200.0.1:8300: i/o timeout\"\n2026-12-24T21:47:24.458Z [WARN]  agent.server.raft: unable to get address for server, using fallback address: id=38ec29eb-b880-7b2b-d129-d38c10a9ba5e fallback=10.200.0.1:8300 error=\"Could not find address for server id 38ec29eb-b880-7b2b-d129-d38c10a9ba5e\"\n2026-12-24T21:47:26.095Z [ERROR] agent.server.raft: failed to pipeline appendEntries: peer=\"{Voter 38ec29eb-b880-7b2b-d129-d38c10a9ba5e 10.200.0.1:8300}\" error=\"write tcp 10.200.0.3:47773->10.200.0.1:8300: use of closed network connection\"\n2026-12-24T21:47:26.106Z [INFO]  agent.server.raft: aborting pipeline replication: peer=\"{Voter 38ec29eb-b880-7b2b-d129-d38c10a9ba5e 10.200.0.1:8300}\"\n2026-12-24T21:47:26.112Z [WARN]  agent.server.raft: unable to get address for server, using fallback address: id=38ec29eb-b880-7b2b-d129-d38c10a9ba5e fallback=10.200.0.1:8300 error=\"Could not find address for server id 38ec29eb-b880-7b2b-d129-d38c10a9ba5e\"\n2026-12-24T21:47:29.720Z [INFO]  agent.server.memberlist.wan: memberlist: Suspect n1.dc1 has failed, no acks received\n2026-12-24T21:47:34.476Z [ERROR] agent.server.raft: failed to heartbeat to: peer=10.200.0.1:8300 backoff time=10ms error=\"dial tcp 10.200.0.3:0->10.200.0.1:8300: i/o timeout\"\n2026-12-24T21:47:35.032Z [WARN]  agent.server.raft: unable to get address for server, using fallback address: id=38ec29eb-b880-7b2b-d129-d38c10a9ba5e fallback=10.200.0.1:8300 error=\"Could not find address for server id 38ec29eb-b880-7b2b-d129-d38c10a9ba5e\"\n2026-12-24T21:47:36.122Z [ERROR] agent.server.raft: failed to appendEntries to: peer=\"{Voter 38ec29eb-b880-7b2b-d129-d38c10a9ba5e 10.200.0.1:8300}\" error=\"dial tcp 10.200.0.3:0->10.200.0.1:8300: i/o timeout\"\n2026-12-24T21:47:42.251Z [INFO]  agent.server.memberlist.wan: memberlist: Suspect n1.dc1 has failed, no acks received\n2026-12-24T21:47:43.128Z [ERROR] agent: yamux: keepalive failed: i/o deadline reached\n2026-12-24T21:47:43.157Z [ERROR] agent.server: yamux: keepalive failed: i/o deadline reached\n2026-12-24T21:47:43.221Z [ERROR] agent.server.rpc: multiplex conn accept failed: conn=from=10.200.0.1:59255 error=\"keepalive timeout\"\n2026-12-24T21:47:43.225Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:47:43.227Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:47:43.227Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:47:43.227Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:47:43.227Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:47:45.033Z [ERROR] agent.server.raft: failed to heartbeat to: peer=10.200.0.1:8300 backoff time=10ms error=\"dial tcp 10.200.0.3:0->10.200.0.1:8300: i/o timeout\"\n2026-12-24T21:47:49.446Z [INFO]  agent.server.memberlist.wan: memberlist: Marking n1.dc1 as failed, suspect timeout reached (0 peer confirmations)\n2026-12-24T21:47:49.446Z [INFO]  agent.server.serf.wan: serf: EventMemberLeave: n1.dc1 10.200.0.1\n2026-12-24T21:47:49.447Z [INFO]  agent.server: Handled event for server in area: event=member-leave server=n1.dc1 area=wan\n2026-12-24T21:48:02.467Z [WARN]  agent: [core][Channel #1 SubChannel #11] grpc: addrConn.createTransport failed to connect to {Addr: \"dc1-10.200.0.2:8300\", ServerName: \"n2\", }. Err: connection error: desc = \"transport: failed to write client preface: write tcp 10.200.0.3:39643->10.200.0.2:8300: use of closed network connection\"\n2026-12-24T21:48:08.608Z [INFO]  agent.server.raft.logstore.verifier: verification checksum OK: elapsed=16.14283ms leaderChecksum=ee1850b4aa422828 rangeEnd=4898 rangeStart=4844 readChecksum=ee1850b4aa422828\n"
+   }
+  },
+  {
+   "future": "XKK",
+   "moment": 1,
+   "written": [
+    0,
+    1
+   ],
+   "acked": 4847,
+   "answered_after_seconds": 2.352906768,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0,
+     "why": "Get \"http://10.200.0.1:8500/v1/kv/?keys&stale\": dial tcp 10.200.0.1:8500: connect: connection refused"
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 101,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 4,
+   "verdict": "kept",
+   "ended": {
+    "n1": {
+     "ended": 50,
+     "disk_waited_ms": 0,
+     "how": "exit status 1",
+     "last_words": "==> failed to setup node ID: NodeID in /consul/data/node-id is invalid: uuid string is wrong length\n"
+    }
+   },
+   "unknown_at_cut": 4,
+   "alone_ms": 959,
+   "held_ms": 2482,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 0,
+    "n3": 1
+   },
+   "servers_said": {
+    "n1": "",
+    "n2": "t: error getting server health from server: server=n1 error=\"context deadline exceeded\"\n2026-12-24T21:56:29.280Z [INFO]  agent.server.memberlist.lan: memberlist: Suspect n3 has failed, no acks received\n2026-12-24T21:56:30.991Z [WARN]  agent: error getting server health from server: server=n3 error=\"context deadline exceeded\"\n2026-12-24T21:56:30.991Z [WARN]  agent: error getting server health from server: server=n1 error=\"context deadline exceeded\"\n2026-12-24T21:56:31.487Z [INFO]  agent.server.memberlist.lan: memberlist: Suspect n1 has failed, no acks received\n2026-12-24T21:56:31.846Z [INFO]  agent.server.raft.logstore.verifier: verification checksum OK: elapsed=13.712194558s leaderChecksum=6e7ee3c0516f859e rangeEnd=4844 rangeStart=1 readChecksum=6e7ee3c0516f859e\n2026-12-24T21:56:32.005Z [WARN]  agent: error getting server health from server: server=n3 error=\"context deadline exceeded\"\n2026-12-24T21:56:32.006Z [WARN]  agent: error getting server health from server: server=n1 error=\"context deadline exceeded\"\n2026-12-24T21:56:32.983Z [ERROR] agent.server.memberlist.lan: memberlist: Push/Pull with n1 failed: dial tcp 10.200.0.1:8301: i/o timeout\n2026-12-24T21:56:33.161Z [WARN]  agent: error getting server health from server: server=n1 error=\"context deadline exceeded\"\n2026-12-24T21:56:34.736Z [INFO]  agent.server.memberlist.lan: memberlist: Suspect n1 has failed, no acks received\n2026-12-24T21:56:35.150Z [WARN]  agent: error getting server health from server: server=n1 error=\"context deadline exceeded\"\n2026-12-24T21:56:35.360Z [INFO]  agent.server.memberlist.wan: memberlist: Suspect n1.dc1 has failed, no acks received\n2026-12-24T21:56:35.544Z [INFO]  agent.server.memberlist.lan: memberlist: Marking n1 as failed, suspect timeout reached (0 peer confirmations)\n2026-12-24T21:56:35.616Z [INFO]  agent.server.serf.lan: serf: EventMemberFailed: n1 10.200.0.1\n2026-12-24T21:56:35.725Z [INFO]  agent.server: Removing LAN server: server=\"n1 (Addr: tcp/10.200.0.1:8300) (DC: dc1)\"\n2026-12-24T21:56:36.910Z [INFO]  agent.server.memberlist.lan: memberlist: Suspect n1 has failed, no acks received\n2026-12-24T21:56:37.837Z [WARN]  agent: error getting server health from server: server=n1 error=\"context deadline exceeded\"\n2026-12-24T21:56:39.121Z [WARN]  agent: error getting server health from server: server=n1 error=\"context deadline exceeded\"\n2026-12-24T21:56:41.135Z [WARN]  agent: error getting server health from server: server=n1 error=\"context deadline exceeded\"\n2026-12-24T21:56:41.978Z [INFO]  agent.server.serf.lan: serf: attempting reconnect to n1 10.200.0.1:8301\n2026-12-24T21:56:43.020Z [INFO]  agent.server.serf.lan: serf: EventMemberLeave (forced): n1 10.200.0.1\n2026-12-24T21:56:43.034Z [INFO]  agent.server: Removing LAN server: server=\"n1 (Addr: tcp/10.200.0.1:8300) (DC: dc1)\"\n2026-12-24T21:56:43.133Z [WARN]  agent: error getting server health from server: server=n1 error=\"context deadline exceeded\"\n2026-12-24T21:56:43.915Z [ERROR] agent.server.memberlist.lan: memberlist: Failed fallback TCP ping: timeout 1s: read tcp 10.200.0.2:47436->10.200.0.3:8301: i/o timeout\n2026-12-24T21:56:45.120Z [WARN]  agent: error getting server health from server: server=n3 error=\"context deadline exceeded\"\n2026-12-24T21:56:45.373Z [INFO]  agent.server.memberlist.wan: memberlist: Suspect n1.dc1 has failed, no acks received\n2026-12-24T21:56:45.890Z [ERROR] agent.server.memberlist.lan: memberlist: Failed fallback TCP ping: timeout 1s: read tcp 10.200.0.2:47444->10.200.0.3:8301: i/o timeout\n2026-12-24T21:56:45.890Z [INFO]  agent.server.memberlist.lan: memberlist: Suspect n3 has failed, no acks received\n2026-12-24T21:56:49.983Z [INFO]  agent.server.memberlist.lan: memberlist: Marking n3 as failed, suspect timeout reached (0 peer confirmations)\n2026-12-24T21:56:50.009Z [INFO]  agent.server.serf.lan: serf: EventMemberFailed: n3 10.200.0.3\n2026-12-24T21:56:50.010Z [INFO]  agent.server: Removing LAN server: server=\"n3 (Addr: tcp/10.200.0.3:8300) (DC: dc1)\"\n2026-12-24T21:56:50.014Z [INFO]  agent.server.serf.lan: serf: EventMemberJoin: n3 10.200.0.3\n2026-12-24T21:56:50.020Z [WARN]  agent.server.memberlist.lan: memberlist: Refuting a suspect message (from: n3)\n2026-12-24T21:56:50.182Z [INFO]  agent.server: Adding LAN server: server=\"n3 (Addr: tcp/10.200.0.3:8300) (DC: dc1)\"\n2026-12-24T21:56:50.308Z [INFO]  agent.server.memberlist.lan: memberlist: Suspect n3 has failed, no acks received\n2026-12-24T21:56:50.349Z [WARN]  agent: error getting server health from server: server=n2 error=\"context deadline exceeded\"\n2026-12-24T21:56:52.559Z [INFO]  agent.server.memberlist.wan: memberlist: Suspect n1.dc1 has failed, no acks received\n2026-12-24T21:56:52.650Z [ERROR] agent: yamux: keepalive failed: i/o deadline reached\n2026-12-24T21:56:53.522Z [WARN]  agent: error getting server health from server: server=n2 error=\"context deadline exceeded\"\n2026-12-24T21:56:53.530Z [WARN]  agent: error getting server health from server: server=n3 error=\"context deadline exceeded\"\n2026-12-24T21:56:53.627Z [ERROR] agent.server: yamux: keepalive failed: i/o deadline reached\n2026-12-24T21:56:53.755Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:56:53.786Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:56:53.793Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:56:53.793Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:56:53.793Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:56:53.823Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:56:53.876Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:56:54.174Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:56:54.415Z [ERROR] agent.server.rpc: multiplex conn accept failed: conn=from=10.200.0.1:49105 error=\"keepalive timeout\"\n2026-12-24T21:56:54.543Z [WARN]  agent.server.memberlist.lan: memberlist: Refuting a suspect message (from: n3)\n2026-12-24T21:56:54.549Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:56:55.501Z [WARN]  agent: error getting server health from server: server=n3 error=\"context deadline exceeded\"\n2026-12-24T21:56:59.682Z [WARN]  agent: error getting server health from server: server=n2 error=\"context deadline exceeded\"\n2026-12-24T21:56:59.682Z [WARN]  agent: error getting server health from server: server=n3 error=\"context deadline exceeded\"\n2026-12-24T21:57:00.658Z [INFO]  agent.server.memberlist.lan: memberlist: Suspect n3 has failed, no acks received\n2026-12-24T21:57:00.922Z [WARN]  agent.server.memberlist.lan: memberlist: Refuting a suspect message (from: n3)\n2026-12-24T21:57:02.550Z [INFO]  agent.server.serf.wan: serf: EventMemberLeave: n1.dc1 10.200.0.1\n2026-12-24T21:57:02.623Z [INFO]  agent.server: Handled event for server in area: event=member-leave server=n1.dc1 area=wan\n2026-12-24T21:57:06.880Z [INFO]  agent.server.memberlist.wan: memberlist: Suspect n1.dc1 has failed, no acks received\n2026-12-24T21:57:12.968Z [ERROR] agent.server.memberlist.lan: memberlist: Failed fallback TCP ping: timeout 1s: read tcp 10.200.0.2:45702->10.200.0.3:8301: i/o timeout\n2026-12-24T21:57:18.372Z [INFO]  agent.server.raft.logstore.verifier: verification checksum OK: elapsed=10.462997ms leaderChecksum=e829daaa93d619ab rangeEnd=4898 rangeStart=4844 readChecksum=e829daaa93d619ab\n2026-12-24T21:58:18.338Z [INFO]  agent.server.raft.logstore.verifier: verification checksum OK: elapsed=\"935.311\u00b5s\" leaderChecksum=93a1546fc8889150 rangeEnd=4906 rangeStart=4898 readChecksum=93a1546fc8889150\n",
+    "n3": "21:56:40.956Z [WARN]  agent.server.raft: failed to contact: server-id=38ec29eb-b880-7b2b-d129-d38c10a9ba5e time=2.51831329s\n2026-12-24T21:56:41.656Z [WARN]  agent: error getting server health from server: server=n1 error=\"context deadline exceeded\"\n2026-12-24T21:56:42.653Z [INFO]  agent.server.autopilot: Attempting removal of failed server node: id=38ec29eb-b880-7b2b-d129-d38c10a9ba5e name=n1 address=10.200.0.1:8300\n2026-12-24T21:56:42.845Z [INFO]  agent.server.serf.lan: serf: EventMemberLeave (forced): n1 10.200.0.1\n2026-12-24T21:56:42.881Z [INFO]  agent.server: Removing LAN server: server=\"n1 (Addr: tcp/10.200.0.1:8300) (DC: dc1)\"\n2026-12-24T21:56:42.964Z [INFO]  agent.server.raft: updating configuration: command=RemoveServer server-id=38ec29eb-b880-7b2b-d129-d38c10a9ba5e server-addr= servers=\"[{Suffrage:Voter ID:2efd0f15-2f8c-ea2f-ade6-dcf3f563c352 Address:10.200.0.3:8300} {Suffrage:Voter ID:28a29192-a963-4e96-f91c-77eedf0a053a Address:10.200.0.2:8300}]\"\n2026-12-24T21:56:43.139Z [INFO]  agent.server.raft: removed peer, stopping replication: peer=38ec29eb-b880-7b2b-d129-d38c10a9ba5e last-index=4891\n2026-12-24T21:56:43.505Z [INFO]  agent.server.autopilot: removed server: id=38ec29eb-b880-7b2b-d129-d38c10a9ba5e\n2026-12-24T21:56:43.505Z [INFO]  agent.server: deregistering member: member=n1 partition=default reason=left\n2026-12-24T21:56:43.675Z [WARN]  agent: error getting server health from server: server=n1 error=\"context deadline exceeded\"\n2026-12-24T21:56:47.609Z [WARN]  agent: error getting server health from server: server=n3 error=\"context deadline exceeded\"\n2026-12-24T21:56:47.612Z [WARN]  agent: error getting server health from server: server=n2 error=\"context deadline exceeded\"\n2026-12-24T21:56:48.044Z [INFO]  agent.server.memberlist.wan: memberlist: Suspect n1.dc1 has failed, no acks received\n2026-12-24T21:56:48.116Z [ERROR] agent.server.raft: failed to heartbeat to: peer=10.200.0.1:8300 backoff time=10ms error=\"dial tcp 10.200.0.3:0->10.200.0.1:8300: i/o timeout\"\n2026-12-24T21:56:48.160Z [INFO]  agent.server.memberlist.lan: memberlist: Suspect n2 has failed, no acks received\n2026-12-24T21:56:48.171Z [WARN]  agent.server.memberlist.lan: memberlist: Refuting a suspect message (from: n2)\n2026-12-24T21:56:48.649Z [ERROR] agent.server.raft: failed to appendEntries to: peer=\"{Voter 38ec29eb-b880-7b2b-d129-d38c10a9ba5e 10.200.0.1:8300}\" error=\"dial tcp 10.200.0.3:0->10.200.0.1:8300: i/o timeout\"\n2026-12-24T21:56:48.671Z [WARN]  agent.server.raft: unable to get address for server, using fallback address: id=38ec29eb-b880-7b2b-d129-d38c10a9ba5e fallback=10.200.0.1:8300 error=\"Could not find address for server id 38ec29eb-b880-7b2b-d129-d38c10a9ba5e\"\n2026-12-24T21:56:48.914Z [WARN]  agent.server.raft: unable to get address for server, using fallback address: id=38ec29eb-b880-7b2b-d129-d38c10a9ba5e fallback=10.200.0.1:8300 error=\"Could not find address for server id 38ec29eb-b880-7b2b-d129-d38c10a9ba5e\"\n2026-12-24T21:56:49.675Z [WARN]  agent: error getting server health from server: server=n2 error=\"context deadline exceeded\"\n2026-12-24T21:56:51.664Z [WARN]  agent: error getting server health from server: server=n3 error=\"context deadline exceeded\"\n2026-12-24T21:56:53.456Z [ERROR] agent: yamux: keepalive failed: i/o deadline reached\n2026-12-24T21:56:53.540Z [ERROR] agent.server: yamux: keepalive failed: i/o deadline reached\n2026-12-24T21:56:53.634Z [ERROR] agent.server.rpc: multiplex conn accept failed: conn=from=10.200.0.1:59255 error=\"keepalive timeout\"\n2026-12-24T21:56:53.638Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:56:53.640Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:56:53.659Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:56:53.660Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:56:53.660Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:56:53.661Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:56:53.662Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:56:53.662Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:56:53.880Z [ERROR] agent.server.memberlist.lan: memberlist: Failed fallback TCP ping: timeout 1s: read tcp 10.200.0.3:54068->10.200.0.2:8301: i/o timeout\n2026-12-24T21:56:53.884Z [INFO]  agent.server.memberlist.lan: memberlist: Suspect n2 has failed, no acks received\n2026-12-24T21:56:58.527Z [ERROR] agent.server.memberlist.lan: memberlist: Failed fallback TCP ping: timeout 1s: read tcp 10.200.0.3:54098->10.200.0.2:8301: i/o timeout\n2026-12-24T21:56:58.676Z [ERROR] agent.server.raft: failed to appendEntries to: peer=\"{Voter 38ec29eb-b880-7b2b-d129-d38c10a9ba5e 10.200.0.1:8300}\" error=\"dial tcp 10.200.0.3:0->10.200.0.1:8300: i/o timeout\"\n2026-12-24T21:56:58.689Z [WARN]  agent.server.raft: unable to get address for server, using fallback address: id=38ec29eb-b880-7b2b-d129-d38c10a9ba5e fallback=10.200.0.1:8300 error=\"Could not find address for server id 38ec29eb-b880-7b2b-d129-d38c10a9ba5e\"\n2026-12-24T21:56:58.916Z [ERROR] agent.server.raft: failed to heartbeat to: peer=10.200.0.1:8300 backoff time=10ms error=\"dial tcp 10.200.0.3:0->10.200.0.1:8300: i/o timeout\"\n2026-12-24T21:56:59.507Z [ERROR] agent.server.memberlist.lan: memberlist: Failed fallback TCP ping: timeout 1s: read tcp 10.200.0.3:54102->10.200.0.2:8301: i/o timeout\n2026-12-24T21:56:59.507Z [INFO]  agent.server.memberlist.lan: memberlist: Suspect n2 has failed, no acks received\n2026-12-24T21:56:59.908Z [WARN]  agent.server.raft: unable to get address for server, using fallback address: id=38ec29eb-b880-7b2b-d129-d38c10a9ba5e fallback=10.200.0.1:8300 error=\"Could not find address for server id 38ec29eb-b880-7b2b-d129-d38c10a9ba5e\"\n2026-12-24T21:57:01.410Z [WARN]  agent.server.memberlist.lan: memberlist: Refuting a suspect message (from: n2)\n2026-12-24T21:57:02.459Z [INFO]  agent.server.memberlist.wan: memberlist: Suspect n1.dc1 has failed, no acks received\n2026-12-24T21:57:02.506Z [INFO]  agent.server.memberlist.wan: memberlist: Marking n1.dc1 as failed, suspect timeout reached (0 peer confirmations)\n2026-12-24T21:57:02.506Z [INFO]  agent.server.serf.wan: serf: EventMemberLeave: n1.dc1 10.200.0.1\n2026-12-24T21:57:02.509Z [INFO]  agent.server: Handled event for server in area: event=member-leave server=n1.dc1 area=wan\n2026-12-24T21:57:08.697Z [ERROR] agent.server.raft: failed to appendEntries to: peer=\"{Voter 38ec29eb-b880-7b2b-d129-d38c10a9ba5e 10.200.0.1:8300}\" error=\"dial tcp 10.200.0.3:0->10.200.0.1:8300: i/o timeout\"\n2026-12-24T21:57:09.914Z [ERROR] agent.server.raft: failed to heartbeat to: peer=10.200.0.1:8300 backoff time=20ms error=\"dial tcp 10.200.0.3:0->10.200.0.1:8300: i/o timeout\"\n2026-12-24T21:57:12.462Z [INFO]  agent.server.memberlist.wan: memberlist: Suspect n1.dc1 has failed, no acks received\n2026-12-24T21:57:13.035Z [WARN]  agent: [core][Channel #1 SubChannel #11] grpc: addrConn.createTransport failed to connect to {Addr: \"dc1-10.200.0.2:8300\", ServerName: \"n2\", }. Err: connection error: desc = \"transport: failed to write client preface: write tcp 10.200.0.3:34295->10.200.0.2:8300: use of closed network connection\"\n2026-12-24T21:57:18.820Z [INFO]  agent.server.raft.logstore.verifier: verification checksum OK: elapsed=27.069147ms leaderChecksum=e829daaa93d619ab rangeEnd=4898 rangeStart=4844 readChecksum=e829daaa93d619ab\n2026-12-24T21:58:18.783Z [INFO]  agent.server.raft.logstore.verifier: verification checksum OK: elapsed=1.012331ms leaderChecksum=93a1546fc8889150 rangeEnd=4906 rangeStart=4898 readChecksum=93a1546fc8889150\n"
+   }
+  },
+  {
+   "future": "XKK",
+   "moment": 1,
+   "written": [
+    0,
+    2
+   ],
+   "acked": 4847,
+   "answered_after_seconds": 3.097060237,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0,
+     "why": "Get \"http://10.200.0.1:8500/v1/kv/?keys&stale\": dial tcp 10.200.0.1:8500: connect: connection refused"
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 105,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 3,
+   "verdict": "kept",
+   "ended": {
+    "n1": {
+     "ended": 45,
+     "disk_waited_ms": 0,
+     "how": "exit status 1",
+     "last_words": "==> failed to setup node ID: NodeID in /consul/data/node-id is invalid: uuid string is wrong length\n"
+    }
+   },
+   "unknown_at_cut": 4,
+   "alone_ms": 909,
+   "held_ms": 2157,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 0,
+    "n3": 0
+   },
+   "servers_said": {
+    "n1": "",
+    "n2": "oller=consul.io/exported-services-v1-compat managed_type=multicluster.v2.ComputedExportedServices error=\"rpc error: code = Canceled desc = context canceled\"\n2026-12-24T21:56:44.637Z [INFO]  agent.server.raft: aborting pipeline replication: peer=\"{Voter 2efd0f15-2f8c-ea2f-ade6-dcf3f563c352 10.200.0.3:8300}\"\n2026-12-24T21:56:43.994Z [INFO]  agent.leader: started routine: routine=\"mesh PQC metrics\"\n2026-12-24T21:56:44.004Z [INFO]  agent.leader: stopped routine: routine=\"mesh PQC metrics\"\n2026-12-24T21:56:44.361Z [WARN]  agent.server.controller-runtime: error received from watch: controller=consul.io/reaper-controller managed_type=internal.v1.Tombstone error=\"rpc error: code = Canceled desc = context canceled\"\n2026-12-24T21:56:44.433Z [INFO]  agent.server.memberlist.lan: memberlist: Suspect n3 has failed, no acks received\n2026-12-24T21:56:45.859Z [INFO]  agent.server.memberlist.wan: memberlist: Suspect n3.dc1 has failed, no acks received\n2026-12-24T21:56:46.657Z [ERROR] agent: yamux: keepalive failed: i/o deadline reached\n2026-12-24T21:56:46.725Z [WARN]  agent: error getting server health from server: server=n2 error=\"context deadline exceeded\"\n2026-12-24T21:56:47.393Z [WARN]  agent: error getting server health from server: server=n1 error=\"context deadline exceeded\"\n2026-12-24T21:56:47.508Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:56:47.510Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:56:47.512Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:56:47.512Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:56:47.512Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:56:47.513Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:56:47.514Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:56:47.514Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:56:47.515Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:56:47.516Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:56:46.992Z [ERROR] agent.server: yamux: keepalive failed: i/o deadline reached\n2026-12-24T21:56:46.993Z [ERROR] agent.server.raft: failed to make requestVote RPC: target=\"{Voter 38ec29eb-b880-7b2b-d129-d38c10a9ba5e 10.200.0.1:8300}\" error=\"dial tcp 10.200.0.2:0->10.200.0.1:8300: i/o timeout\" term=4\n2026-12-24T21:56:46.996Z [INFO]  agent.server.autopilot: Attempting removal of failed server node: id=38ec29eb-b880-7b2b-d129-d38c10a9ba5e name=n1 address=10.200.0.1:8300\n2026-12-24T21:56:47.924Z [INFO]  agent.server.serf.lan: serf: EventMemberLeave (forced): n1 10.200.0.1\n2026-12-24T21:56:47.968Z [ERROR] agent.server.rpc: multiplex conn accept failed: conn=from=10.200.0.1:49105 error=\"keepalive timeout\"\n2026-12-24T21:56:47.989Z [ERROR] agent.server.raft: failed to make requestVote RPC: target=\"{Voter 38ec29eb-b880-7b2b-d129-d38c10a9ba5e 10.200.0.1:8300}\" error=\"dial tcp 10.200.0.2:0->10.200.0.1:8300: i/o timeout\" term=4\n2026-12-24T21:56:47.294Z [INFO]  agent.leader: stopped routine: routine=\"feature-gate reconciliation\"\n2026-12-24T21:56:47.297Z [WARN]  agent.server.memberlist.lan: memberlist: Refuting a suspect message (from: n3)\n2026-12-24T21:56:47.870Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:56:47.870Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:56:47.870Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:56:48.197Z [INFO]  agent.server: Removing LAN server: server=\"n1 (Addr: tcp/10.200.0.1:8300) (DC: dc1)\"\n2026-12-24T21:56:48.304Z [INFO]  connect.ca: initialized primary datacenter CA from existing CARoot with provider: provider=consul\n2026-12-24T21:56:48.310Z [INFO]  agent.leader: started routine: routine=\"intermediate cert renew watch\"\n2026-12-24T21:56:48.312Z [INFO]  agent.leader: started routine: routine=\"CA root pruning\"\n2026-12-24T21:56:48.317Z [INFO]  agent.leader: started routine: routine=\"CA root expiration metric\"\n2026-12-24T21:56:48.317Z [INFO]  agent.leader: started routine: routine=\"CA signing expiration metric\"\n2026-12-24T21:56:48.318Z [INFO]  agent.leader: started routine: routine=\"virtual IP version check\"\n2026-12-24T21:56:48.318Z [INFO]  agent.leader: started routine: routine=\"config entry controllers\"\n2026-12-24T21:56:48.584Z [INFO]  agent.leader: stopped routine: routine=\"CA root pruning\"\n2026-12-24T21:56:48.590Z [INFO]  agent.leader: stopped routine: routine=\"CA root expiration metric\"\n2026-12-24T21:56:48.630Z [INFO]  agent.leader: stopped routine: routine=\"virtual IP version check\"\n2026-12-24T21:56:48.731Z [WARN]  agent: error getting server health from server: server=n1 error=\"context deadline exceeded\"\n2026-12-24T21:56:48.808Z [INFO]  agent.leader: started routine: routine=\"raft log verifier\"\n2026-12-24T21:56:48.926Z [INFO]  agent.leader: stopped routine: routine=\"CA signing expiration metric\"\n2026-12-24T21:56:49.132Z [INFO]  agent.leader: stopped routine: routine=\"raft log verifier\"\n2026-12-24T21:56:49.208Z [ERROR] agent.server.autopilot: failed to remove raft server: id=38ec29eb-b880-7b2b-d129-d38c10a9ba5e error=\"node is not the leader\"\n2026-12-24T21:56:49.208Z [ERROR] agent.server: failed to reconcile member: member=\"{n1 10.200.0.1 8301 map[acls:0 build:2.1.1:294ca169 dc:dc1 expect:3 ft_fs:1 ft_si:1 grpc_tls_port:8503 id:38ec29eb-b880-7b2b-d129-d38c10a9ba5e port:8300 raft_vsn:3 role:consul segment: vsn:2 vsn_max:3 vsn_min:2 wan_join_port:8302] left 1 5 2 2 5 4}\" partition=default error=\"node is not the leader\"\n2026-12-24T21:56:50.636Z [INFO]  agent.server.autopilot: reconciliation now disabled\n2026-12-24T21:56:50.637Z [INFO]  agent.server: cluster leadership lost\n2026-12-24T21:56:49.322Z [INFO]  agent.leader: stopped routine: routine=\"config entry controllers\"\n2026-12-24T21:56:49.325Z [ERROR] agent.server.raft: failed to appendEntries to: peer=\"{Voter 38ec29eb-b880-7b2b-d129-d38c10a9ba5e 10.200.0.1:8300}\" error=\"dial tcp 10.200.0.2:0->10.200.0.1:8300: i/o timeout\"\n2026-12-24T21:56:49.325Z [ERROR] agent.server.raft: failed to heartbeat to: peer=10.200.0.1:8300 backoff time=10ms error=\"dial tcp 10.200.0.2:0->10.200.0.1:8300: i/o timeout\"\n2026-12-24T21:56:50.293Z [INFO]  agent.leader: stopped routine: routine=\"intermediate cert renew watch\"\n2026-12-24T21:56:50.370Z [WARN]  agent: error getting server health from server: server=n2 error=\"context deadline exceeded\"\n2026-12-24T21:56:52.738Z [INFO]  agent.server: New leader elected: payload=n3\n2026-12-24T21:56:54.596Z [INFO]  agent.server.memberlist.wan: memberlist: Marking n1.dc1 as failed, suspect timeout reached (0 peer confirmations)\n2026-12-24T21:56:54.622Z [INFO]  agent.server.serf.wan: serf: EventMemberLeave: n1.dc1 10.200.0.1\n2026-12-24T21:56:54.658Z [INFO]  agent.server: Handled event for server in area: event=member-leave server=n1.dc1 area=wan\n2026-12-24T21:56:57.239Z [INFO]  agent.server.memberlist.wan: memberlist: Suspect n1.dc1 has failed, no acks received\n2026-12-24T21:56:57.872Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error getting client: failed to get conn: dial tcp 10.200.0.2:0->10.200.0.1:8300: i/o timeout\"\n2026-12-24T21:57:53.989Z [INFO]  agent.server.raft.logstore.verifier: verification checksum OK: elapsed=24.425255ms leaderChecksum=c4225142178cb183 rangeEnd=4901 rangeStart=4844 readChecksum=c4225142178cb183\n",
+    "n3": "able to get address for server, using fallback address: id=38ec29eb-b880-7b2b-d129-d38c10a9ba5e fallback=10.200.0.1:8300 error=\"Could not find address for server id 38ec29eb-b880-7b2b-d129-d38c10a9ba5e\"\n2026-12-24T21:56:52.622Z [INFO]  agent.server.raft: election won: term=5 tally=2\n2026-12-24T21:56:52.622Z [INFO]  agent.server.raft: entering leader state: leader=\"Node at 10.200.0.3:8300 [Leader]\"\n2026-12-24T21:56:52.622Z [INFO]  agent.server.raft: added peer, starting replication: peer=28a29192-a963-4e96-f91c-77eedf0a053a\n2026-12-24T21:56:52.639Z [INFO]  agent.server.raft: added peer, starting replication: peer=38ec29eb-b880-7b2b-d129-d38c10a9ba5e\n2026-12-24T21:56:52.742Z [INFO]  agent.server: cluster leadership acquired\n2026-12-24T21:56:52.789Z [WARN]  agent.server.raft: unable to get address for server, using fallback address: id=38ec29eb-b880-7b2b-d129-d38c10a9ba5e fallback=10.200.0.1:8300 error=\"Could not find address for server id 38ec29eb-b880-7b2b-d129-d38c10a9ba5e\"\n2026-12-24T21:56:52.969Z [INFO]  agent.server: New leader elected: payload=n3\n2026-12-24T21:56:52.992Z [INFO]  agent.server.raft: pipelining replication: peer=\"{Voter 28a29192-a963-4e96-f91c-77eedf0a053a 10.200.0.2:8300}\"\n2026-12-24T21:56:53.529Z [WARN]  agent.server.raft: unable to get address for server, using fallback address: id=38ec29eb-b880-7b2b-d129-d38c10a9ba5e fallback=10.200.0.1:8300 error=\"Could not find address for server id 38ec29eb-b880-7b2b-d129-d38c10a9ba5e\"\n2026-12-24T21:56:54.051Z [INFO]  agent.server.autopilot: reconciliation now enabled\n2026-12-24T21:56:54.051Z [INFO]  agent.leader: started routine: routine=\"feature-gate reconciliation\"\n2026-12-24T21:56:54.054Z [INFO]  agent.leader: started routine: routine=\"federation state anti-entropy\"\n2026-12-24T21:56:54.054Z [INFO]  agent.leader: started routine: routine=\"federation state pruning\"\n2026-12-24T21:56:54.054Z [INFO]  agent.leader: started routine: routine=\"streaming peering resources\"\n2026-12-24T21:56:54.054Z [INFO]  agent.leader: started routine: routine=\"metrics for streaming peering resources\"\n2026-12-24T21:56:54.057Z [INFO]  agent.leader: started routine: routine=\"peering deferred deletion\"\n2026-12-24T21:56:54.058Z [INFO]  agent.leader: started routine: routine=\"mesh PQC metrics\"\n2026-12-24T21:56:54.344Z [INFO]  connect.ca: initialized primary datacenter CA from existing CARoot with provider: provider=consul\n2026-12-24T21:56:54.346Z [INFO]  agent.leader: started routine: routine=\"intermediate cert renew watch\"\n2026-12-24T21:56:54.347Z [INFO]  agent.leader: started routine: routine=\"CA root pruning\"\n2026-12-24T21:56:54.348Z [INFO]  agent.leader: started routine: routine=\"CA root expiration metric\"\n2026-12-24T21:56:54.349Z [INFO]  agent.leader: started routine: routine=\"CA signing expiration metric\"\n2026-12-24T21:56:54.349Z [INFO]  agent.leader: started routine: routine=\"virtual IP version check\"\n2026-12-24T21:56:54.349Z [INFO]  agent.leader: started routine: routine=\"config entry controllers\"\n2026-12-24T21:56:54.349Z [INFO]  agent.leader: started routine: routine=\"raft log verifier\"\n2026-12-24T21:56:54.362Z [INFO]  agent.leader: stopping routine: routine=\"virtual IP version check\"\n2026-12-24T21:56:54.363Z [INFO]  agent.leader: stopped routine: routine=\"virtual IP version check\"\n2026-12-24T21:56:54.537Z [INFO]  agent.server.raft: updating configuration: command=RemoveServer server-id=38ec29eb-b880-7b2b-d129-d38c10a9ba5e server-addr= servers=\"[{Suffrage:Voter ID:2efd0f15-2f8c-ea2f-ade6-dcf3f563c352 Address:10.200.0.3:8300} {Suffrage:Voter ID:28a29192-a963-4e96-f91c-77eedf0a053a Address:10.200.0.2:8300}]\"\n2026-12-24T21:56:54.547Z [INFO]  agent.server.raft: removed peer, stopping replication: peer=38ec29eb-b880-7b2b-d129-d38c10a9ba5e last-index=4892\n2026-12-24T21:56:54.613Z [INFO]  agent.server.autopilot: removed server: id=38ec29eb-b880-7b2b-d129-d38c10a9ba5e\n2026-12-24T21:56:54.619Z [INFO]  agent.server: deregistering member: member=n1 partition=default reason=left\n2026-12-24T21:56:55.057Z [INFO]  agent.server.memberlist.wan: memberlist: Marking n1.dc1 as failed, suspect timeout reached (0 peer confirmations)\n2026-12-24T21:56:55.069Z [INFO]  agent.server.serf.wan: serf: EventMemberLeave: n1.dc1 10.200.0.1\n2026-12-24T21:56:55.078Z [INFO]  agent.server: Handled event for server in area: event=member-leave server=n1.dc1 area=wan\n2026-12-24T21:56:58.166Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error getting client: failed to get conn: dial tcp 10.200.0.3:0->10.200.0.1:8300: i/o timeout\"\n2026-12-24T21:56:58.166Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error getting client: failed to get conn: rpc error: lead thread didn't get connection\"\n2026-12-24T21:57:00.681Z [INFO]  agent.server.memberlist.wan: memberlist: Suspect n1.dc1 has failed, no acks received\n2026-12-24T21:57:02.437Z [ERROR] agent.server.raft: failed to make requestVote RPC: target=\"{Voter 38ec29eb-b880-7b2b-d129-d38c10a9ba5e 10.200.0.1:8300}\" error=\"dial tcp 10.200.0.3:0->10.200.0.1:8300: i/o timeout\" term=5\n2026-12-24T21:57:02.569Z [ERROR] agent.server.raft: failed to make requestVote RPC: target=\"{Voter 38ec29eb-b880-7b2b-d129-d38c10a9ba5e 10.200.0.1:8300}\" error=\"dial tcp 10.200.0.3:0->10.200.0.1:8300: i/o timeout\" term=5\n2026-12-24T21:57:02.803Z [ERROR] agent.server.raft: failed to appendEntries to: peer=\"{Voter 38ec29eb-b880-7b2b-d129-d38c10a9ba5e 10.200.0.1:8300}\" error=\"dial tcp 10.200.0.3:0->10.200.0.1:8300: i/o timeout\"\n2026-12-24T21:57:02.816Z [WARN]  agent.server.raft: unable to get address for server, using fallback address: id=38ec29eb-b880-7b2b-d129-d38c10a9ba5e fallback=10.200.0.1:8300 error=\"Could not find address for server id 38ec29eb-b880-7b2b-d129-d38c10a9ba5e\"\n2026-12-24T21:57:03.579Z [ERROR] agent.server.raft: failed to heartbeat to: peer=10.200.0.1:8300 backoff time=10ms error=\"dial tcp 10.200.0.3:0->10.200.0.1:8300: i/o timeout\"\n2026-12-24T21:57:03.590Z [WARN]  agent.server.raft: unable to get address for server, using fallback address: id=38ec29eb-b880-7b2b-d129-d38c10a9ba5e fallback=10.200.0.1:8300 error=\"Could not find address for server id 38ec29eb-b880-7b2b-d129-d38c10a9ba5e\"\n2026-12-24T21:57:06.243Z [WARN]  agent: [core][Channel #1 SubChannel #11] grpc: addrConn.createTransport failed to connect to {Addr: \"dc1-10.200.0.2:8300\", ServerName: \"n2\", }. Err: connection error: desc = \"error reading server preface: raw-read tcp 10.200.0.3:52995->10.200.0.2:8300: use of closed network connection\"\n2026-12-24T21:57:12.819Z [ERROR] agent.server.raft: failed to appendEntries to: peer=\"{Voter 38ec29eb-b880-7b2b-d129-d38c10a9ba5e 10.200.0.1:8300}\" error=\"dial tcp 10.200.0.3:0->10.200.0.1:8300: i/o timeout\"\n2026-12-24T21:57:12.839Z [WARN]  agent.server.raft: unable to get address for server, using fallback address: id=38ec29eb-b880-7b2b-d129-d38c10a9ba5e fallback=10.200.0.1:8300 error=\"Could not find address for server id 38ec29eb-b880-7b2b-d129-d38c10a9ba5e\"\n2026-12-24T21:57:13.590Z [ERROR] agent.server.raft: failed to heartbeat to: peer=10.200.0.1:8300 backoff time=10ms error=\"dial tcp 10.200.0.3:0->10.200.0.1:8300: i/o timeout\"\n2026-12-24T21:57:14.225Z [WARN]  agent.server.raft: unable to get address for server, using fallback address: id=38ec29eb-b880-7b2b-d129-d38c10a9ba5e fallback=10.200.0.1:8300 error=\"Could not find address for server id 38ec29eb-b880-7b2b-d129-d38c10a9ba5e\"\n2026-12-24T21:57:22.842Z [ERROR] agent.server.raft: failed to appendEntries to: peer=\"{Voter 38ec29eb-b880-7b2b-d129-d38c10a9ba5e 10.200.0.1:8300}\" error=\"dial tcp 10.200.0.3:0->10.200.0.1:8300: i/o timeout\"\n2026-12-24T21:57:24.228Z [ERROR] agent.server.raft: failed to heartbeat to: peer=10.200.0.1:8300 backoff time=10ms error=\"dial tcp 10.200.0.3:0->10.200.0.1:8300: i/o timeout\"\n2026-12-24T21:57:54.479Z [INFO]  agent.server.raft.logstore.verifier: verification checksum OK: elapsed=10.199877ms leaderChecksum=c4225142178cb183 rangeEnd=4901 rangeStart=4844 readChecksum=c4225142178cb183\n"
+   }
+  },
+  {
+   "future": "XKK",
+   "moment": 1,
+   "written": [
+    0,
+    3
+   ],
+   "acked": 4847,
+   "answered_after_seconds": 2.979782844,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0,
+     "why": "Get \"http://10.200.0.1:8500/v1/kv/?keys&stale\": dial tcp 10.200.0.1:8500: connect: connection refused"
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 109,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 3,
+   "verdict": "kept",
+   "ended": {
+    "n1": {
+     "ended": 45,
+     "disk_waited_ms": 6,
+     "how": "exit status 1",
+     "last_words": "==> failed to setup node ID: NodeID in /consul/data/node-id is invalid: uuid string is wrong length\n"
+    }
+   },
+   "unknown_at_cut": 4,
+   "alone_ms": 283,
+   "held_ms": 1582,
+   "disk_waited_ms": {
+    "n1": 6,
+    "n2": 10,
+    "n3": 0
+   },
+   "servers_said": {
+    "n1": "",
+    "n2": " state: leader=\"Node at 10.200.0.2:8300 [Leader]\"\n2026-12-24T21:56:39.657Z [INFO]  agent.server.raft: added peer, starting replication: peer=2efd0f15-2f8c-ea2f-ade6-dcf3f563c352\n2026-12-24T21:56:39.658Z [INFO]  agent.server.raft: added peer, starting replication: peer=38ec29eb-b880-7b2b-d129-d38c10a9ba5e\n2026-12-24T21:56:39.695Z [INFO]  agent.server: cluster leadership acquired\n2026-12-24T21:56:39.696Z [INFO]  agent.server: New leader elected: payload=n2\n2026-12-24T21:56:39.915Z [WARN]  agent.server.raft: unable to get address for server, using fallback address: id=38ec29eb-b880-7b2b-d129-d38c10a9ba5e fallback=10.200.0.1:8300 error=\"Could not find address for server id 38ec29eb-b880-7b2b-d129-d38c10a9ba5e\"\n2026-12-24T21:56:40.017Z [INFO]  agent.server.raft: pipelining replication: peer=\"{Voter 2efd0f15-2f8c-ea2f-ade6-dcf3f563c352 10.200.0.3:8300}\"\n2026-12-24T21:56:40.693Z [INFO]  agent.server.autopilot: reconciliation now enabled\n2026-12-24T21:56:40.693Z [INFO]  agent.leader: started routine: routine=\"feature-gate reconciliation\"\n2026-12-24T21:56:40.695Z [INFO]  agent.leader: started routine: routine=\"federation state anti-entropy\"\n2026-12-24T21:56:40.695Z [INFO]  agent.leader: started routine: routine=\"federation state pruning\"\n2026-12-24T21:56:40.697Z [INFO]  agent.leader: started routine: routine=\"streaming peering resources\"\n2026-12-24T21:56:40.697Z [INFO]  agent.leader: started routine: routine=\"metrics for streaming peering resources\"\n2026-12-24T21:56:40.698Z [INFO]  agent.leader: started routine: routine=\"peering deferred deletion\"\n2026-12-24T21:56:40.699Z [INFO]  agent.leader: started routine: routine=\"mesh PQC metrics\"\n2026-12-24T21:56:40.700Z [INFO]  connect.ca: initialized primary datacenter CA from existing CARoot with provider: provider=consul\n2026-12-24T21:56:40.701Z [INFO]  agent.leader: started routine: routine=\"intermediate cert renew watch\"\n2026-12-24T21:56:40.701Z [INFO]  agent.leader: started routine: routine=\"CA root pruning\"\n2026-12-24T21:56:40.702Z [INFO]  agent.leader: started routine: routine=\"CA root expiration metric\"\n2026-12-24T21:56:40.702Z [INFO]  agent.leader: started routine: routine=\"CA signing expiration metric\"\n2026-12-24T21:56:40.702Z [INFO]  agent.leader: started routine: routine=\"virtual IP version check\"\n2026-12-24T21:56:40.703Z [INFO]  agent.leader: started routine: routine=\"config entry controllers\"\n2026-12-24T21:56:40.703Z [INFO]  agent.leader: started routine: routine=\"raft log verifier\"\n2026-12-24T21:56:40.715Z [WARN]  agent.server.raft: unable to get address for server, using fallback address: id=38ec29eb-b880-7b2b-d129-d38c10a9ba5e fallback=10.200.0.1:8300 error=\"Could not find address for server id 38ec29eb-b880-7b2b-d129-d38c10a9ba5e\"\n2026-12-24T21:56:40.792Z [INFO]  agent.leader: stopping routine: routine=\"virtual IP version check\"\n2026-12-24T21:56:40.793Z [INFO]  agent.leader: stopped routine: routine=\"virtual IP version check\"\n2026-12-24T21:56:40.822Z [INFO]  agent.server.raft: updating configuration: command=RemoveServer server-id=38ec29eb-b880-7b2b-d129-d38c10a9ba5e server-addr= servers=\"[{Suffrage:Voter ID:2efd0f15-2f8c-ea2f-ade6-dcf3f563c352 Address:10.200.0.3:8300} {Suffrage:Voter ID:28a29192-a963-4e96-f91c-77eedf0a053a Address:10.200.0.2:8300}]\"\n2026-12-24T21:56:40.942Z [INFO]  agent.server.raft: removed peer, stopping replication: peer=38ec29eb-b880-7b2b-d129-d38c10a9ba5e last-index=4894\n2026-12-24T21:56:41.191Z [INFO]  agent.server.autopilot: removed server: id=38ec29eb-b880-7b2b-d129-d38c10a9ba5e\n2026-12-24T21:56:41.191Z [INFO]  agent.server: deregistering member: member=n1 partition=default reason=left\n2026-12-24T21:56:42.761Z [ERROR] agent.server: yamux: keepalive failed: i/o deadline reached\n2026-12-24T21:56:42.776Z [ERROR] agent: yamux: keepalive failed: i/o deadline reached\n2026-12-24T21:56:42.812Z [ERROR] agent.server.rpc: multiplex conn accept failed: conn=from=10.200.0.1:49105 error=\"keepalive timeout\"\n2026-12-24T21:56:42.841Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:56:42.861Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:56:42.861Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:56:42.861Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:56:42.861Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:56:42.861Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:56:42.861Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:56:42.861Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:56:42.861Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:56:42.861Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:56:45.906Z [ERROR] agent.server.raft: failed to appendEntries to: peer=\"{Voter 38ec29eb-b880-7b2b-d129-d38c10a9ba5e 10.200.0.1:8300}\" error=\"dial tcp 10.200.0.2:0->10.200.0.1:8300: i/o timeout\"\n2026-12-24T21:56:46.811Z [ERROR] agent.server.raft: failed to heartbeat to: peer=10.200.0.1:8300 backoff time=10ms error=\"dial tcp 10.200.0.2:0->10.200.0.1:8300: i/o timeout\"\n2026-12-24T21:56:47.024Z [INFO]  agent.server.memberlist.wan: memberlist: Suspect n1.dc1 has failed, no acks received\n2026-12-24T21:56:48.520Z [INFO]  agent.server.memberlist.wan: memberlist: Marking n1.dc1 as failed, suspect timeout reached (0 peer confirmations)\n2026-12-24T21:56:48.520Z [INFO]  agent.server.serf.wan: serf: EventMemberLeave: n1.dc1 10.200.0.1\n2026-12-24T21:56:48.541Z [INFO]  agent.server: Handled event for server in area: event=member-leave server=n1.dc1 area=wan\n2026-12-24T21:56:49.403Z [ERROR] agent.server.raft: failed to make requestVote RPC: target=\"{Voter 38ec29eb-b880-7b2b-d129-d38c10a9ba5e 10.200.0.1:8300}\" error=\"dial tcp 10.200.0.2:0->10.200.0.1:8300: i/o timeout\" term=4\n2026-12-24T21:56:49.569Z [ERROR] agent.server.raft: failed to make requestVote RPC: target=\"{Voter 38ec29eb-b880-7b2b-d129-d38c10a9ba5e 10.200.0.1:8300}\" error=\"dial tcp 10.200.0.2:0->10.200.0.1:8300: i/o timeout\" term=4\n2026-12-24T21:56:49.916Z [ERROR] agent.server.raft: failed to appendEntries to: peer=\"{Voter 38ec29eb-b880-7b2b-d129-d38c10a9ba5e 10.200.0.1:8300}\" error=\"dial tcp 10.200.0.2:0->10.200.0.1:8300: i/o timeout\"\n2026-12-24T21:56:49.928Z [WARN]  agent.server.raft: unable to get address for server, using fallback address: id=38ec29eb-b880-7b2b-d129-d38c10a9ba5e fallback=10.200.0.1:8300 error=\"Could not find address for server id 38ec29eb-b880-7b2b-d129-d38c10a9ba5e\"\n2026-12-24T21:56:50.724Z [ERROR] agent.server.raft: failed to heartbeat to: peer=10.200.0.1:8300 backoff time=10ms error=\"dial tcp 10.200.0.2:0->10.200.0.1:8300: i/o timeout\"\n2026-12-24T21:56:51.482Z [WARN]  agent.server.raft: unable to get address for server, using fallback address: id=38ec29eb-b880-7b2b-d129-d38c10a9ba5e fallback=10.200.0.1:8300 error=\"Could not find address for server id 38ec29eb-b880-7b2b-d129-d38c10a9ba5e\"\n2026-12-24T21:56:59.932Z [ERROR] agent.server.raft: failed to appendEntries to: peer=\"{Voter 38ec29eb-b880-7b2b-d129-d38c10a9ba5e 10.200.0.1:8300}\" error=\"dial tcp 10.200.0.2:0->10.200.0.1:8300: i/o timeout\"\n2026-12-24T21:57:01.488Z [ERROR] agent.server.raft: failed to heartbeat to: peer=10.200.0.1:8300 backoff time=10ms error=\"dial tcp 10.200.0.2:0->10.200.0.1:8300: i/o timeout\"\n2026-12-24T21:57:40.817Z [INFO]  agent.server.raft.logstore.verifier: verification checksum OK: elapsed=3.063432ms leaderChecksum=782e2ef153178859 rangeEnd=4902 rangeStart=4844 readChecksum=782e2ef153178859\n",
+    "n3": "24T21:56:23.125Z [WARN]  agent: error getting server health from server: server=n1 error=\"context deadline exceeded\"\n2026-12-24T21:56:24.041Z [ERROR] agent.server.raft: failed to heartbeat to: peer=10.200.0.1:8300 backoff time=10ms error=\"msgpack decode error [pos 10258]: read tcp 10.200.0.3:46367->10.200.0.1:8300: i/o timeout\"\n2026-12-24T21:56:24.831Z [WARN]  agent.server.raft: unable to get address for server, using fallback address: id=38ec29eb-b880-7b2b-d129-d38c10a9ba5e fallback=10.200.0.1:8300 error=\"Could not find address for server id 38ec29eb-b880-7b2b-d129-d38c10a9ba5e\"\n2026-12-24T21:56:25.123Z [WARN]  agent: error getting server health from server: server=n1 error=\"context deadline exceeded\"\n2026-12-24T21:56:25.351Z [INFO]  agent.server.raft: aborting pipeline replication: peer=\"{Voter 38ec29eb-b880-7b2b-d129-d38c10a9ba5e 10.200.0.1:8300}\"\n2026-12-24T21:56:25.748Z [INFO]  agent.http: Request cancelled: method=PUT url=/v1/kv/w02-001215 from=10.200.0.100:47674 error=\"No cluster leader\"\n2026-12-24T21:56:26.068Z [INFO]  agent.server: New leader elected: payload=n2\n2026-12-24T21:56:27.145Z [WARN]  agent: error getting server health from server: server=n1 error=\"context deadline exceeded\"\n2026-12-24T21:56:30.407Z [WARN]  agent: error getting server health from server: server=n2 error=\"context deadline exceeded\"\n2026-12-24T21:56:30.407Z [WARN]  agent: error getting server health from server: server=n1 error=\"context deadline exceeded\"\n2026-12-24T21:56:30.407Z [WARN]  agent: error getting server health from server: server=n3 error=\"context deadline exceeded\"\n2026-12-24T21:56:30.471Z [WARN]  agent.server.memberlist.lan: memberlist: Refuting a suspect message (from: n2)\n2026-12-24T21:56:33.076Z [INFO]  agent.server.memberlist.wan: memberlist: Suspect n1.dc1 has failed, no acks received\n2026-12-24T21:56:33.242Z [WARN]  agent: error getting server health from server: server=n1 error=\"context deadline exceeded\"\n2026-12-24T21:56:33.244Z [WARN]  agent: error getting server health from server: server=n3 error=\"context deadline exceeded\"\n2026-12-24T21:56:33.244Z [WARN]  agent: error getting server health from server: server=n2 error=\"context deadline exceeded\"\n2026-12-24T21:56:33.415Z [INFO]  agent.server.memberlist.lan: memberlist: Suspect n2 has failed, no acks received\n2026-12-24T21:56:34.637Z [WARN]  agent: error getting server health from server: server=n3 error=\"context deadline exceeded\"\n2026-12-24T21:56:34.638Z [WARN]  agent: error getting server health from server: server=n1 error=\"context deadline exceeded\"\n2026-12-24T21:56:34.874Z [ERROR] agent.server.raft: failed to heartbeat to: peer=10.200.0.1:8300 backoff time=10ms error=\"dial tcp 10.200.0.3:0->10.200.0.1:8300: i/o timeout\"\n2026-12-24T21:56:35.670Z [WARN]  agent: error getting server health from server: server=n2 error=\"context deadline exceeded\"\n2026-12-24T21:56:35.670Z [WARN]  agent: error getting server health from server: server=n1 error=\"context deadline exceeded\"\n2026-12-24T21:56:37.130Z [WARN]  agent: error getting server health from server: server=n1 error=\"context deadline exceeded\"\n2026-12-24T21:56:39.171Z [WARN]  agent: error getting server health from server: server=n1 error=\"context deadline exceeded\"\n2026-12-24T21:56:40.209Z [INFO]  agent.server: New leader elected: payload=n2\n2026-12-24T21:56:40.842Z [ERROR] agent.server: error performing anti-entropy sync of federation state: error=\"node is not the leader\"\n2026-12-24T21:56:40.843Z [INFO]  agent.leader: stopped routine: routine=\"federation state anti-entropy\"\n2026-12-24T21:56:41.295Z [WARN]  agent: error getting server health from server: server=n1 error=\"context deadline exceeded\"\n2026-12-24T21:56:42.154Z [INFO]  agent.server.memberlist.wan: memberlist: Suspect n1.dc1 has failed, no acks received\n2026-12-24T21:56:43.129Z [WARN]  agent: error getting server health from server: server=n1 error=\"context deadline exceeded\"\n2026-12-24T21:56:43.401Z [ERROR] agent.server: yamux: keepalive failed: i/o deadline reached\n2026-12-24T21:56:43.443Z [ERROR] agent: yamux: keepalive failed: i/o deadline reached\n2026-12-24T21:56:43.456Z [ERROR] agent.server.rpc: multiplex conn accept failed: conn=from=10.200.0.1:59255 error=\"keepalive timeout\"\n2026-12-24T21:56:43.813Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:56:43.822Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:56:43.823Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:56:43.825Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:56:43.831Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:56:43.832Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:56:43.832Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:56:43.838Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:56:43.840Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:56:43.855Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:56:43.857Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:56:43.857Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:56:43.867Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:56:43.868Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:56:43.871Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:56:45.122Z [WARN]  agent: error getting server health from server: server=n1 error=\"context deadline exceeded\"\n2026-12-24T21:56:47.148Z [WARN]  agent: error getting server health from server: server=n1 error=\"context deadline exceeded\"\n2026-12-24T21:56:48.056Z [INFO]  agent.server.serf.lan: serf: EventMemberLeave (forced): n1 10.200.0.1\n2026-12-24T21:56:48.056Z [INFO]  agent.server: Removing LAN server: server=\"n1 (Addr: tcp/10.200.0.1:8300) (DC: dc1)\"\n2026-12-24T21:56:48.830Z [INFO]  agent.server.memberlist.wan: memberlist: Marking n1.dc1 as failed, suspect timeout reached (0 peer confirmations)\n2026-12-24T21:56:48.838Z [INFO]  agent.server.serf.wan: serf: EventMemberLeave: n1.dc1 10.200.0.1\n2026-12-24T21:56:48.847Z [INFO]  agent.server: Handled event for server in area: event=member-leave server=n1.dc1 area=wan\n2026-12-24T21:56:52.223Z [INFO]  agent.server.memberlist.wan: memberlist: Suspect n1.dc1 has failed, no acks received\n2026-12-24T21:56:54.152Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error getting client: failed to get conn: dial tcp 10.200.0.3:0->10.200.0.1:8300: i/o timeout\"\n2026-12-24T21:56:54.190Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error getting client: failed to get conn: rpc error: lead thread didn't get connection\"\n2026-12-24T21:57:02.225Z [WARN]  agent: [core][Channel #1 SubChannel #11] grpc: addrConn.createTransport failed to connect to {Addr: \"dc1-10.200.0.2:8300\", ServerName: \"n2\", }. Err: connection error: desc = \"transport: failed to write client preface: write tcp 10.200.0.3:39553->10.200.0.2:8300: use of closed network connection\"\n2026-12-24T21:57:40.972Z [INFO]  agent.server.raft.logstore.verifier: verification checksum OK: elapsed=9.191445ms leaderChecksum=782e2ef153178859 rangeEnd=4902 rangeStart=4844 readChecksum=782e2ef153178859\n"
+   }
+  },
+  {
+   "future": "XKK",
+   "moment": 1,
+   "written": [
+    0,
+    4
+   ],
+   "acked": 4847,
+   "answered_after_seconds": 0.740201787,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0,
+     "why": "Get \"http://10.200.0.1:8500/v1/kv/?keys&stale\": dial tcp 10.200.0.1:8500: connect: connection refused"
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 97,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 4,
+   "verdict": "kept",
+   "ended": {
+    "n1": {
+     "ended": 48,
+     "disk_waited_ms": 0,
+     "how": "exit status 1",
+     "last_words": "==> failed to setup node ID: NodeID in /consul/data/node-id is invalid: uuid string is wrong length\n"
+    }
+   },
+   "unknown_at_cut": 8,
+   "alone_ms": 1860,
+   "held_ms": 6041,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 1,
+    "n3": 101
+   },
+   "servers_said": {
+    "n1": "",
+    "n2": "]  agent: error getting server health from server: server=n1 error=\"context deadline exceeded\"\n2026-12-24T21:57:19.309Z [ERROR] agent.server.memberlist.lan: memberlist: Failed fallback TCP ping: timeout 1s: read tcp 10.200.0.2:47442->10.200.0.3:8301: i/o timeout\n2026-12-24T21:57:19.539Z [WARN]  agent: error getting server health from server: server=n1 error=\"context deadline exceeded\"\n2026-12-24T21:57:21.234Z [ERROR] agent.server.raft: failed to make requestVote RPC: target=\"{Voter 38ec29eb-b880-7b2b-d129-d38c10a9ba5e 10.200.0.1:8300}\" error=\"dial tcp 10.200.0.2:0->10.200.0.1:8300: i/o timeout\" term=3\n2026-12-24T21:57:21.548Z [WARN]  agent: error getting server health from server: server=n1 error=\"context deadline exceeded\"\n2026-12-24T21:57:22.832Z [ERROR] agent.server.raft: failed to make requestVote RPC: target=\"{Voter 38ec29eb-b880-7b2b-d129-d38c10a9ba5e 10.200.0.1:8300}\" error=\"dial tcp 10.200.0.2:0->10.200.0.1:8300: i/o timeout\" term=3\n2026-12-24T21:57:23.327Z [ERROR] agent.server.raft: failed to appendEntries to: peer=\"{Voter 38ec29eb-b880-7b2b-d129-d38c10a9ba5e 10.200.0.1:8300}\" error=\"dial tcp 10.200.0.2:0->10.200.0.1:8300: i/o timeout\"\n2026-12-24T21:57:23.384Z [ERROR] agent.server.raft: failed to heartbeat to: peer=10.200.0.1:8300 backoff time=10ms error=\"dial tcp 10.200.0.2:0->10.200.0.1:8300: i/o timeout\"\n2026-12-24T21:57:23.515Z [WARN]  agent.server.raft: unable to get address for server, using fallback address: id=38ec29eb-b880-7b2b-d129-d38c10a9ba5e fallback=10.200.0.1:8300 error=\"Could not find address for server id 38ec29eb-b880-7b2b-d129-d38c10a9ba5e\"\n2026-12-24T21:57:23.529Z [WARN]  agent.server.raft: unable to get address for server, using fallback address: id=38ec29eb-b880-7b2b-d129-d38c10a9ba5e fallback=10.200.0.1:8300 error=\"Could not find address for server id 38ec29eb-b880-7b2b-d129-d38c10a9ba5e\"\n2026-12-24T21:57:23.700Z [ERROR] agent.server: yamux: keepalive failed: i/o deadline reached\n2026-12-24T21:57:23.716Z [ERROR] agent: yamux: keepalive failed: i/o deadline reached\n2026-12-24T21:57:23.744Z [ERROR] agent.server.rpc: multiplex conn accept failed: conn=from=10.200.0.1:49105 error=\"keepalive timeout\"\n2026-12-24T21:57:23.748Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:57:23.750Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:57:23.751Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:57:23.751Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:57:23.751Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:57:23.751Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:57:23.751Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:57:23.751Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:57:23.752Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:57:23.752Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:57:23.773Z [WARN]  agent.server.memberlist.lan: memberlist: Refuting a suspect message (from: n3)\n2026-12-24T21:57:23.774Z [INFO]  agent.server.autopilot: Attempting removal of failed server node: id=38ec29eb-b880-7b2b-d129-d38c10a9ba5e name=n1 address=10.200.0.1:8300\n2026-12-24T21:57:23.779Z [INFO]  agent.server.serf.lan: serf: EventMemberLeave (forced): n1 10.200.0.1\n2026-12-24T21:57:23.857Z [INFO]  agent.server: Removing LAN server: server=\"n1 (Addr: tcp/10.200.0.1:8300) (DC: dc1)\"\n2026-12-24T21:57:23.860Z [INFO]  agent.server.raft: updating configuration: command=RemoveServer server-id=38ec29eb-b880-7b2b-d129-d38c10a9ba5e server-addr= servers=\"[{Suffrage:Voter ID:2efd0f15-2f8c-ea2f-ade6-dcf3f563c352 Address:10.200.0.3:8300} {Suffrage:Voter ID:28a29192-a963-4e96-f91c-77eedf0a053a Address:10.200.0.2:8300}]\"\n2026-12-24T21:57:23.869Z [INFO]  agent.server.raft: removed peer, stopping replication: peer=38ec29eb-b880-7b2b-d129-d38c10a9ba5e last-index=4893\n2026-12-24T21:57:23.899Z [INFO]  agent.server.autopilot: removed server: id=38ec29eb-b880-7b2b-d129-d38c10a9ba5e\n2026-12-24T21:57:23.899Z [INFO]  agent.server: deregistering member: member=n1 partition=default reason=left\n2026-12-24T21:57:24.642Z [WARN]  agent: error getting server health from server: server=n1 error=\"context deadline exceeded\"\n2026-12-24T21:57:32.878Z [INFO]  agent.server.memberlist.wan: memberlist: Suspect n1.dc1 has failed, no acks received\n2026-12-24T21:57:33.517Z [ERROR] agent.server.raft: failed to heartbeat to: peer=10.200.0.1:8300 backoff time=10ms error=\"dial tcp 10.200.0.2:0->10.200.0.1:8300: i/o timeout\"\n2026-12-24T21:57:33.532Z [ERROR] agent.server.raft: failed to appendEntries to: peer=\"{Voter 38ec29eb-b880-7b2b-d129-d38c10a9ba5e 10.200.0.1:8300}\" error=\"dial tcp 10.200.0.2:0->10.200.0.1:8300: i/o timeout\"\n2026-12-24T21:57:33.542Z [WARN]  agent.server.raft: unable to get address for server, using fallback address: id=38ec29eb-b880-7b2b-d129-d38c10a9ba5e fallback=10.200.0.1:8300 error=\"Could not find address for server id 38ec29eb-b880-7b2b-d129-d38c10a9ba5e\"\n2026-12-24T21:57:33.815Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error getting client: failed to get conn: dial tcp 10.200.0.2:0->10.200.0.1:8300: i/o timeout\"\n2026-12-24T21:57:34.263Z [WARN]  agent.server.raft: unable to get address for server, using fallback address: id=38ec29eb-b880-7b2b-d129-d38c10a9ba5e fallback=10.200.0.1:8300 error=\"Could not find address for server id 38ec29eb-b880-7b2b-d129-d38c10a9ba5e\"\n2026-12-24T21:57:38.965Z [INFO]  agent.server.serf.wan: serf: EventMemberLeave: n1.dc1 10.200.0.1\n2026-12-24T21:57:38.970Z [INFO]  agent.server: Handled event for server in area: event=member-leave server=n1.dc1 area=wan\n2026-12-24T21:57:42.289Z [INFO]  agent.server.memberlist.wan: memberlist: Suspect n1.dc1 has failed, no acks received\n2026-12-24T21:57:43.544Z [ERROR] agent.server.raft: failed to appendEntries to: peer=\"{Voter 38ec29eb-b880-7b2b-d129-d38c10a9ba5e 10.200.0.1:8300}\" error=\"dial tcp 10.200.0.2:0->10.200.0.1:8300: i/o timeout\"\n2026-12-24T21:57:43.568Z [WARN]  agent.server.raft: unable to get address for server, using fallback address: id=38ec29eb-b880-7b2b-d129-d38c10a9ba5e fallback=10.200.0.1:8300 error=\"Could not find address for server id 38ec29eb-b880-7b2b-d129-d38c10a9ba5e\"\n2026-12-24T21:57:44.264Z [ERROR] agent.server.raft: failed to heartbeat to: peer=10.200.0.1:8300 backoff time=10ms error=\"dial tcp 10.200.0.2:0->10.200.0.1:8300: i/o timeout\"\n2026-12-24T21:57:45.074Z [WARN]  agent.server.raft: unable to get address for server, using fallback address: id=38ec29eb-b880-7b2b-d129-d38c10a9ba5e fallback=10.200.0.1:8300 error=\"Could not find address for server id 38ec29eb-b880-7b2b-d129-d38c10a9ba5e\"\n2026-12-24T21:57:53.569Z [ERROR] agent.server.raft: failed to appendEntries to: peer=\"{Voter 38ec29eb-b880-7b2b-d129-d38c10a9ba5e 10.200.0.1:8300}\" error=\"dial tcp 10.200.0.2:0->10.200.0.1:8300: i/o timeout\"\n2026-12-24T21:57:55.076Z [ERROR] agent.server.raft: failed to heartbeat to: peer=10.200.0.1:8300 backoff time=20ms error=\"dial tcp 10.200.0.2:0->10.200.0.1:8300: i/o timeout\"\n2026-12-24T21:58:16.615Z [INFO]  agent.server.raft.logstore.verifier: verification checksum OK: elapsed=5.652164ms leaderChecksum=1a1a025437e4348c rangeEnd=4900 rangeStart=4844 readChecksum=1a1a025437e4348c\n2026-12-24T21:59:16.671Z [INFO]  agent.server.raft.logstore.verifier: verification checksum OK: elapsed=\"850.231\u00b5s\" leaderChecksum=da9512af88f17801 rangeEnd=4907 rangeStart=4900 readChecksum=da9512af88f17801\n",
+    "n3": "om watch: controller=consul.io/exported-services-v1-compat managed_type=multicluster.v2.ComputedExportedServices error=\"rpc error: code = Canceled desc = context canceled\"\n2026-12-24T21:57:08.051Z [WARN]  agent: error getting server health from server: server=n3 error=\"context deadline exceeded\"\n2026-12-24T21:57:08.984Z [WARN]  agent: error getting server health from server: server=n2 error=\"context deadline exceeded\"\n2026-12-24T21:57:08.986Z [WARN]  agent: error getting server health from server: server=n1 error=\"context deadline exceeded\"\n2026-12-24T21:57:08.078Z [INFO]  agent.leader: stopped routine: routine=\"feature-gate reconciliation\"\n2026-12-24T21:57:08.127Z [WARN]  agent.server.controller-runtime: error received from watch: controller=consul.io/reaper-controller managed_type=internal.v1.Tombstone error=\"rpc error: code = Canceled desc = context canceled\"\n2026-12-24T21:57:08.486Z [INFO]  agent.server.autopilot: reconciliation now disabled\n2026-12-24T21:57:08.762Z [INFO]  agent.server.memberlist.lan: memberlist: Suspect n1 has failed, no acks received\n2026-12-24T21:57:08.824Z [INFO]  agent.server.memberlist.wan: memberlist: Suspect n1.dc1 has failed, no acks received\n2026-12-24T21:57:09.329Z [INFO]  agent.server: cluster leadership lost\n2026-12-24T21:57:09.467Z [WARN]  agent.server.memberlist.wan: memberlist: Refuting a suspect message (from: n2.dc1)\n2026-12-24T21:57:09.672Z [WARN]  agent.server.memberlist.lan: memberlist: Refuting a suspect message (from: n2)\n2026-12-24T21:57:10.380Z [INFO]  agent.server.serf.lan: serf: EventMemberFailed: n1 10.200.0.1\n2026-12-24T21:57:10.413Z [INFO]  agent.server: Removing LAN server: server=\"n1 (Addr: tcp/10.200.0.1:8300) (DC: dc1)\"\n2026-12-24T21:57:10.460Z [WARN]  agent: error getting server health from server: server=n1 error=\"context deadline exceeded\"\n2026-12-24T21:57:12.032Z [INFO]  agent.server.raft.logstore.verifier: verification checksum OK: elapsed=22.650381388s leaderChecksum=6e7ee3c0516f859e rangeEnd=4844 rangeStart=1 readChecksum=6e7ee3c0516f859e\n2026-12-24T21:57:12.226Z [WARN]  agent: error getting server health from server: server=n1 error=\"context deadline exceeded\"\n2026-12-24T21:57:12.953Z [ERROR] agent.server.raft: failed to heartbeat to: peer=10.200.0.1:8300 backoff time=10ms error=\"msgpack decode error [pos 10258]: read tcp 10.200.0.3:46367->10.200.0.1:8300: i/o timeout\"\n2026-12-24T21:57:13.328Z [INFO]  agent.server.serf.lan: serf: attempting reconnect to n1 10.200.0.1:8301\n2026-12-24T21:57:13.475Z [INFO]  agent.server: New leader elected: payload=n2\n2026-12-24T21:57:13.681Z [WARN]  agent.server.raft: unable to get address for server, using fallback address: id=38ec29eb-b880-7b2b-d129-d38c10a9ba5e fallback=10.200.0.1:8300 error=\"Could not find address for server id 38ec29eb-b880-7b2b-d129-d38c10a9ba5e\"\n2026-12-24T21:57:14.114Z [ERROR] agent.server.memberlist.lan: memberlist: Failed fallback TCP ping: timeout 1s: read tcp 10.200.0.3:43540->10.200.0.2:8301: i/o timeout\n2026-12-24T21:57:14.228Z [WARN]  agent: error getting server health from server: server=n1 error=\"context deadline exceeded\"\n2026-12-24T21:57:15.318Z [INFO]  agent.server.raft: aborting pipeline replication: peer=\"{Voter 38ec29eb-b880-7b2b-d129-d38c10a9ba5e 10.200.0.1:8300}\"\n2026-12-24T21:57:16.165Z [ERROR] agent.server.memberlist.lan: memberlist: Failed fallback TCP ping: timeout 1s: read tcp 10.200.0.3:43556->10.200.0.2:8301: i/o timeout\n2026-12-24T21:57:16.311Z [WARN]  agent: error getting server health from server: server=n1 error=\"context deadline exceeded\"\n2026-12-24T21:57:16.828Z [WARN]  agent.server.memberlist.lan: memberlist: Refuting a suspect message (from: n2)\n2026-12-24T21:57:17.653Z [ERROR] agent.server: error performing anti-entropy sync of federation state: error=\"node is not the leader\"\n2026-12-24T21:57:17.656Z [INFO]  agent.leader: stopped routine: routine=\"federation state anti-entropy\"\n2026-12-24T21:57:18.839Z [WARN]  agent: error getting server health from server: server=n1 error=\"context deadline exceeded\"\n2026-12-24T21:57:20.294Z [WARN]  agent: error getting server health from server: server=n1 error=\"context deadline exceeded\"\n2026-12-24T21:57:22.222Z [WARN]  agent: error getting server health from server: server=n1 error=\"context deadline exceeded\"\n2026-12-24T21:57:23.121Z [ERROR] agent.server.memberlist.lan: memberlist: Failed fallback TCP ping: timeout 1s: read tcp 10.200.0.3:54060->10.200.0.2:8301: i/o timeout\n2026-12-24T21:57:23.121Z [INFO]  agent.server.memberlist.lan: memberlist: Suspect n2 has failed, no acks received\n2026-12-24T21:57:23.683Z [ERROR] agent.server.raft: failed to heartbeat to: peer=10.200.0.1:8300 backoff time=10ms error=\"dial tcp 10.200.0.3:0->10.200.0.1:8300: i/o timeout\"\n2026-12-24T21:57:23.954Z [ERROR] agent: yamux: keepalive failed: i/o deadline reached\n2026-12-24T21:57:24.153Z [ERROR] agent.server: yamux: keepalive failed: i/o deadline reached\n2026-12-24T21:57:24.195Z [ERROR] agent.server.rpc: multiplex conn accept failed: conn=from=10.200.0.1:59255 error=\"keepalive timeout\"\n2026-12-24T21:57:24.199Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:57:24.201Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:57:24.201Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:57:24.201Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:57:24.202Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:57:24.202Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:57:24.203Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:57:24.203Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:57:24.203Z [WARN]  agent: error getting server health from server: server=n1 error=\"rpc error making call: EOF\"\n2026-12-24T21:57:24.217Z [WARN]  agent: error getting server health from server: server=n1 error=\"context deadline exceeded\"\n2026-12-24T21:57:24.217Z [WARN]  agent: error getting server health from server: server=n2 error=\"context deadline exceeded\"\n2026-12-24T21:57:24.418Z [INFO]  agent.server.serf.lan: serf: EventMemberLeave (forced): n1 10.200.0.1\n2026-12-24T21:57:24.428Z [INFO]  agent.server: Removing LAN server: server=\"n1 (Addr: tcp/10.200.0.1:8300) (DC: dc1)\"\n2026-12-24T21:57:28.286Z [INFO]  agent.server.memberlist.wan: memberlist: Suspect n1.dc1 has failed, no acks received\n2026-12-24T21:57:39.373Z [INFO]  agent.server.memberlist.wan: memberlist: Marking n1.dc1 as failed, suspect timeout reached (0 peer confirmations)\n2026-12-24T21:57:39.376Z [INFO]  agent.server.serf.wan: serf: EventMemberLeave: n1.dc1 10.200.0.1\n2026-12-24T21:57:39.384Z [INFO]  agent.server: Handled event for server in area: event=member-leave server=n1.dc1 area=wan\n2026-12-24T21:57:43.112Z [INFO]  agent.server.memberlist.wan: memberlist: Suspect n1.dc1 has failed, no acks received\n2026-12-24T21:57:43.263Z [WARN]  agent: [core][Channel #1 SubChannel #11] grpc: addrConn.createTransport failed to connect to {Addr: \"dc1-10.200.0.2:8300\", ServerName: \"n2\", }. Err: connection error: desc = \"transport: failed to write client preface: write tcp 10.200.0.3:55051->10.200.0.2:8300: use of closed network connection\"\n2026-12-24T21:58:17.226Z [INFO]  agent.server.raft.logstore.verifier: verification checksum OK: elapsed=7.575365ms leaderChecksum=1a1a025437e4348c rangeEnd=4900 rangeStart=4844 readChecksum=1a1a025437e4348c\n2026-12-24T21:59:17.290Z [INFO]  agent.server.raft.logstore.verifier: verification checksum OK: elapsed=\"223.74\u00b5s\" leaderChecksum=da9512af88f17801 rangeEnd=4907 rangeStart=4900 readChecksum=da9512af88f17801\n"
+   }
+  },
+  {
+   "future": "XKK",
+   "moment": 1,
+   "written": [
+    0,
+    5
+   ],
+   "acked": 4847,
+   "answered_after_seconds": 2.364516424,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 13,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 4,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "alone_ms": 1461,
+   "held_ms": 4379,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 0,
+    "n3": 0
+   }
+  },
+  {
+   "future": "XKK",
+   "moment": 1,
+   "written": [
+    1,
+    5
+   ],
+   "acked": 4847,
+   "answered_after_seconds": 2.938774708,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 14,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 4,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "alone_ms": 1746,
+   "held_ms": 3819,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 0,
+    "n3": 0
+   }
+  },
+  {
+   "future": "XKK",
+   "moment": 1,
+   "written": [
+    2,
+    5
+   ],
+   "acked": 4847,
+   "answered_after_seconds": 2.423842632,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 13,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 4,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "alone_ms": 874,
+   "held_ms": 3333,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 0,
+    "n3": 0
+   }
+  },
+  {
+   "future": "XKK",
+   "moment": 1,
+   "written": [
+    3,
+    5
+   ],
+   "acked": 4847,
+   "answered_after_seconds": 3.001219427,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 20,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 4,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "alone_ms": 731,
+   "held_ms": 2061,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 0,
+    "n3": 0
+   }
+  },
+  {
+   "future": "XKK",
+   "moment": 1,
+   "written": [
+    4,
+    5
+   ],
+   "acked": 4847,
+   "answered_after_seconds": 0.710185356,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 14,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 5,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 11,
+   "alone_ms": 1754,
+   "held_ms": 7729,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 0,
+    "n3": 0
+   }
+  },
+  {
+   "future": "XXX",
+   "moment": 1,
+   "acked": 4847,
+   "answered_after_seconds": 0,
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 0,
+   "takes_writes": false,
+   "twice": 0,
+   "unacknowledged_but_there": 0,
+   "verdict": "no-answer",
+   "why": "Get \"http://10.200.0.3:8500/v1/kv/?keys&consistent\": dial tcp 10.200.0.3:8500: connect: connection refused",
+   "ended": {
+    "n1": {
+     "ended": 46,
+     "disk_waited_ms": 0,
+     "how": "exit status 1",
+     "last_words": "==> failed to setup node ID: NodeID in /consul/data/node-id is invalid: uuid string is wrong length\n"
+    },
+    "n2": {
+     "ended": 55,
+     "disk_waited_ms": 0,
+     "how": "exit status 1",
+     "last_words": "==> failed to setup node ID: NodeID in /consul/data/node-id is invalid: uuid string is wrong length\n"
+    },
+    "n3": {
+     "ended": 45,
+     "disk_waited_ms": 0,
+     "how": "exit status 1",
+     "last_words": "==> failed to setup node ID: NodeID in /consul/data/node-id is invalid: uuid string is wrong length\n"
+    }
+   },
+   "unknown_at_cut": 4,
+   "alone_ms": 0,
+   "held_ms": 0,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 0,
+    "n3": 0
+   },
+   "servers_said": {
+    "n1": "",
+    "n2": "",
+    "n3": ""
+   }
+  },
+  {
+   "future": "XXX",
+   "moment": 1,
+   "written": [
+    0,
+    1
+   ],
+   "acked": 4847,
+   "answered_after_seconds": 0,
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 0,
+   "takes_writes": false,
+   "twice": 0,
+   "unacknowledged_but_there": 0,
+   "verdict": "no-answer",
+   "why": "Get \"http://10.200.0.3:8500/v1/kv/?keys&consistent\": dial tcp 10.200.0.3:8500: connect: connection refused",
+   "ended": {
+    "n1": {
+     "ended": 43,
+     "disk_waited_ms": 2,
+     "how": "exit status 1",
+     "last_words": "==> failed to setup node ID: NodeID in /consul/data/node-id is invalid: uuid string is wrong length\n"
+    },
+    "n2": {
+     "ended": 43,
+     "disk_waited_ms": 2,
+     "how": "exit status 1",
+     "last_words": "==> failed to setup node ID: NodeID in /consul/data/node-id is invalid: uuid string is wrong length\n"
+    },
+    "n3": {
+     "ended": 51,
+     "disk_waited_ms": 0,
+     "how": "exit status 1",
+     "last_words": "==> failed to setup node ID: NodeID in /consul/data/node-id is invalid: uuid string is wrong length\n"
+    }
+   },
+   "unknown_at_cut": 8,
+   "alone_ms": 0,
+   "held_ms": 0,
+   "disk_waited_ms": {
+    "n1": 2,
+    "n2": 2,
+    "n3": 0
+   },
+   "servers_said": {
+    "n1": "",
+    "n2": "",
+    "n3": ""
+   }
+  },
+  {
+   "future": "XXX",
+   "moment": 1,
+   "written": [
+    0,
+    2
+   ],
+   "acked": 4847,
+   "answered_after_seconds": 0,
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 0,
+   "takes_writes": false,
+   "twice": 0,
+   "unacknowledged_but_there": 0,
+   "verdict": "no-answer",
+   "why": "Get \"http://10.200.0.1:8500/v1/kv/?keys&consistent\": dial tcp 10.200.0.1:8500: connect: connection refused",
+   "ended": {
+    "n1": {
+     "ended": 39,
+     "disk_waited_ms": 1,
+     "how": "exit status 1",
+     "last_words": "==> failed to setup node ID: NodeID in /consul/data/node-id is invalid: uuid string is wrong length\n"
+    },
+    "n2": {
+     "ended": 44,
+     "disk_waited_ms": 0,
+     "how": "exit status 1",
+     "last_words": "==> failed to setup node ID: NodeID in /consul/data/node-id is invalid: uuid string is wrong length\n"
+    },
+    "n3": {
+     "ended": 40,
+     "disk_waited_ms": 0,
+     "how": "exit status 1",
+     "last_words": "==> failed to setup node ID: NodeID in /consul/data/node-id is invalid: uuid string is wrong length\n"
+    }
+   },
+   "unknown_at_cut": 4,
+   "alone_ms": 0,
+   "held_ms": 0,
+   "disk_waited_ms": {
+    "n1": 1,
+    "n2": 0,
+    "n3": 0
+   },
+   "servers_said": {
+    "n1": "",
+    "n2": "",
+    "n3": ""
+   }
+  },
+  {
+   "future": "XXX",
+   "moment": 1,
+   "written": [
+    0,
+    3
+   ],
+   "acked": 4847,
+   "answered_after_seconds": 0,
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 0,
+   "takes_writes": false,
+   "twice": 0,
+   "unacknowledged_but_there": 0,
+   "verdict": "no-answer",
+   "why": "Get \"http://10.200.0.3:8500/v1/kv/?keys&consistent\": dial tcp 10.200.0.3:8500: connect: connection refused",
+   "ended": {
+    "n1": {
+     "ended": 30,
+     "disk_waited_ms": 2,
+     "how": "exit status 1",
+     "last_words": "==> failed to setup node ID: NodeID in /consul/data/node-id is invalid: uuid string is wrong length\n"
+    },
+    "n2": {
+     "ended": 28,
+     "disk_waited_ms": 0,
+     "how": "exit status 1",
+     "last_words": "==> failed to setup node ID: NodeID in /consul/data/node-id is invalid: uuid string is wrong length\n"
+    },
+    "n3": {
+     "ended": 29,
+     "disk_waited_ms": 0,
+     "how": "exit status 1",
+     "last_words": "==> failed to setup node ID: NodeID in /consul/data/node-id is invalid: uuid string is wrong length\n"
+    }
+   },
+   "unknown_at_cut": 4,
+   "alone_ms": 0,
+   "held_ms": 0,
+   "disk_waited_ms": {
+    "n1": 2,
+    "n2": 0,
+    "n3": 0
+   },
+   "servers_said": {
+    "n1": "",
+    "n2": "",
+    "n3": ""
+   }
+  },
+  {
+   "future": "XXX",
+   "moment": 1,
+   "written": [
+    0,
+    4
+   ],
+   "acked": 4847,
+   "answered_after_seconds": 0,
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 0,
+   "takes_writes": false,
+   "twice": 0,
+   "unacknowledged_but_there": 0,
+   "verdict": "no-answer",
+   "why": "Get \"http://10.200.0.2:8500/v1/kv/?keys&consistent\": dial tcp 10.200.0.2:8500: connect: connection refused",
+   "ended": {
+    "n1": {
+     "ended": 32,
+     "disk_waited_ms": 0,
+     "how": "exit status 1",
+     "last_words": "==> failed to setup node ID: NodeID in /consul/data/node-id is invalid: uuid string is wrong length\n"
+    },
+    "n2": {
+     "ended": 52,
+     "disk_waited_ms": 0,
+     "how": "exit status 1",
+     "last_words": "==> failed to setup node ID: NodeID in /consul/data/node-id is invalid: uuid string is wrong length\n"
+    },
+    "n3": {
+     "ended": 31,
+     "disk_waited_ms": 0,
+     "how": "exit status 1",
+     "last_words": "==> failed to setup node ID: NodeID in /consul/data/node-id is invalid: uuid string is wrong length\n"
+    }
+   },
+   "unknown_at_cut": 4,
+   "alone_ms": 0,
+   "held_ms": 0,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 0,
+    "n3": 0
+   },
+   "servers_said": {
+    "n1": "",
+    "n2": "",
+    "n3": ""
+   }
+  },
+  {
+   "future": "XXX",
+   "moment": 1,
+   "written": [
+    0,
+    5
+   ],
+   "acked": 4847,
+   "answered_after_seconds": 24.965118803,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 2,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 3,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "alone_ms": 0,
+   "held_ms": 0,
+   "disk_waited_ms": {
+    "n1": 1,
+    "n2": 0,
+    "n3": 0
+   }
+  },
+  {
+   "future": "XXX",
+   "moment": 1,
+   "written": [
+    1,
+    5
+   ],
+   "acked": 4847,
+   "answered_after_seconds": 16.271966093,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 2,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 3,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "alone_ms": 0,
+   "held_ms": 0,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 0,
+    "n3": 0
+   }
+  },
+  {
+   "future": "XXX",
+   "moment": 1,
+   "written": [
+    2,
+    5
+   ],
+   "acked": 4847,
+   "answered_after_seconds": 20.858173067,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 3,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 3,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "alone_ms": 0,
+   "held_ms": 0,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 0,
+    "n3": 0
+   }
+  },
+  {
+   "future": "XXX",
+   "moment": 1,
+   "written": [
+    3,
+    5
+   ],
+   "acked": 4847,
+   "answered_after_seconds": 25.828364225,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 2,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 3,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "alone_ms": 0,
+   "held_ms": 0,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 0,
+    "n3": 0
+   }
+  },
+  {
+   "future": "XXX",
+   "moment": 1,
+   "written": [
+    4,
+    5
+   ],
+   "acked": 4847,
+   "answered_after_seconds": 9.122203244,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 2,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 3,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "alone_ms": 0,
+   "held_ms": 0,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 0,
+    "n3": 0
+   }
+  }
+ ],
+ "why": {
+  "future": "XKK",
+  "moment": 1,
+  "servers": {
+   "n1": {
+    "files": [
+     {
+      "file": "/consul/data/raft/peers.info",
+      "size": 2352,
+      "on_disk": 0,
+      "differs": 2352,
+      "from": 0
+     },
+     {
+      "file": "/consul/data/checkpoint-signature",
+      "size": 394,
+      "on_disk": 0,
+      "differs": 394,
+      "from": 0
+     },
+     {
+      "file": "/consul/data/serf/local.snapshot",
+      "size": 111,
+      "on_disk": 0,
+      "differs": 111,
+      "from": 0
+     },
+     {
+      "file": "/consul/data/node-id",
+      "size": 36,
+      "on_disk": 0,
+      "differs": 36,
+      "from": 0
+     },
+     {
+      "file": "/consul/data/serf/remote.snapshot",
+      "size": 30,
+      "on_disk": 0,
+      "differs": 30,
+      "from": 0
+     }
+    ],
+    "over": 0
+   }
+  },
+  "flushed": [
+   {
+    "acked": 4847,
+    "answered_after_seconds": 4.537742623,
+    "copies": {
+     "n1": {
+      "lacks": 0,
+      "more": 0
+     },
+     "n2": {
+      "lacks": 0,
+      "more": 0
+     },
+     "n3": {
+      "lacks": 0,
+      "more": 0
+     }
+    },
+    "holes": false,
+    "lost": 0,
+    "lost_span_seconds": 0,
+    "reads": 6,
+    "takes_writes": true,
+    "twice": 0,
+    "unacknowledged_but_there": 3,
+    "verdict": "kept",
+    "ended": {},
+    "unknown_at_cut": 4,
+    "alone_ms": 443,
+    "held_ms": 2163,
+    "disk_waited_ms": {
+     "n1": 0,
+     "n2": 0,
+     "n3": 0
+    }
+   }
+  ],
+  "enough": {
+   "files": [
+    "/consul/data/node-id"
+   ],
+   "flushed": [
+    {
+     "acked": 4847,
+     "answered_after_seconds": 2.207269628,
+     "copies": {
+      "n1": {
+       "lacks": 0,
+       "more": 0
+      },
+      "n2": {
+       "lacks": 0,
+       "more": 0
+      },
+      "n3": {
+       "lacks": 0,
+       "more": 0
+      }
+     },
+     "holes": false,
+     "lost": 0,
+     "lost_span_seconds": 0,
+     "reads": 11,
+     "takes_writes": true,
+     "twice": 0,
+     "unacknowledged_but_there": 4,
+     "verdict": "kept",
+     "ended": {},
+     "unknown_at_cut": 4,
+     "alone_ms": 1397,
+     "held_ms": 3122,
+     "disk_waited_ms": {
+      "n1": 0,
+      "n2": 1,
+      "n3": 0
+     }
+    },
+    {
+     "acked": 4847,
+     "answered_after_seconds": 2.742465008,
+     "copies": {
+      "n1": {
+       "lacks": 0,
+       "more": 0
+      },
+      "n2": {
+       "lacks": 0,
+       "more": 0
+      },
+      "n3": {
+       "lacks": 0,
+       "more": 0
+      }
+     },
+     "holes": false,
+     "lost": 0,
+     "lost_span_seconds": 0,
+     "reads": 13,
+     "takes_writes": true,
+     "twice": 0,
+     "unacknowledged_but_there": 4,
+     "verdict": "kept",
+     "ended": {},
+     "unknown_at_cut": 4,
+     "alone_ms": 935,
+     "held_ms": 2379,
+     "disk_waited_ms": {
+      "n1": 0,
+      "n2": 0,
+      "n3": 5
+     }
+    },
+    {
+     "acked": 4847,
+     "answered_after_seconds": 3.7868512709999997,
+     "copies": {
+      "n1": {
+       "lacks": 0,
+       "more": 0
+      },
+      "n2": {
+       "lacks": 0,
+       "more": 0
+      },
+      "n3": {
+       "lacks": 0,
+       "more": 0
+      }
+     },
+     "holes": false,
+     "lost": 0,
+     "lost_span_seconds": 0,
+     "reads": 6,
+     "takes_writes": true,
+     "twice": 0,
+     "unacknowledged_but_there": 4,
+     "verdict": "kept",
+     "ended": {},
+     "unknown_at_cut": 4,
+     "alone_ms": 413,
+     "held_ms": 3725,
+     "disk_waited_ms": {
+      "n1": 0,
+      "n2": 0,
+      "n3": 0
+     }
+    }
+   ]
+  }
+ },
+ "halfway": [
+  {
+   "moment": 1,
+   "files": [
+    [
+     "/consul/data/raft/peers.info"
+    ],
+    [
+     "/consul/data/checkpoint-signature"
+    ],
+    [
+     "/consul/data/serf/local.snapshot"
+    ],
+    [
+     "/consul/data/serf/remote.snapshot"
+    ],
+    [
+     "/consul/data/node-id"
+    ]
+   ]
+  }
+ ]
+}

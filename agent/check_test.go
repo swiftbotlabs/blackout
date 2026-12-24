@@ -92,8 +92,35 @@ func TestCheckIsNotFooled(t *testing.T) {
 				l.begin(r)
 				l.end(r, nil)
 			}
-			if v := l.check(&c.db, []string{"n1", "n2"}, 2*time.Second, 1500*time.Millisecond); v.Verdict != c.want || v.Writes != c.writes || v.Copies["n2"] != c.n2 {
+			if v := l.check(&c.db, []string{"n1", "n2"}, 2*time.Second, 1500*time.Millisecond, false); v.Verdict != c.want || v.Writes != c.writes || v.Copies["n2"] != c.n2 {
 				t.Errorf("got %+v", v)
+			}
+		})
+	}
+}
+
+func TestInAHurryOnlyALossEndsTheWait(t *testing.T) {
+	both := func() map[string]int { return map[string]int{"a": 1, "b": 1} }
+	for _, c := range []struct {
+		name string
+		db   fake
+		long bool
+		n2   own
+	}{
+		{"one server holds what the cluster lost", fake{copies: []map[string]int{{"a": 1}, both()}, leaves: -1}, false, own{More: 1}},
+		{"nothing lost, but one server gets nothing new", fake{copies: []map[string]int{both(), both()}, leaves: 1}, true, own{Lacks: 1}},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			t.Parallel()
+			l := newLedger()
+			for r := range both() {
+				l.begin(r)
+				l.end(r, nil)
+			}
+			start := time.Now()
+			v := l.check(&c.db, []string{"n1", "n2"}, 5*time.Second, 200*time.Millisecond, true)
+			if long := time.Since(start) > 5*time.Second; long != c.long || v.Copies["n2"] != c.n2 {
+				t.Errorf("after %s got %+v", time.Since(start), v)
 			}
 		})
 	}

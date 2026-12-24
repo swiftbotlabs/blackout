@@ -37,13 +37,16 @@ const (
 	kindData  = 1
 	kindHello = 2 // followed by the sender's overlay address and its life
 
-	lookEvery  = 5 * time.Millisecond
-	greetEvery = 250 * time.Millisecond
-	greetFresh = 20 * time.Millisecond
+	lookEvery   = 5 * time.Millisecond
+	lookCalmly  = 100 * time.Millisecond
+	greetFresh  = 50 * time.Millisecond
+	greetEvery  = 250 * time.Millisecond
+	greetCalmly = time.Second
 	// A fork gets its address a moment after it woke up. A machine that still has the one it had was moved, not forked.
 	settles = 2 * time.Second
-	// For so long after it got its address, and for as long as its programs are held still, a machine says hello more
-	// often, and keeps what goes out to a peer it has not met yet. After that a peer that is not there has lost power.
+	// For so long after it got its address a machine says hello more often. For so long, and for as long as its programs
+	// are held still, it keeps what goes out to a peer it has not met yet. After that a peer that is not there has lost
+	// power.
 	fresh = 2 * time.Second
 	keeps = 64 // packets for one peer
 )
@@ -80,6 +83,7 @@ type overlay struct {
 	life  nonce                // drawn at the start: a fork has its source's, a machine that lost power a new one
 
 	mu      sync.Mutex
+	last    bool                      // nobody will freeze this machine again
 	at      netip.Addr                // this machine's virtax address
 	since   time.Time                 // since when
 	looked  time.Time                 // the last look
@@ -97,7 +101,7 @@ type overlay struct {
 	asleep  map[netip.Addr]*direction // dirs as they were when this machine was frozen, if it is a fork
 }
 
-func newOverlay(self string, block int, hold func(still bool), spent func() time.Duration) (*overlay, error) {
+func newOverlay(self string, block int, last bool, hold func(still bool), spent func() time.Duration) (*overlay, error) {
 	addr, err := netip.ParseAddr(self)
 	if err != nil {
 		return nil, err
@@ -115,7 +119,7 @@ func newOverlay(self string, block int, hold func(still bool), spent func() time
 		return nil, fmt.Errorf("the guest module of virtax: %w", err)
 	}
 	woken := func() string { s, _ := snapshots(); return s }
-	o := &overlay{tun: tun, udp: udp, self: addr, block: block, here: virtaxAddress, woken: woken, mark: mark, hold: hold, spent: spent, life: newMark(),
+	o := &overlay{tun: tun, udp: udp, self: addr, block: block, last: last, here: virtaxAddress, woken: woken, mark: mark, hold: hold, spent: spent, life: newMark(),
 		outer: map[netip.Addr]netip.Addr{}, inner: map[netip.Addr]netip.Addr{}, blocked: map[netip.Addr]bool{}, waiting: map[netip.Addr][][]byte{}, dirs: map[netip.Addr]*direction{}}
 	go o.out()
 	go o.in()
@@ -126,19 +130,33 @@ func newOverlay(self string, block int, hold func(still bool), spent func() time
 // attend looks after the machine's own address, and says hello.
 func (o *overlay) attend() {
 	var greeted time.Time
-	for range time.Tick(lookEvery) {
+	for {
 		o.look()
 		o.mu.Lock()
-		every := greetEvery
-		if o.waits() {
-			every = greetFresh
-		}
+		looks, greets := o.pace()
 		o.mu.Unlock()
-		if time.Since(greeted) >= every {
+		if time.Since(greeted) >= greets {
 			greeted = time.Now()
 			o.greet(o.neighbours()...)
 		}
+		time.Sleep(looks)
 	}
+}
+
+// pace says how often this machine looks whether it woke up as another one, and how often it says hello. A machine that
+// may be frozen has to look often, so that its forks do. But each look is work for the worker too, and there are a hundred
+// machines on it when many futures run at once. One that is new says hello to all, and they answer, so
+// nobody needs to call out for those that are still to come. The lock is held.
+func (o *overlay) pace() (looks, greets time.Duration) {
+	switch {
+	case time.Since(o.since) < fresh:
+		return lookEvery, greetFresh
+	case o.held && o.since.After(o.woke): // a fork that waits for the others
+		return lookCalmly, greetEvery
+	case o.last:
+		return lookCalmly, greetCalmly
+	}
+	return lookEvery, greetEvery
 }
 
 // waits says whether a peer that is not there may still come. The lock is held.
@@ -442,7 +460,7 @@ func (o *overlay) together(a awake, patience time.Duration) error {
 	if _, err := o.past(a.At); err != nil {
 		return err
 	}
-	for end := time.Now().Add(patience); ; time.Sleep(lookEvery) {
+	for end := time.Now().Add(patience); ; time.Sleep(4 * lookEvery) {
 		silent := ""
 		o.mu.Lock()
 		for _, p := range a.Peers {
@@ -466,10 +484,11 @@ type went struct {
 	Held  int64 `json:"held_ms"`  // for how long they were held still, by the machine's own clock
 }
 
-// goOn lets the programs of a fork go on.
-func (o *overlay) goOn() went {
+// goOn lets the programs of a fork go on, for the last time or until the fork is frozen itself.
+func (o *overlay) goOn(last bool) went {
 	o.mu.Lock()
 	defer o.mu.Unlock()
+	o.last = last && o.held // of a machine that woke up as no other one, any program in it could say so
 	w := went{(o.spent() - o.before).Milliseconds(), time.Since(o.stilled).Milliseconds()}
 	o.still(false)
 	return w

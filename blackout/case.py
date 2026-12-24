@@ -80,8 +80,8 @@ def load(path: str | Path, add: dict[str, Path] | None = None, made: bool = Fals
         raise ValueError("the name of a case is made of letters, digits, dots and dashes: files are called after it")
     if not 1 <= case.servers <= 7:
         raise ValueError("a case has 1 to 7 servers: every one more doubles the futures")
-    if not 1 <= case.writers <= 8:
-        raise ValueError("a case has 1 to 8 writers")
+    if not 1 <= case.writers <= 64:
+        raise ValueError("a case has 1 to 64 writers")
     if case.every_ms < 1:
         raise ValueError("every_ms is at least 1: a writer that is still waiting for an answer starts nothing new")
     if case.driver == "http" and (untold := {"write", "read", "copy"} - set(case.calls)):
@@ -107,7 +107,7 @@ def futures(servers: int, cut: str = "X", twice: bool = False) -> list[str]:
 
 
 def chosen(only: str | None, every: list[str], moments: int) -> list[tuple[str, int]]:
-    """The futures to live through, each with the number of its moment. XKK stands for that future of every moment, and
+    """The futures to run, each with the number of its moment. XKK stands for that future of every moment, and
     XKK@2 for that of the second."""
     tries = []
     for wish in only.split(",") if only else every:

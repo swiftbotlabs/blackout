@@ -87,6 +87,9 @@ func (f *fake) read(context.Context) (map[string]int, error) {
 }
 
 func (f *fake) copyOf(_ context.Context, i int) (map[string]int, error) {
+	if i == len(f.copies) { // a server that has none of the records
+		return nil, nil
+	}
 	return maps.Clone(f.copies[i]), nil
 }
 
@@ -109,6 +112,7 @@ func TestCheck(t *testing.T) {
 		{"lost, and yet on a server", fake{copies: []map[string]int{one(), both()}, leaves: never}, "lost", 1, true, own{More: 1}},
 		{"takes no writes", fake{copies: []map[string]int{both(), both()}, leaves: never, readOnly: true}, "kept", 0, false, same},
 		{"looks well, but one server gets nothing new", fake{copies: []map[string]int{both(), both()}, leaves: 1}, "kept", 0, true, own{Lacks: 1}},
+		{"looks well, but one server lacks something old", fake{copies: []map[string]int{both(), one()}, leaves: never}, "kept", 0, true, own{Lacks: 1, Newer: true}},
 		{"never answers", fake{copies: []map[string]int{both(), both()}, leaves: never, silent: 1 << 30}, "no-answer", 0, false, same},
 	} {
 		t.Run(c.name, func(t *testing.T) {
@@ -118,9 +122,12 @@ func TestCheck(t *testing.T) {
 				l.begin(r)
 				l.end(r, nil)
 			}
-			v := l.check(&c.db, []string{"n1", "n2"}, 2*time.Second, 600*time.Millisecond)
+			v := l.check(&c.db, []string{"n1", "n2", "n3"}, 2*time.Second, 600*time.Millisecond, false)
 			if v.Verdict != c.want || v.Lost != c.lost || v.Writes != c.writes || v.Copies["n2"] != c.n2 {
 				t.Errorf("got %+v", v)
+			}
+			if own, there := v.Copies["n3"]; there {
+				t.Errorf("a server without records has a copy: %+v", own)
 			}
 		})
 	}

@@ -1,6 +1,8 @@
 """The tables in both READMEs say what the files in results/ say: a number that is not in the file its row names fails here."""
+import fnmatch
 import json
 import re
+import statistics
 import unittest
 from pathlib import Path
 
@@ -38,7 +40,7 @@ def facts(run):
 class Results(unittest.TestCase):
     def test_the_table_says_what_the_files_say(self):
         self.assertTrue(ROWS)
-        for what, futures, happened, file in ROWS:
+        for what, futures, happened, *_, file in ROWS:
             with self.subTest(what.strip()):
                 run = report.read(str(HERE / "results" / re.search(r"[\w.-]+\.json", file)[0]))
                 self.assertLessEqual(numbers(futures + happened), facts(run))
@@ -56,6 +58,34 @@ class Results(unittest.TestCase):
                 known |= {n for own in result["copies"].values() for n in own.values()}
                 self.assertLessEqual(numbers(happened), known)
                 self.assertEqual("**" in happened, bool(report.faults(result)) or result["verdict"] != "kept")
+
+    def test_what_had_to_be_flushed_is_what_the_files_say(self):
+        """A file named in that column is one that blackout found had to be flushed, or of those not flushed when all
+        of them were enough. A run that found such files names them."""
+        rows = [row for row in ROWS if len(row) == 5]
+        self.assertTrue(rows)
+        for what, _, _, flushed, file in rows:
+            with self.subTest(what.strip()):
+                why = report.read(str(HERE / "results" / re.search(r"[\w.-]+\.json", file)[0])).get("why") or {}
+                named = re.findall(r"`([^`]+)`", flushed)
+                enough = (why.get("enough") or {}).get("files", [])
+                every = [f["file"] for own in why.get("servers", {}).values() for f in own["files"]]
+                all_did = bool(why.get("flushed")) and {report.outcome(r) for r in why["flushed"]} == {"kept"}
+                self.assertEqual(bool(named), bool(enough or all_did and every))
+                for name in named:
+                    among = enough or every
+                    self.assertTrue(any(f.endswith("/" + name) or fnmatch.fnmatch(f, "*/" + name) for f in among), name)
+
+    def test_the_table_of_freezes_says_what_the_file_says(self):
+        result = json.loads((HERE / "results/freeze/etcd.json").read_text())
+        both = README + MORE
+        table = both[both.index("| How they are frozen |"):].splitlines()[2:]
+        for way, row in zip(result["ways"], table, strict=False):
+            those = [f for f in result["freezes"] if f["way"] == way]
+            self.assertTrue(all(f["directions_checked"] for f in those))
+            self.assertIn(f"| {sum(not f['orphans'] for f in those)} of {len(those)} |", row)
+            if stood := [f["stood_still_ms"] / 1000 for f in those if f["stood_still_ms"]]:
+                self.assertIn(f"{statistics.median(stood):.1f} s, at most {max(stood):.1f} s", row)
 
     def test_the_first_table_is_what_the_tool_prints(self):
         shown = README.split("```")[1].splitlines()[2:]

@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -85,6 +86,24 @@ func leads(s jetstream.Stream) (string, error) {
 	return info.Cluster.Leader, nil
 }
 
+// holds tells whether the stream is kept on this server. For a while after a start NATS may not know the name of one of
+// the servers that keep it.
+func holds(s jetstream.Stream, server string, servers []string) (bool, error) {
+	on := []string{}
+	if at := s.CachedInfo().Cluster; at != nil {
+		on = append(on, at.Leader)
+		for _, r := range at.Replicas {
+			on = append(on, r.Name)
+		}
+	}
+	for _, name := range on {
+		if !slices.Contains(servers, name) {
+			return false, fmt.Errorf("the stream is kept on a server that has no name yet: %q", name)
+		}
+	}
+	return slices.Contains(on, server), nil
+}
+
 // from reads the whole stream from the copy of one server, or of the leader when none is named. A consumer with one
 // replica reads the copy of the server it is on. NATS picks that server at random, so this asks until it is the right one.
 func (d *natsDriver) from(ctx context.Context, server string) (map[string]int, error) {
@@ -105,6 +124,8 @@ func (d *natsDriver) from(ctx context.Context, server string) (map[string]int, e
 	}
 	if server == "" {
 		server = leader
+	} else if there, err := holds(s, server, d.names); err != nil || !there {
+		return nil, err
 	}
 	for {
 		c, err := s.CreateConsumer(ctx, jetstream.ConsumerConfig{Replicas: 1, MemoryStorage: true, AckPolicy: jetstream.AckNonePolicy,

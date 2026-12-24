@@ -1,12 +1,12 @@
 {
- "run": "consul-first-seconds-1224-114115-aef6",
+ "run": "consul-first-seconds-1224-203414-a1fd",
  "case": "consul-first-seconds",
  "image": "docker.io/hashicorp/consul:2.1.1",
  "servers": 3,
- "at": "2026-12-24T11:41:15Z",
+ "at": "2026-12-24T20:34:14Z",
  "virtax": {
-  "build": "f4b34be023851dd2",
-  "sdk": "0.1.19"
+  "build": "d9ad17fef3331ffd",
+  "sdk": "0.1.20"
  },
  "behind": [],
  "added": {
@@ -20,14 +20,15 @@
  "no_writeback": false,
  "added_after_a_cut": {},
  "then_seconds": null,
+ "hunt": null,
  "instants": [
   {
    "moment": 1,
    "after": "",
    "stalled": [],
-   "all_paused_after_ms": 21.5,
-   "all_captured_after_ms": 7.5,
-   "all_ready_after_ms": 2337.5,
+   "all_paused_after_ms": 70.4,
+   "all_stored_after_ms": 1741.3,
+   "stood_still_ms": 1860.2,
    "directions_checked": 12,
    "orphans": []
   }
@@ -37,8 +38,156 @@
   {
    "future": "KKK",
    "moment": 1,
-   "acked": 312,
-   "answered_after_seconds": 3.041831722,
+   "acked": 281,
+   "answered_after_seconds": 16.063088345,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 2,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 3,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "alone_ms": 557,
+   "held_ms": 2602,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 0,
+    "n3": 0
+   }
+  },
+  {
+   "future": "XKK",
+   "moment": 1,
+   "acked": 281,
+   "answered_after_seconds": 2.058740337,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 19,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 3,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "alone_ms": 717,
+   "held_ms": 6939,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 0,
+    "n3": 100
+   }
+  },
+  {
+   "future": "KXK",
+   "moment": 1,
+   "acked": 281,
+   "answered_after_seconds": 0.35610178,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 20,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 3,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "alone_ms": 579,
+   "held_ms": 2139,
+   "disk_waited_ms": {
+    "n1": 1,
+    "n2": 0,
+    "n3": 110
+   }
+  },
+  {
+   "future": "KKX",
+   "moment": 1,
+   "acked": 281,
+   "answered_after_seconds": 0.292007839,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n2": {
+     "lacks": 0,
+     "more": 0
+    },
+    "n3": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 19,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 3,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 4,
+   "alone_ms": 580,
+   "held_ms": 6143,
+   "disk_waited_ms": {
+    "n1": 0,
+    "n2": 0,
+    "n3": 0
+   }
+  },
+  {
+   "future": "XXK",
+   "moment": 1,
+   "acked": 281,
+   "answered_after_seconds": 7.169918451,
    "copies": {
     "n1": {
      "lacks": 0,
@@ -63,162 +212,19 @@
    "verdict": "kept",
    "ended": {},
    "unknown_at_cut": 4,
-   "apart_ms": 696,
+   "alone_ms": 462,
+   "held_ms": 3181,
    "disk_waited_ms": {
-    "n1": 0,
-    "n2": 0,
-    "n3": 2
-   }
-  },
-  {
-   "future": "XKK",
-   "moment": 1,
-   "acked": 312,
-   "answered_after_seconds": 0.35660505,
-   "copies": {
-    "n1": {
-     "lacks": 0,
-     "more": 0
-    },
-    "n2": {
-     "lacks": 0,
-     "more": 0
-    },
-    "n3": {
-     "lacks": 0,
-     "more": 0
-    }
-   },
-   "holes": false,
-   "lost": 0,
-   "lost_span_seconds": 0,
-   "reads": 10,
-   "takes_writes": true,
-   "twice": 0,
-   "unacknowledged_but_there": 0,
-   "verdict": "kept",
-   "ended": {},
-   "unknown_at_cut": 4,
-   "apart_ms": 1904,
-   "disk_waited_ms": {
-    "n1": 0,
-    "n2": 0,
-    "n3": 0
-   }
-  },
-  {
-   "future": "KXK",
-   "moment": 1,
-   "acked": 312,
-   "answered_after_seconds": 1.8172071669999998,
-   "copies": {
-    "n1": {
-     "lacks": 0,
-     "more": 0
-    },
-    "n2": {
-     "lacks": 0,
-     "more": 0
-    },
-    "n3": {
-     "lacks": 0,
-     "more": 0
-    }
-   },
-   "holes": false,
-   "lost": 0,
-   "lost_span_seconds": 0,
-   "reads": 16,
-   "takes_writes": true,
-   "twice": 0,
-   "unacknowledged_but_there": 2,
-   "verdict": "kept",
-   "ended": {},
-   "unknown_at_cut": 4,
-   "apart_ms": 1123,
-   "disk_waited_ms": {
-    "n1": 2,
-    "n2": 0,
-    "n3": 0
-   }
-  },
-  {
-   "future": "KKX",
-   "moment": 1,
-   "acked": 312,
-   "answered_after_seconds": 0.395025143,
-   "copies": {
-    "n1": {
-     "lacks": 0,
-     "more": 0
-    },
-    "n2": {
-     "lacks": 0,
-     "more": 0
-    },
-    "n3": {
-     "lacks": 0,
-     "more": 0
-    }
-   },
-   "holes": false,
-   "lost": 0,
-   "lost_span_seconds": 0,
-   "reads": 13,
-   "takes_writes": true,
-   "twice": 0,
-   "unacknowledged_but_there": 3,
-   "verdict": "kept",
-   "ended": {},
-   "unknown_at_cut": 4,
-   "apart_ms": 2023,
-   "disk_waited_ms": {
-    "n1": 0,
+    "n1": 99,
     "n2": 0,
     "n3": 1
    }
   },
   {
-   "future": "XXK",
-   "moment": 1,
-   "acked": 312,
-   "answered_after_seconds": 6.138629127,
-   "copies": {
-    "n1": {
-     "lacks": 0,
-     "more": 0
-    },
-    "n2": {
-     "lacks": 0,
-     "more": 0
-    },
-    "n3": {
-     "lacks": 0,
-     "more": 0
-    }
-   },
-   "holes": false,
-   "lost": 0,
-   "lost_span_seconds": 0,
-   "reads": 3,
-   "takes_writes": true,
-   "twice": 0,
-   "unacknowledged_but_there": 0,
-   "verdict": "kept",
-   "ended": {},
-   "unknown_at_cut": 4,
-   "apart_ms": null,
-   "disk_waited_ms": {
-    "n1": 0,
-    "n2": 0,
-    "n3": 0
-   }
-  },
-  {
    "future": "XKX",
    "moment": 1,
-   "acked": 312,
-   "answered_after_seconds": 15.901295256000001,
+   "acked": 281,
+   "answered_after_seconds": 13.629022677,
    "copies": {
     "n1": {
      "lacks": 0,
@@ -239,11 +245,12 @@
    "reads": 3,
    "takes_writes": true,
    "twice": 0,
-   "unacknowledged_but_there": 0,
+   "unacknowledged_but_there": 3,
    "verdict": "kept",
    "ended": {},
-   "unknown_at_cut": 4,
-   "apart_ms": null,
+   "unknown_at_cut": 6,
+   "alone_ms": 536,
+   "held_ms": 2768,
    "disk_waited_ms": {
     "n1": 0,
     "n2": 0,
@@ -253,8 +260,8 @@
   {
    "future": "KXX",
    "moment": 1,
-   "acked": 312,
-   "answered_after_seconds": 9.801686771,
+   "acked": 281,
+   "answered_after_seconds": 10.925584842,
    "copies": {
     "n1": {
      "lacks": 0,
@@ -275,11 +282,12 @@
    "reads": 2,
    "takes_writes": true,
    "twice": 0,
-   "unacknowledged_but_there": 0,
+   "unacknowledged_but_there": 3,
    "verdict": "kept",
    "ended": {},
    "unknown_at_cut": 4,
-   "apart_ms": null,
+   "alone_ms": 315,
+   "held_ms": 1186,
    "disk_waited_ms": {
     "n1": 0,
     "n2": 0,
@@ -289,8 +297,8 @@
   {
    "future": "XXX",
    "moment": 1,
-   "acked": 312,
-   "answered_after_seconds": 12.331035898,
+   "acked": 281,
+   "answered_after_seconds": 22.443740061,
    "copies": {
     "n1": {
      "lacks": 0,
@@ -311,15 +319,16 @@
    "reads": 3,
    "takes_writes": true,
    "twice": 0,
-   "unacknowledged_but_there": 0,
+   "unacknowledged_but_there": 3,
    "verdict": "kept",
    "ended": {},
    "unknown_at_cut": 4,
-   "apart_ms": null,
+   "alone_ms": 0,
+   "held_ms": 0,
    "disk_waited_ms": {
     "n1": 0,
     "n2": 0,
-    "n3": 1
+    "n3": 0
    }
   }
  ]

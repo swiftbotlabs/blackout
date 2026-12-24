@@ -1,0 +1,323 @@
+diff --git a/worker/storage/src/engine/engine.rs b/worker/storage/src/engine/engine.rs
+--- a/worker/storage/src/engine/engine.rs
++++ b/worker/storage/src/engine/engine.rs
+@@ -869,6 +869,15 @@ impl Engine {
+             chain.frozen.push(live.clone());
+             chain.live = Some(fresh);
+         }
++        let open_here = record.open.as_ref() == Some(&self.shared.pools.node)
++            && record.left.is_none()
++            && !made_here;
++        if open_here && let Some(at) = self.stopped_at(&chain, &segments)? {
++            let first = chain.frozen[at].clone();
++            tracing::warn!(%volume, layer = %first, live = ?chain.live, "the cluster's record has frozen layers of the volume that this storage server had not when it stopped: it goes on with the first of them, and freezes each when it is ordered to");
++            chain.frozen.truncate(at);
++            chain.live = Some(first);
++        }
+         let mut frozen = Vec::with_capacity(chain.frozen.len());
+         for together in chain.frozen.chunks(READ_AHEAD) {
+             let mut read = self.read_ahead_of_opening(together, &segments);
+@@ -886,9 +895,7 @@ impl Engine {
+                 record.left.as_ref(),
+                 &segments,
+                 until_resumed,
+-                record.open.as_ref() == Some(&self.shared.pools.node)
+-                    && record.left.is_none()
+-                    && !made_here,
++                open_here,
+             )?),
+             None => None,
+         };
+@@ -2386,6 +2393,59 @@ impl Engine {
+         Ok(layer)
+     }
+ 
++    /// Which of the layers the record has frozen of a volume open here this
++    /// storage server was writing, or would have written next, when it
++    /// stopped: none when it had come as far as the record. Captures agreed
++    /// while it was away each froze the live layer there was and named the
++    /// next, and it heard of none of them. A capture still to be taken needs
++    /// the disk of the instant in which it is taken, so the volume goes on
++    /// where it was, as it does when only the worker is away, and freezes
++    /// from layer to layer as it is ordered. Opened at the record's live
++    /// layer instead, it would write what the first of those captures misses,
++    /// and the frozen layers in between would be nowhere, never made.
++    ///
++    /// A layer has its record on this worker's disk before its first write
++    /// and before the layer below it is sealed, and keeps it until the pool
++    /// has the layer whole. So the last layer with a record here is the one
++    /// that was written, or the one after it is if that is whole.
++    fn stopped_at(
++        &self,
++        chain: &super::cluster::Chain,
++        segments: &[Segment],
++    ) -> Result<Option<usize>, EngineError> {
++        if self.shared.identity.get().is_some_and(|kept| kept.fresh()) {
++            return Ok(None);
++        }
++        let recorded =
++            |name: &LayerName| LayerStore::exists(&self.shared.layers_root, name.as_str());
++        let placed = |name: &LayerName| {
++            let any = AnyLayer::Disk(name.clone());
++            segments
++                .iter()
++                .any(|segment| segment.layer() == Some(&any))
++        };
++        let known = |name: &LayerName| recorded(name) || placed(name);
++        if chain.live.as_ref().is_none_or(known) {
++            return Ok(None);
++        }
++        let next = match chain.frozen.iter().rposition(known) {
++            None => 0,
++            Some(last) => {
++                let name = &chain.frozen[last];
++                let any = AnyLayer::Disk(name.clone());
++                let sealed = segments.iter().any(
++                    |segment| matches!(&segment.usage, Use::Sealed { layer } if *layer == any),
++                );
++                match sealed || !self.shared.find_all(&any, segments)?.map_writers.is_empty() {
++                    true => last + 1,
++                    false if recorded(name) => last,
++                    false => return Ok(None),
++                }
++            }
++        };
++        Ok((next < chain.frozen.len()).then_some(next))
++    }
++
+     /// Whether layer `name`, which the volume's record has live, is whole in
+     /// the pool from a map this worker wrote: this worker froze it, and the
+     /// cluster did not hear so.
+diff --git a/worker/storage/tests/engine.rs b/worker/storage/tests/engine.rs
+--- a/worker/storage/tests/engine.rs
++++ b/worker/storage/tests/engine.rs
+@@ -8,10 +8,10 @@ use std::time::{Duration, Instant};
+ use virtax_machine::Bytes;
+ use virtax_storage::engine::{
+     AnyLayer, Asking, Chain, Cluster, Disk, DiskError, DropFor, Engine, EngineConfig, EngineError,
+-    FilePool, InUse, LOG_BOUND_PERCENT, LayerName, LocalLayer, MemoryLayerName, NoSuchDiskLayer,
+-    NoSuchLayer, NoSuchPoint, NoSuchVolume, NodeName, PageSink, PageSource, Pages, PointId,
+-    PoolFailure, PoolFull, PoolIo, PoolName, ReadDone, Readability, Refused, RoomKept, Segment,
+-    Told, Use, Volume, VolumeName, WriteDone, readability,
++    FilePool, InUse, LOG_BOUND_PERCENT, LayerName, LiveLeft, LocalLayer, MemoryLayerName,
++    NoSuchDiskLayer, NoSuchLayer, NoSuchPoint, NoSuchVolume, NodeName, PageSink, PageSource, Pages,
++    PointId, PoolFailure, PoolFull, PoolIo, PoolName, ReadDone, Readability, Refused, RoomKept,
++    Segment, Told, Use, Volume, VolumeName, WriteDone, readability,
+ };
+ 
+ #[macro_use]
+@@ -6403,6 +6403,214 @@ fn a_second_freeze_the_record_agrees_while_a_volume_is_let_go_is_followed() {
+     let _ = other.stop();
+ }
+ 
++/// The volume "v" written on worker-0, whose storage server is then away while
++/// the cluster's record agrees to `captures` captures: each froze the live
++/// layer there was and named the next, and the storage server heard of none.
++/// Answers what was written, and the layers, the live one last.
++fn captured_while_away(place: &Place, captures: usize) -> (Model, Vec<LayerName>) {
++    let size = 32 * MIB;
++    place
++        .record
++        .put("v", size, &[], Some("v-0"), Some("worker-0"));
++    let mut model = Model::new(size);
++    let away = place.worker("worker-0");
++    let disk = away.warm(&VolumeName::from("v")).expect("warm");
++    scribble(&mut model, &disk, 150, 100);
++    disk.flush().expect("a flush");
++    drop(disk);
++    let _ = away.stop();
++    drop(away);
++    let layers: Vec<LayerName> = (0..=captures)
++        .map(|layer| LayerName::from(format!("v-{layer}").as_str()))
++        .collect();
++    recorded(place, &layers, "worker-0");
++    (model, layers)
++}
++
++/// The record has `layers` as those of the volume "v", the last one live, and
++/// the volume open on `node`.
++fn recorded(place: &Place, layers: &[LayerName], node: &str) {
++    let names: Vec<&str> = layers.iter().map(LayerName::as_str).collect();
++    let (live, frozen) = names.split_last().expect("a live layer");
++    place
++        .record
++        .put("v", 32 * MIB, frozen, Some(live), Some(node));
++}
++
++/// Captures agreed while the storage server was away are taken once it is
++/// back: the worker holds the machine still for each, and orders the volume
++/// frozen to the layer the record named for it. The volume opens where the
++/// storage server stopped, not at the record's live layer, so each capture's
++/// disk is the one of that instant, with what was written since the volume
++/// was opened again, and each layer the record names is made.
++#[test]
++fn a_volume_captured_while_its_storage_server_was_away_goes_on_where_it_was() {
++    for captures in 1..=4 {
++        let place = Place::small();
++        let volume = VolumeName::from("v");
++        let (mut model, layers) = captured_while_away(&place, captures);
++        let engine = place.worker("worker-0");
++        let disk = engine
++            .warm(&volume)
++            .unwrap_or_else(|error| panic!("{captures} captures: the volume opens: {error}"));
++        assert_eq!(engine.live_of(&volume).as_ref(), layers.first());
++        model.check(&disk);
++        let mut captured = Vec::new();
++        for (taken, next) in layers.iter().skip(1).enumerate() {
++            scribble(&mut model, &disk, 151 + taken as u64, 50);
++            disk.flush().expect("a flush");
++            engine.freeze(&volume, next.clone()).expect("a freeze");
++            captured.push(Model {
++                bytes: model.bytes.clone(),
++            });
++        }
++        assert_eq!(engine.live_of(&volume).as_ref(), layers.last());
++        scribble(&mut model, &disk, 160, 50);
++        disk.flush().expect("a flush");
++        model.check(&disk);
++        settle(&engine);
++        // Each point's disk: the layers the record had frozen for it.
++        for (taken, bytes) in captured.iter().enumerate() {
++            let mut chain = layers[..=taken].to_vec();
++            chain.push(LayerName::from("p-0"));
++            recorded(&place, &chain, "worker-1");
++            let other = place.worker("worker-1");
++            let point = other
++                .warm(&volume)
++                .unwrap_or_else(|error| panic!("the disk of capture {taken} opens: {error}"));
++            bytes.check(&point);
++            drop(point);
++            let _ = other.stop();
++        }
++        let _ = engine.stop();
++    }
++}
++
++/// The volume is let go before any of its captures is taken, as for a machine
++/// removed right after its worker came back: every layer the record has
++/// frozen is made whole on the way, so it opens on another worker too.
++#[test]
++fn a_volume_captured_while_its_storage_server_was_away_is_let_go_whole() {
++    for (captures, warmed) in [(1, true), (3, true), (1, false), (3, false)] {
++        let place = Place::small();
++        let volume = VolumeName::from("v");
++        let (model, mut layers) = captured_while_away(&place, captures);
++        let engine = place.worker("worker-0");
++        if warmed {
++            engine.warm(&volume).expect("the volume opens");
++        }
++        engine.drop_volume(&volume).expect("the volume is let go");
++        let _ = engine.stop();
++        layers.pop();
++        for layer in &layers {
++            assert!(
++                place.record.whole(&AnyLayer::Disk(layer.clone())),
++                "{captures} captures: {layer} is told whole: {:?}",
++                place.record.told()
++            );
++        }
++        layers.push(LayerName::from("v-9"));
++        recorded(&place, &layers, "worker-1");
++        let other = place.worker("worker-1");
++        model.check(&other.warm(&volume).expect("it opens on another worker"));
++        let _ = other.stop();
++    }
++}
++
++/// The storage server goes away between two of the captures, and again: it
++/// goes on with the layer it was writing each time, the first one when it had
++/// not frozen it, or the one it had come to.
++#[test]
++fn a_storage_server_away_again_and_again_goes_on_with_the_layer_it_was_writing() {
++    let place = Place::small();
++    let volume = VolumeName::from("v");
++    let (mut model, layers) = captured_while_away(&place, 3);
++    for (round, frozen_to) in [None, Some(1), None, Some(2), Some(3), None]
++        .into_iter()
++        .enumerate()
++    {
++        let engine = place.worker("worker-0");
++        let disk = engine.warm(&volume).expect("the volume opens");
++        model.check(&disk);
++        scribble(&mut model, &disk, 170 + round as u64, 30);
++        disk.flush().expect("a flush");
++        if let Some(next) = frozen_to {
++            engine
++                .freeze(&volume, layers[next].clone())
++                .expect("a freeze");
++            scribble(&mut model, &disk, 180 + round as u64, 30);
++            disk.flush().expect("a flush");
++        }
++        let _ = engine.stop();
++    }
++    let engine = place.worker("worker-0");
++    model.check(&engine.warm(&volume).expect("the volume opens"));
++    assert_eq!(engine.live_of(&volume).as_ref(), layers.last());
++    let _ = engine.stop();
++}
++
++/// A volume whose machine was stopped, its layer whole in the pool, and
++/// started again: the record's live layer was never made, and two captures
++/// were agreed before it was. It goes on with that layer, not with the whole
++/// one below it.
++#[test]
++fn a_volume_captured_before_its_new_live_layer_was_made_goes_on_with_that_layer() {
++    let place = Place::small();
++    let volume = VolumeName::from("v");
++    let (mut model, _) = captured_while_away(&place, 0);
++    let engine = place.worker("worker-0");
++    engine.drop_volume(&volume).expect("the volume is let go");
++    let _ = engine.stop();
++    assert!(
++        place
++            .record
++            .whole(&AnyLayer::Disk(LayerName::from("v-0")))
++    );
++    let layers = ["v-0", "v-1", "v-2", "v-3"].map(LayerName::from);
++    recorded(&place, &layers, "worker-0");
++    let engine = place.worker("worker-0");
++    let disk = engine.warm(&volume).expect("the volume opens");
++    assert_eq!(engine.live_of(&volume).as_ref(), layers.get(1));
++    model.check(&disk);
++    scribble(&mut model, &disk, 190, 50);
++    model.check(&disk);
++    let _ = engine.stop();
++}
++
++/// A volume that another worker left at a switch, or one whose layer this
++/// store lost, is opened as the record has it, as before: a layer the record
++/// has frozen is never written again on a guess.
++#[test]
++fn a_frozen_layer_this_storage_server_has_no_record_of_is_never_written_again() {
++    let place = Place::small();
++    let volume = VolumeName::from("v");
++    let (_, layers) = captured_while_away(&place, 2);
++    let other = place.worker("worker-2");
++    recorded(&place, &layers, "worker-2");
++    assert!(matches!(other.warm(&volume), Err(EngineError::NotWhole(_))));
++    let _ = other.stop();
++    recorded(&place, &layers, "worker-0");
++    place
++        .record
++        .state
++        .lock()
++        .expect("record")
++        .volumes
++        .get_mut(&volume)
++        .expect("the volume")
++        .left = Some(LiveLeft {
++        layer: LayerName::from("v-2"),
++        end: 0,
++        sequence: 0,
++    });
++    let engine = place.worker("worker-0");
++    assert!(matches!(
++        engine.warm(&volume),
++        Err(EngineError::NotWhole(_))
++    ));
++    let _ = engine.stop();
++}
++
+ const WATCHED_TOTAL: u64 = 64 << 30;
+ const WATCHED_RESERVE: u64 = 1 << 30;
+ /// Room enough that nothing is wanted of the disk.

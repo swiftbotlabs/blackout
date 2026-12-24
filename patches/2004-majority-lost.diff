@@ -1,0 +1,100 @@
+diff --git a/cluster/src/proposer.rs b/cluster/src/proposer.rs
+--- a/cluster/src/proposer.rs
++++ b/cluster/src/proposer.rs
+@@ -248,6 +248,29 @@ impl Lane {
+     }
+ }
+ 
++/// Returns once a majority has not answered this leader for as long as the
++/// others wait before they elect another one. The changes on their way then
++/// stay on it until a majority is back, and nothing behind them gets a turn.
++async fn unanswered(raft: &Raft) {
++    let metrics = raft.metrics();
++    loop {
++        let left = {
++            let now = metrics.borrow_watched();
++            let alone = now.membership_config.membership().voter_ids().count() < 2;
++            match &now.last_quorum_acked {
++                Some(answered) if !alone => {
++                    crate::heard::LEADER_LOST_AFTER.saturating_sub(answered.elapsed())
++                }
++                _ => crate::heard::LEADER_LOST_AFTER,
++            }
++        };
++        if left.is_zero() {
++            return;
++        }
++        tokio::time::sleep(left).await;
++    }
++}
++
+ #[cfg(test)]
+ mod lane_tests;
+ 
+@@ -403,7 +426,13 @@ impl Proposer {
+             && raft.is_leader()
+         {
+             Box::pin(self.founded(from, &change)).await?;
+-            let _turn = self.lane.enter(&change).await;
++            let _turn = tokio::select! {
++                turn = self.lane.enter(&change) => turn,
++                () = unanswered(raft) => {
++                    crate::raft::metrics::proposed("no_leader");
++                    return Err(NotProposed::NoLeader);
++                }
++            };
+             let res = raft
+                 .client_write(proposal)
+                 .await
+diff --git a/cluster/tests/proposing.rs b/cluster/tests/proposing.rs
+--- a/cluster/tests/proposing.rs
++++ b/cluster/tests/proposing.rs
+@@ -405,3 +405,48 @@ async fn a_control_node_started_again_answers_a_repeat_as_repeated_which_an_olde
+     worker.stop().await;
+     control.stop().await;
+ }
++
++#[tokio::test(flavor = "multi_thread")]
++async fn a_leader_left_without_a_majority_refuses_changes_behind_those_on_their_way() {
++    let keep = tempfile::tempdir().expect("a directory");
++    let common = common(30);
++    let stops: Vec<_> = (0..3).map(|_| CancellationToken::new()).collect();
++    let mut controls = Vec::new();
++    for (n, stop) in stops.iter().enumerate() {
++        controls.push(up(&common, n, at(30 + n as u8).into(), keep.path(), stop).await);
++    }
++    let leader = leading(&controls.iter().collect::<Vec<_>>()).await;
++    let writers: Vec<_> = (0..8)
++        .map(|w| {
++            let leader = Arc::clone(&leader);
++            tokio::spawn(async move {
++                for n in 0.. {
++                    let _ = leader.proposer().propose(network(&format!("net_{w}_{n}"))).await;
++                }
++            })
++        })
++        .collect();
++    tokio::time::sleep(Duration::from_secs(1)).await;
++    for (control, stop) in controls.iter().zip(&stops) {
++        if !Arc::ptr_eq(control, &leader) {
++            stop.cancel();
++            control.stop().await;
++        }
++    }
++    tokio::time::sleep(Duration::from_secs(3)).await;
++    let asked = Instant::now();
++    let answer = tokio::time::timeout(PATIENCE, leader.proposer().propose(network("net_late"))).await;
++    println!("answered after {:?}: {answer:?}", asked.elapsed());
++    assert!(
++        matches!(answer, Ok(Err(virtax_cluster::NotProposed::NoLeader))),
++        "a change is refused while no majority is there: {answer:?}"
++    );
++    assert!(
++        asked.elapsed() < Duration::from_secs(1),
++        "it is refused at once: {:?}",
++        asked.elapsed()
++    );
++    for writer in writers {
++        writer.abort();
++    }
++}
