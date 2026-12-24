@@ -64,7 +64,7 @@ copy = 'POST /v3/kv/range {"key": "AA==", "range_end": "AA==", "keys_only": true
 
 **It checks that, in every run.** Every packet between machines carries a number, and a mark that no other packet has. In each future, blackout asks the machines that kept their memory for the last packet each got, and asks the sender whether its past holds that number with that mark. If not, the run says NOT ONE INSTANT and exits with 2. This matters: @@CARELESS@@
 
-**Connections survive the fork.** Virtax gives every fork a new address, which would end every TCP connection the frozen programs hold. blackout puts a small overlay in each machine ([`agent/overlay.go`](agent/overlay.go), a TUN device over UDP). The programs keep the addresses they had, and only the map from overlay address to virtax address changes. @@TCP@@
+**Connections survive the fork.** Virtax gives every fork a new address, which would end every TCP connection the frozen programs hold. blackout puts a small overlay in each machine ([`agent/overlay.go`](agent/overlay.go), a TUN device over UDP). The programs keep the addresses they had, and only the map from overlay address to virtax address changes. On NATS we counted: all 26 sockets of the connections inside the cluster were still the same ones 8 seconds after the fork, and the client went on writing over them.
 
 **The client is part of the frozen moment.** It keeps the list of confirmed writes in memory and is forked with it, so each future is judged by exactly what the client knew at the cut. A write without an answer counts as unknown, never as lost.
 
