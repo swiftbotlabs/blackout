@@ -9,7 +9,7 @@ import time
 from dataclasses import dataclass, field
 from ipaddress import IPv4Network
 from pathlib import Path
-from typing import Any, Awaitable, Iterable, TypeVar
+from typing import Any, Awaitable, Iterable, Mapping, TypeVar
 
 import virtax
 
@@ -187,8 +187,8 @@ class Lab:
                                             "lazy": case.lazy and node != CLIENT})}
         return {"command": [AGENT], "args": ["run", *command], "user": "root", "env": env, "memory": memory * virtax.MiB}
 
-    async def boot(self) -> Running:
-        """The cluster and its client, on machines that all start now."""
+    async def boot(self, on: Mapping[str, str] | None = None) -> Running:
+        """The cluster and its client, on machines that all start now; `on` names the worker of each that shall have one."""
         client = await self.prepared(HELPER_IMAGE)
         servers = await self.prepared(self.case.image, {inside: file.read_bytes() for inside, file in self.case.add.items()})
         self.user = servers.says and servers.says.user or ""
@@ -196,7 +196,8 @@ class Lab:
 
         async def one(node: str) -> tuple[str, virtax.Placed]:
             disk = await self.copy(client if node == CLIENT else servers)
-            return node, await self.machine(virtax.FromOci(disk=disk), f"source-{node}", [self.net(network)], **self.settings(node))
+            return node, await self.machine(virtax.FromOci(disk=disk), f"source-{node}", [self.net(network)],
+                                            on=(on or {}).get(node), **self.settings(node))
         machines = dict(await asyncio.gather(*(one(n) for n in [*self.case.nodes, CLIENT])))
         source = Running(network, machines)
         if self.case.secret:
