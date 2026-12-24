@@ -15,7 +15,7 @@ import virtax
 
 from . import report
 from .board import Board, say
-from .case import CLIENT, FOLLOWER, Case, chosen, futures
+from .case import CLIENT, FOLLOWER, LEADER, Case, chosen, futures
 from .lab import LONGEST, Lab, LabError, Moment, Running
 
 
@@ -36,7 +36,7 @@ def held_still(case: Case, leads: str = "", through: str = "") -> list[str]:
     """The servers that `stalled` means now. A follower is one the client does not write through, if there is a choice:
     the client would stop too, and nothing would be on its way to the server that is held still."""
     followers = sorted((n for n in case.nodes if n != leads and n not in case.stalled), key=lambda n: n == through)
-    return [followers.pop(0) if n == FOLLOWER else n for n in case.stalled]
+    return [leads if n == LEADER else followers.pop(0) if n == FOLLOWER else n for n in case.stalled]
 
 
 async def bring_about(lab: Lab, case: Case, source: Running) -> list[str]:
@@ -48,10 +48,10 @@ async def bring_about(lab: Lab, case: Case, source: Running) -> list[str]:
         await asyncio.sleep(case.behind_seconds)
     if not case.stalled:
         return []
-    now = await lab.ask(source.machines[CLIENT], "load", "leader") if FOLLOWER in case.stalled else {}
+    now = await lab.ask(source.machines[CLIENT], "load", "leader") if {LEADER, FOLLOWER} & set(case.stalled) else {}
     stalled = held_still(case, **now)
     await lab.stall(source, stalled, True)
-    say(f"{', '.join(stalled)} held still for {case.stalled_seconds:g} s, so the others wait for it at the freeze"
+    say(f"{', '.join(stalled)} held still for {case.stalled_seconds:g} s before the freeze"
         + (f"; {now['leads']} leads, and the client writes through {now['through']}" if now else ""))
     await asyncio.sleep(case.stalled_seconds)
     return stalled

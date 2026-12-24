@@ -60,9 +60,12 @@ class Cases(unittest.TestCase):
     def test_not_every_server_is_a_follower(self):
         with tempfile.TemporaryDirectory() as at:
             case, text = Path(at) / "c.toml", (CASES / "nats-default.toml").read_text()
-            for stalled, fine in ('["follower", "follower"]', True), ('["n1", "n2", "n3"]', True), ('["follower", "n2", "n3"]', False):
+            for stalled, refusal in [
+                ('["follower", "follower"]', ""), ('["n1", "n2", "n3"]', ""), ('["leader"]', ""), ('["leader", "follower", "follower"]', ""),
+                ('["follower", "n2", "n3"]', "fewer than 3 followers"), ('["leader", "n2"]', "the leader once"), ('["leader", "leader"]', "the leader once"),
+            ]:
                 case.write_text(text.replace("[freeze]", f"[freeze]\nstalled = {stalled}"))
-                with self.subTest(stalled), contextlib.nullcontext() if fine else self.assertRaisesRegex(ValueError, "fewer than 3 followers"):
+                with self.subTest(stalled), self.assertRaisesRegex(ValueError, refusal) if refusal else contextlib.nullcontext():
                     load(case)
 
     def test_a_case_says_what_it_needs(self):

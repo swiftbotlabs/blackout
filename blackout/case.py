@@ -9,7 +9,7 @@ from typing import Any
 
 SUBNET = "10.200.0"
 CLIENT = "client"
-FOLLOWER = "follower"  # in `stalled`: a server that does not lead at that moment
+LEADER, FOLLOWER = "leader", "follower"  # in `stalled`: the server that leads at that moment, or one that does not
 
 
 @dataclass(frozen=True)
@@ -83,10 +83,12 @@ def load(path: str | Path, add: dict[str, Path] | None = None, made: bool = Fals
         raise ValueError("a case has 1 to 8 writers")
     if case.driver == "http" and (untold := {"write", "read", "copy"} - set(case.calls)):
         raise ValueError(f"the driver http needs to know how to {', '.join(sorted(untold))}")
-    if unknown := (set(case.behind) | set(case.stalled) - {FOLLOWER}) - set(case.nodes):
+    if unknown := (set(case.behind) | set(case.stalled) - {LEADER, FOLLOWER}) - set(case.nodes):
         raise ValueError(f"behind and stalled name servers the case does not have: {sorted(unknown)}")
-    if FOLLOWER in case.stalled and len(case.stalled) >= case.servers:
-        raise ValueError(f"{case.servers} servers have fewer than {len(case.stalled)} followers")
+    if FOLLOWER in case.stalled and (followers := len(case.stalled) - case.stalled.count(LEADER)) >= case.servers:
+        raise ValueError(f"{case.servers} servers have fewer than {followers} followers")
+    if case.stalled.count(LEADER) > 1 or LEADER in case.stalled and set(case.stalled) & set(case.nodes):
+        raise ValueError("stalled names the leader once, and no server by its name beside it: that one could be the leader")
     if missing := [str(file) for file in case.add.values() if not file.is_file()]:
         raise ValueError(f"no such file to add: {', '.join(missing)}")
     return case

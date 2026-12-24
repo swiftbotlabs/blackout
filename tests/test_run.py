@@ -223,6 +223,8 @@ class Runs(unittest.TestCase):
             ({"leads": "n2", "through": "n2"}, ("follower",), ["n1"]),
             ({"leads": "n2", "through": "n1"}, ("follower", "follower"), ["n3", "n1"]),  # there is nobody else
             ({"leads": "n2", "through": "n1"}, ("follower", "n3"), ["n1", "n3"]),
+            ({"leads": "n2", "through": "n2"}, ("leader",), ["n2"]),
+            ({"leads": "n2", "through": "n1"}, ("leader", "follower"), ["n2", "n3"]),
             ({}, ("n2",), ["n2"]),
         ]:
             with self.subTest(now=now, wished=wished):
