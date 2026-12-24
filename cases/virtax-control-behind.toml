@@ -1,0 +1,41 @@
+# Virtax's own control nodes, one of them cut off from the others for 40 seconds. At the freeze it lacks some thousands
+# of changes, and has to catch up while others lose power.
+#   blackout run cases/virtax-control-behind.toml --add /usr/local/bin/virtax-control=/usr/local/bin/virtax-control
+name = "virtax-control-behind"
+
+[database]
+image = "gcr.io/distroless/cc-debian13"
+servers = 3
+memory_mb = 256
+command = ["/usr/local/bin/virtax-control", "--config", "/etc/virtax/control.toml"]
+needs = ["/usr/local/bin/virtax-control"]
+
+[database.files]
+"/etc/virtax/control.toml" = """
+[common]
+controls = [
+  { name = "n1", at = "10.200.0.1" },
+  { name = "n2", at = "10.200.0.2" },
+  { name = "n3", at = "10.200.0.3" },
+]
+kek = "not a secret: this cluster lives for minutes"
+node_key = "not a secret either"
+
+[own]
+name = "{name}"
+at = "{ip}"
+listen = "{ip}"
+keep = "/var/lib/virtax/control"
+"""
+
+[client]
+driver = "virtax"
+writers = 8
+every_ms = 20
+url = "http://{ip}:7400"
+secret = ["/usr/local/bin/virtax-control", "--config", "/etc/virtax/control.toml", "key"]
+
+[freeze]
+after_seconds = 10
+behind = ["n1"]
+behind_seconds = 40

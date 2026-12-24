@@ -2,7 +2,7 @@
 name = "nats-sync-always"
 
 [database]
-image = "docker.io/library/nats:2.12-alpine"
+image = "docker.io/library/nats:2.12.15-alpine"
 servers = 3
 memory_mb = 192
 command = ["nats-server", "-c", "/blackout/nats.conf"]
