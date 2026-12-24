@@ -155,6 +155,8 @@ export VIRTAX_API=... VIRTAX_API_KEY=...
 blackout run cases/nats-default.toml
 ```
 
+`build.sh` also runs all tests. They need no virtax: [whole runs](tests/test_run.py) go against a model of it.
+
 The quickest one is `cases/influxdb3.toml`: one server, two futures, about four minutes. Runs are small, because forks share the memory and the disks of their point: three control nodes of virtax and their client, one future at a time, took about 1 GB of the server's memory.
 
 | Option | What it does |
