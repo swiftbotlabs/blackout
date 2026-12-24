@@ -27,7 +27,10 @@ class Case:
     answer_within: int
     behind: tuple[str, ...] = field(default=())
     behind_seconds: float = 0
+    stalled: tuple[str, ...] = field(default=())
+    stalled_seconds: float = 0
     add: dict[str, Path] = field(default_factory=dict)
+    secret: tuple[str, ...] = field(default=())
 
     @property
     def nodes(self) -> list[str]:
@@ -54,12 +57,14 @@ def load(path: str | Path) -> Case:
         writers=client.get("writers", 4), every_ms=client.get("every_ms", 50), warm_seconds=freeze["after_seconds"],
         settle_seconds=freeze.get("settle_seconds", 10), answer_within=freeze.get("answer_within_seconds", 60),
         behind=tuple(freeze.get("behind", ())), behind_seconds=freeze.get("behind_seconds", 0),
+        stalled=tuple(freeze.get("stalled", ())), stalled_seconds=freeze.get("stalled_seconds", 0),
         add={inside: here / Path(file).expanduser() for inside, file in db.get("add", {}).items()},
+        secret=tuple(client.get("secret", ())),
     )
     if not 1 <= case.servers <= 7:
         raise ValueError("a case has 1 to 7 servers: every one more doubles the futures")
-    if unknown := set(case.behind) - set(case.nodes):
-        raise ValueError(f"behind names no server of the case: {sorted(unknown)}")
+    if unknown := {*case.behind, *case.stalled} - set(case.nodes):
+        raise ValueError(f"behind and stalled name servers the case does not have: {sorted(unknown)}")
     if missing := [str(file) for file in case.add.values() if not file.is_file()]:
         raise ValueError(f"no such file to add: {', '.join(missing)}")
     return case

@@ -1,0 +1,38 @@
+# Virtax's own three control nodes. A record is a network, made through the API that vx uses. The program tested is the
+# one of the computer this runs on: point `add` at another release to test that one.
+name = "virtax-control"
+
+[database]
+image = "docker.io/library/debian:13-slim"
+servers = 3
+memory_mb = 256
+command = ["/usr/local/bin/virtax-control", "--config", "/etc/virtax/control.toml"]
+
+[database.add]
+"/usr/local/bin/virtax-control" = "/usr/local/bin/virtax-control"
+
+[database.files]
+"/etc/virtax/control.toml" = """
+[common]
+controls = [
+  { name = "n1", at = "10.200.0.1" },
+  { name = "n2", at = "10.200.0.2" },
+  { name = "n3", at = "10.200.0.3" },
+]
+kek = "not a secret: this cluster lives for minutes"
+node_key = "not a secret either"
+
+[own]
+name = "{name}"
+at = "{ip}"
+listen = "{ip}"
+keep = "/var/lib/virtax/control"
+"""
+
+[client]
+driver = "virtax"
+url = "http://{ip}:7400"
+secret = ["/usr/local/bin/virtax-control", "--config", "/etc/virtax/control.toml", "key"]
+
+[freeze]
+after_seconds = 10

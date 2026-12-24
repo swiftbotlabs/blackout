@@ -30,12 +30,17 @@ type loadConfig struct {
 	Every   int      `json:"every_ms"` // each writer starts a write this often
 }
 
+// A driver that needs a secret, such as an API key the cluster makes once it runs, is given it before the first call.
+type takesSecret interface{ secret(string) }
+
 func newDriver(cfg loadConfig) driver {
 	switch cfg.Driver {
 	case "nats":
 		return &natsDriver{names: cfg.Names, servers: cfg.Servers}
 	case "etcd":
 		return &etcdDriver{servers: cfg.Servers}
+	case "virtax":
+		return &virtaxDriver{servers: cfg.Servers}
 	}
 	fail("no such driver: " + cfg.Driver)
 	return nil
@@ -68,8 +73,9 @@ func load(path string) {
 	must(json.Unmarshal(raw, &cfg))
 	d, l := newDriver(cfg), newLedger()
 	serveControl("load", map[string]func(json.RawMessage) (any, error){
-		"state": with(func(struct{}) any { return l.state() }),
-		"stop":  with(func(struct{}) any { l.stop(); return l.state() }),
+		"secret": with(func(is string) any { d.(takesSecret).secret(is); return "ok" }),
+		"state":  with(func(struct{}) any { return l.state() }),
+		"stop":   with(func(struct{}) any { l.stop(); return l.state() }),
 		"check": with(func(within struct{ Seconds, Settle float64 }) any {
 			return l.check(d, cfg.Names, seconds(within.Seconds), seconds(within.Settle))
 		}),

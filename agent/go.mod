@@ -5,6 +5,7 @@ go 1.26.0
 require (
 	github.com/nats-io/nats.go v1.56.0
 	golang.org/x/sys v0.51.0
+	google.golang.org/protobuf v1.36.12
 )
 
 require (

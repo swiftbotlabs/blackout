@@ -1,6 +1,7 @@
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from blackout import report
 from blackout.case import futures, load, smallest
@@ -11,7 +12,8 @@ CASES = Path(__file__).parent.parent / "cases"
 class Cases(unittest.TestCase):
     def test_every_case_loads_and_fills(self):
         for path in CASES.glob("*.toml"):
-            case = load(path)
+            with mock.patch.object(Path, "is_file", return_value=True):  # a file to add is on the computer that runs the case
+                case = load(path)
             text = " ".join([case.fill(t, "n2") for t in [*case.command, *case.files.values()]])
             for left in ("{each", "{ip}", "{name}", "<ip>", "<name>"):
                 self.assertNotIn(left, text, path.name)

@@ -40,6 +40,10 @@ async def warm(lab: Lab, case: Case, source) -> dict:
         await lab.connect(source, {n: others for n in case.behind})
         say(f"{', '.join(case.behind)} cut off from the rest for {case.behind_seconds:g} s, so it is behind at the freeze")
         await asyncio.sleep(case.behind_seconds)
+    if case.stalled:
+        await asyncio.gather(*(lab.ask(source.machines[n], "node", "stall", True) for n in case.stalled))
+        say(f"{', '.join(case.stalled)} held still for {case.stalled_seconds:g} s, so the others wait for it at the freeze")
+        await asyncio.sleep(case.stalled_seconds)
     return await lab.ask(client, "load", "state")
 
 
@@ -51,6 +55,7 @@ async def live(lab: Lab, case: Case, points, word: str, keep: bool) -> dict:
     remember = [n for n, c in zip(case.nodes, word) if c == "K"] + [CLIENT]
     wrong, checked = await lab.crossings(cluster, remember)
     at_cut = await lab.ask(cluster.machines[CLIENT], "load", "stop")
+    await asyncio.gather(*(lab.ask(cluster.machines[n], "node", "stall", False) for n in case.stalled if n in remember))
     await lab.connect(cluster)
     verdict = await lab.ask(cluster.machines[CLIENT], "load", "check",
                             {"seconds": case.answer_within, "settle": case.settle_seconds})

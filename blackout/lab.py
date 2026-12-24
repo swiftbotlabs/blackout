@@ -126,7 +126,20 @@ class Lab:
         machines = dict(await asyncio.gather(*(one(n) for n in [*self.case.nodes, CLIENT])))
         source = Running(network.id, machines)
         await self.connect(source)
+        if self.case.secret:
+            await self.ask(machines[CLIENT], "load", "secret", await self.secret(machines[self.case.nodes[0]]))
         return source
+
+    async def secret(self, server: virtax.Placed) -> str:
+        """Some clusters make the key their clients need themselves, and only once they run. The case says how to ask."""
+        for left in reversed(range(60)):
+            try:
+                return (await self.exec(server, list(self.case.secret))).strip().splitlines()[-1]
+            except (LabError, IndexError, virtax.Unavailable, virtax.Conflict) as error:
+                if not left:
+                    raise LabError(f"no secret for the client: {error}") from None
+                await asyncio.sleep(1)
+        raise AssertionError
 
     @staticmethod
     def net(network: virtax.Network) -> virtax.NetDevice:

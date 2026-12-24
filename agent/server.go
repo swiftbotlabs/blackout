@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"io"
 	"os"
 	"os/exec"
@@ -16,6 +17,7 @@ type server struct {
 	command []string
 
 	mu     sync.Mutex
+	on     *os.Process
 	ended  int
 	how    string
 	words  []byte // the end of what the run that is on, or the one before it, wrote
@@ -38,7 +40,10 @@ func (s *server) keep() {
 		out := io.MultiWriter(os.Stdout, s)
 		cmd.Stdout, cmd.Stderr = out, out
 		ended := make(chan error, 1)
+		s.mu.Lock()
 		err := cmd.Start()
+		s.on = cmd.Process
+		s.mu.Unlock()
 		if err != nil {
 			ended <- err
 		} else {
@@ -56,6 +61,20 @@ func (s *server) keep() {
 		}
 		time.Sleep(time.Second)
 	}
+}
+
+// stall holds the database still, or lets it go on. Its machine still answers for it, so its peers wait instead of
+// giving up: what a slow disk does.
+func (s *server) stall(still bool) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.on == nil {
+		return errors.New("the server is not running")
+	}
+	if still {
+		return s.on.Signal(syscall.SIGSTOP)
+	}
+	return s.on.Signal(syscall.SIGCONT)
 }
 
 func (s *server) over(err error) {

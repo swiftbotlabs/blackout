@@ -54,6 +54,13 @@ func run(command []string) {
 		"seen":   with(func(struct{}) any { return ov.seen() }),
 		"sent":   with(func(numbers map[string]uint64) any { return ov.sent(numbers) }),
 		"server": with(func(struct{}) any { return srv.state() }),
+		"stall": func(raw json.RawMessage) (any, error) {
+			var still bool
+			if err := json.Unmarshal(raw, &still); err != nil {
+				return nil, err
+			}
+			return "ok", srv.stall(still)
+		},
 	})
 	srv.keep()
 }
