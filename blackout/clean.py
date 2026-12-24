@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import asyncio
 from collections import Counter
-from typing import Any, Callable
+from typing import Any, Callable, Container
 
 import virtax
 
@@ -27,9 +27,9 @@ async def left(v: virtax.AsyncClient) -> dict[str, Counter[str]]:
     return there
 
 
-async def sweep(v: virtax.AsyncClient, runs: set[str], say: Callable[[str], None]) -> None:
-    """Removes everything these runs made, in whatever state a failure left it. Of a machine only its own disk goes with
-    it: another one it has was attached by somebody."""
+async def sweep(v: virtax.AsyncClient, runs: set[str], say: Callable[[str], None], but: Container[str] = ()) -> None:
+    """Removes everything these runs made, in whatever state a failure left it, but the points and disks named. Of a
+    machine only its own disk goes with it: another one it has was attached by somebody."""
     async def quiet(work) -> None:
         try:
             await work
@@ -45,4 +45,4 @@ async def sweep(v: virtax.AsyncClient, runs: set[str], say: Callable[[str], None
     steps: list[tuple[Any, Any]] = [(v.machine.list, end), (v.point.list, v.point.remove),
                                     (lambda: v.disk.list(unused=True), v.disk.remove), (v.network.list, v.network.remove)]
     for find, remove in steps:
-        await asyncio.gather(*(quiet(remove(thing)) for thing in await find() if owner(thing) in runs))
+        await asyncio.gather(*(quiet(remove(thing)) for thing in await find() if owner(thing) in runs and thing.id not in but))

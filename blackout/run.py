@@ -1,4 +1,5 @@
-"""One run: a cluster boots, takes writes and is frozen; then every future of that instant is lived through."""
+"""One run: a cluster boots, takes writes and is frozen; then every future of that instant is lived through. Or the
+cluster is one that an earlier run froze and held."""
 from __future__ import annotations
 
 import asyncio
@@ -6,13 +7,13 @@ import json
 import secrets
 import time
 from pathlib import Path
-from typing import Callable
+from typing import AsyncIterator, Callable
 
 import virtax
 
 from . import report
 from .board import Board, say
-from .case import CLIENT, FOLLOWER, Case, futures
+from .case import CLIENT, FOLLOWER, Case, chosen, futures
 from .lab import Lab, LabError, Moment, Running
 
 
@@ -57,7 +58,8 @@ async def freeze(lab: Lab, case: Case, source: Running, careless_ms: int | None,
     ended = {n: s["ended"] for n, s in (await lab.servers(source)).items()}
     before = await lab.ask(source.machines[CLIENT], "load", "state")
     moment = await lab.freeze(source, careless_ms)
-    moment.stalled, moment.earlier, moment.ended = stalled, earlier, ended
+    moment.disks |= earlier
+    moment.stalled, moment.ended = stalled, ended
     say(f"frozen: all paused after {moment.times.get('all_paused_after_ms', 0):.0f} ms; {before['acked']} writes acknowledged just before")
     if before["unknown"] > case.writers:
         say(f"{before['unknown']} writes got no answer or were refused, the last one so: {before.get('last_refusal', '')[:300]}")
@@ -88,19 +90,50 @@ async def live(lab: Lab, case: Case, moment: Moment, word: str, network: virtax.
     return result
 
 
+async def freeze_a_cluster(lab: Lab, case: Case, args) -> AsyncIterator[Moment]:
+    """Starts the cluster and freezes it as often as asked."""
+    source = await lab.boot()
+    await until_it_writes(lab, source)
+    say(f"the cluster takes writes; letting it run {case.warm_seconds:g} s")
+    await asyncio.sleep(case.warm_seconds)
+    for n in range(args.moments):
+        if n:
+            await asyncio.sleep(args.between)
+        yield await freeze(lab, case, source, args.careless, args.disks_back)
+    await lab.drop(source.network)
+
+
+async def go_back(lab: Lab, held: list[dict], add: dict[str, Path]) -> AsyncIterator[Moment]:
+    """The moments that an earlier run held."""
+    for n, moment in enumerate(held, 1):
+        say(f"back to moment {n} of {len(held)}" + (f"; servers that lose power come back with another {' and '.join(add)}" if add else ""))
+        yield await lab.back_to(moment, {inside: file.read_bytes() for inside, file in add.items()})
+
+
+def held_by(file: str, case: Case) -> dict:
+    """The result of an earlier run of this case, with the moments it held."""
+    result = json.loads(Path(file).read_text())
+    if (result["case"], result["servers"]) != (case.name, case.servers):
+        raise ValueError(f"{file} is a result of {result['case']} with {result['servers']} servers")
+    if not result.get("held"):
+        raise ValueError(f"{file} holds no moments: run the case with --hold")
+    return result
+
+
 async def run(case: Case, args) -> int:
-    words = every = futures(case.servers, "B" if args.disks_back else "X")
-    if args.only:
-        words = args.only.split(",")
-        if bad := set(words) - set(every):
-            raise ValueError(f"no such future: {', '.join(sorted(bad))}; there are {', '.join(every)}")
+    before = held_by(args.again, case) if args.again else {"careless_ms": args.careless, "disks_back_seconds": args.disks_back}
+    every = futures(case.servers, "B" if before["disks_back_seconds"] else "X")
+    tries = [one for one in chosen(args.only, every, len(before["held"]) if args.again else args.moments) for _ in range(args.times)]
     name = f"{case.name}-{time.strftime('%m%d-%H%M%S')}-{secrets.token_hex(2)}"  # its label too: two runs must never share it
     out = Path(args.out or f"{name}.json")
     async with virtax.AsyncClient() as client:
         lab = Lab(client, case, Path(args.agent), name, say)
-        done = {"case": case.name, "image": case.image, "servers": case.servers, "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        done = {"run": name, "case": case.name, "image": case.image, "servers": case.servers,
+                "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                 "virtax": {"build": (await client.cluster.version()).build, "sdk": virtax.__version__},
-                "behind": list(case.behind), "careless_ms": args.careless, "disks_back_seconds": args.disks_back, "freezes": [], "results": []}
+                "behind": list(case.behind), "careless_ms": before["careless_ms"], "disks_back_seconds": before["disks_back_seconds"],
+                "freezes": [], "planned": len(tries), "results": []}
+        moments: list[Moment] = []
 
         def write() -> None:
             out.write_text(json.dumps(done, indent=1) + "\n")
@@ -108,47 +141,42 @@ async def run(case: Case, args) -> int:
         write()  # a file that cannot be written is found out now and not after the first future
         try:
             say(f"{case.name}: {case.servers} servers of {case.image}")
-            source = await lab.boot()
-            await until_it_writes(lab, source)
-            say(f"the cluster takes writes; letting it run {case.warm_seconds:g} s")
-            await asyncio.sleep(case.warm_seconds)
-            moments = []
-            for n in range(args.moments):
-                if n:
-                    await asyncio.sleep(args.between)
-                moments.append(await freeze(lab, case, source, args.careless, args.disks_back))
-                done["freezes"].append({"stalled": moments[n].stalled, **{k: round(v, 1) for k, v in moments[n].times.items()}})
-            await lab.drop(source.network)
+            async for moment in go_back(lab, before["held"], dict(args.add)) if args.again else freeze_a_cluster(lab, case, args):
+                moments.append(moment)
+                done["freezes"].append({"stalled": moment.stalled, **{k: round(v, 1) for k, v in moment.times.items()}})
+                if args.hold:
+                    done.setdefault("held", []).append(lab.held(moment))
+                    write()
 
             gate = asyncio.Semaphore(args.parallel)
-            tries = [(word, n) for word in words for n in range(args.moments) for _ in range(args.times)]
-            done["planned"] = len(tries)
 
-            async def one(row: int, word: str, n: int) -> None:
+            async def one(row: int, word: str, moment: int) -> None:
                 async with gate:
                     board.now(row, "the machines are made")
                     network = None
                     try:
                         async with asyncio.timeout(LONGEST):
                             network = await lab.network(word)
-                            result = await live(lab, case, moments[n], word, network, lambda doing: board.now(row, doing))
+                            result = await live(lab, case, moments[moment - 1], word, network, lambda doing: board.now(row, doing))
                         report.told(result)  # an answer that lacks something is found out here
                     except Exception as error:  # whatever it was, it is this future's alone; the others go on
                         expected = isinstance(error, (LabError, virtax.VirtaxError))
                         result = {"future": word, "verdict": "failed", "why": str(error) if expected else f"{type(error).__name__}: {error}"}
-                    result["moment"] = n + 1
+                    result["moment"] = moment
                     board.end(row, result)
                     done["results"].append(result)
                     write()  # after each, so a stopped run keeps what it knows
                     if network and not args.keep:
                         await lab.drop(network)
-            async with Board([(word, n + 1) for word, n in tries]) as board:
-                await asyncio.gather(*(one(row, word, n) for row, (word, n) in enumerate(tries)))
+            async with Board(tries) as board:
+                await asyncio.gather(*(one(row, *what) for row, what in enumerate(tries)))
         finally:
             if not args.keep:
-                await lab.sweep()
-    done["results"].sort(key=lambda r: (words.index(r["future"]), r["moment"]))
+                await lab.sweep(moments if args.hold else [])
+    done["results"].sort(key=lambda r: (every.index(r["future"]), r["moment"]))
     write()
     print(report.table(done))
     say(f"written to {out}")
+    if args.hold:
+        say(f"the cluster holds {report.count(len(moments), 'moment')}: go back with --again {out}, or remove with blackout clean {name}")
     return report.exit_code(done)

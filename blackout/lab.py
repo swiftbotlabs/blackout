@@ -36,9 +36,9 @@ class Running:
 class Moment:
     """One instant of a running cluster, kept."""
     points: dict[str, virtax.Point]
-    times: dict[str, float]  # how long the freeze took
+    disks: dict[str, str]  # what each server finds when it comes back after a power cut
+    times: dict[str, float] = field(default_factory=dict)  # how long the freeze took
     stalled: list[str] = field(default_factory=list)  # servers that were held still
-    earlier: dict[str, virtax.Disk] = field(default_factory=dict)  # the servers' disks as they were some seconds before
     ended: dict[str, int] = field(default_factory=dict)  # how often each server had ended by itself before
 
 
@@ -92,13 +92,19 @@ class Lab:
         if have := await self.v.disk.list(labels={IMAGE: mark}):
             return await self.v.disk.ready(have[0])
         self.say(f"preparing {image}")
-        # One after the other. In virtax 0.1.19 two disks made at the same moment from images the cluster has not seen
-        # can both be ready and one of them never start a machine: https://github.com/boxd-sh/virtax/issues/1944
+        # The helper's image first and this one after it. In virtax 0.1.19 two disks made at the same moment from images
+        # the cluster has not seen can both be ready and one of them never start a machine:
+        # https://github.com/boxd-sh/virtax/issues/1944
         start = await self.v.image.oci(HELPER_IMAGE, labels=self.labels)
         disk = await self.v.disk.from_image(image, name="blackout image", labels=self.labels, wait=True)
+        await self.put(files, disk, start)
+        return await self.v.disk.update(disk, labels={IMAGE: mark})
+
+    async def put(self, files: dict[str, bytes], disk: virtax.Disk, start=None) -> None:
+        """Writes files into a disk that no machine uses."""
         helper = await self.machine(
-            start, "blackout-helper", [virtax.BlockDevice(name="target", disk=disk.id, mount_at="/target")],
-            args=["sleep", "86400"], memory=128 * virtax.MiB)
+            start or await self.v.image.oci(HELPER_IMAGE, labels=self.labels), "blackout-helper",
+            [virtax.BlockDevice(name="target", disk=disk.id, mount_at="/target")], args=["sleep", "86400"], memory=128 * virtax.MiB)
         # The folder an image starts in may be named and never made, as in etcd's own image. Docker makes it then; in
         # virtax 0.1.19 the machine ends at once and does not say why.
         await self.exec(helper, ["mkdir", "-p", "/target" + (disk.says and disk.says.workdir or "/")])
@@ -108,7 +114,6 @@ class Lab:
         await self.exec(helper, ["sync"])
         await self.v.machine.stop(helper, wait=True)
         await self.v.machine.remove(helper, disks="boot")
-        return await self.v.disk.update(disk, labels={IMAGE: mark})
 
     async def machine(self, start, name: str, devices, **more) -> virtax.Placed:
         arrival = await self.v.machine.create(start, name=name, devices=devices, labels=self.labels, wait=True, **more)
@@ -234,15 +239,33 @@ class Lab:
             if p.failed:
                 raise LabError(f"a point could not be kept: {p.failed}")
         times["all_ready_after_ms"] = 1000 * (clock() - t0)
-        return Moment(dict(zip(names, points)), times)
+        return Moment(dict(zip(names, points)), {n: self.disk(p.disks) for n, p in zip(names, points) if n != CLIENT}, times)
 
-    async def copy_disks(self, source: Running) -> dict[str, virtax.Disk]:
+    async def copy_disks(self, source: Running) -> dict[str, str]:
         """The servers' disks as they are now. A flush on virtax returns once the worker has the write, and the worker
         pushes to the pool in order; one that loses power loses what it had not pushed. A disk is then as it was at an
         earlier moment: https://docs.virtax.dev/internals/storage"""
-        async def one(node: str) -> tuple[str, virtax.Disk]:
-            return node, await self.v.disk.copy(self.disk(source.machines[node].shape.devices), labels=self.labels, wait=True)
+        async def one(node: str) -> tuple[str, str]:
+            return node, (await self.v.disk.copy(self.disk(source.machines[node].shape.devices), labels=self.labels, wait=True)).id
         return dict(await asyncio.gather(*(one(n) for n in self.case.nodes)))
+
+    def held(self, moment: Moment) -> dict[str, Any]:
+        """Where a later run finds this moment."""
+        return {"points": {n: p.id for n, p in moment.points.items()}, "disks": moment.disks, "stalled": moment.stalled,
+                "ended": moment.ended, "user": self.user}
+
+    async def back_to(self, held: dict[str, Any], add: dict[str, bytes]) -> Moment:
+        """A moment that an earlier run held. Files to add go on the disks that servers find after a power cut: a server
+        that kept running has the old ones in its memory, and its disk has to match that."""
+        self.user, disks = held["user"], held["disks"]
+        points = await asyncio.gather(*(self.v.point.get(p) for p in held["points"].values()))
+        if add:
+            async def one(node: str) -> tuple[str, str]:
+                disk = await self.v.disk.copy(disks[node], labels=self.labels, wait=True)
+                await self.put(add, disk)
+                return node, disk.id
+            disks = dict(await asyncio.gather(*(one(n) for n in disks)))
+        return Moment(dict(zip(held["points"], points)), disks, stalled=held["stalled"], ended=held["ended"])
 
     # The futures
 
@@ -257,13 +280,11 @@ class Lab:
         return Running(network, dict(zip(kept, machines)))
 
     async def boot_again(self, moment: Moment, word: str, cluster: Running) -> None:
-        """The servers of a future that lost power, back with an empty memory. One marked X boots from what its disk held at
-        the cut, and one marked B from what it had held some seconds before."""
-        async def one(node: str, fate: str) -> tuple[str, virtax.Placed]:
-            held = moment.earlier[node] if fate == "B" else self.disk(moment.points[node].disks)
-            disk = await self.v.disk.copy(held, labels=self.labels, wait=True)
+        """The servers of a future that lost power, back with an empty memory and with what the power cut left on their disks."""
+        async def one(node: str) -> tuple[str, virtax.Placed]:
+            disk = await self.v.disk.copy(moment.disks[node], labels=self.labels, wait=True)
             return node, await self.machine(virtax.FromOci(disk=disk), f"{word}-{node}", [self.net(cluster.network)], **self.settings(node))
-        cluster.machines |= await asyncio.gather(*(one(n, fate) for n, fate in zip(self.case.nodes, word) if fate != "K"))
+        cluster.machines |= await asyncio.gather(*(one(n) for n, fate in zip(self.case.nodes, word) if fate != "K"))
 
     @staticmethod
     def disk(devices) -> virtax.DiskId:
@@ -312,5 +333,6 @@ class Lab:
         except virtax.VirtaxError as error:
             self.say(f"left for the end: {error}")
 
-    async def sweep(self) -> None:
-        await sweep(self.v, {self.run}, self.say)
+    async def sweep(self, hold: list[Moment]) -> None:
+        """Removes all that this run made but the moments it holds."""
+        await sweep(self.v, {self.run}, self.say, {p.id for m in hold for p in m.points.values()} | {d for m in hold for d in m.disks.values()})

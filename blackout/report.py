@@ -67,6 +67,10 @@ def verdict(r: dict) -> str:
     return "; BUT ".join([words, *faults(r)]) if r["verdict"] == "kept" else "; ".join([words, *faults(r)])
 
 
+def count(n: int, what: str) -> str:
+    return f"{n} {what}" + "s" * (n != 1)
+
+
 def listed(words: list[str]) -> str:
     return " and ".join([", ".join(words[:-1]), words[-1]] if len(words) > 1 else words)
 

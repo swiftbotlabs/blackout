@@ -35,18 +35,30 @@ blackout run cases/nats-default.toml
 
 | Option | What it does |
 |---|---|
-| `--only XXK,XXX` | only these futures |
+| `--only XXK,XXX` | only these futures; `XXK@2` is that future of the second moment |
 | `--moments 5` | freezes the same running cluster five times, and lives through every future of each moment |
 | `--times 3` | lives through each future more than once: the same cut can end in more than one way |
 | `--parallel 4` | more futures alive at the same time, if the workers have the room |
 | `--disks-back 5` | a server that loses power also finds its disk as it was 5 seconds before (**B** instead of X), see [below](#when-a-virtax-worker-fails) |
 | `--add /path/in/image=FILE` | tests another build of the database without another image |
 | `--careless 1500` | freezes the machines one after another on purpose: the check has to object |
+| `--hold`, `--again` | keeps the frozen moments, and goes back to them, see [below](#go-back-to-a-moment) |
 | `--keep` | leaves the futures running, to look inside with `vx machine exec` |
 
 It exits with 0 when every future is well, 1 when something was lost or did not recover, and 2 when it could not judge everything or could not check that the cut was one instant. A stopped run removes what it made. After a crash, `blackout clean` lists what runs left in the cluster and asks before it removes it.
 
 The two cases that test virtax itself need its control plane as a file, from a host where virtax is installed: `--add /usr/local/bin/virtax-control=/usr/local/bin/virtax-control`.
+
+### Go back to a moment
+
+A failure that showed up once is not gone. `--hold` leaves the frozen moments in the cluster when the run ends, and `--again` goes back to them as often as you like, with the same memory and the same disks:
+
+```sh
+blackout run cases/nats-default.toml --moments 5 --hold --out found.json
+blackout run cases/nats-default.toml --again found.json --only XXX@3 --times 10
+```
+
+With `--add`, the servers that lost power come back with another build: the fix, on the very disk that the old build left behind.
 
 ## Test your own cluster
 

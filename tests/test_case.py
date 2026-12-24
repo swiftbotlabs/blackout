@@ -8,7 +8,7 @@ from unittest import mock
 
 from blackout import report
 from blackout.board import Board
-from blackout.case import futures, load, smallest
+from blackout.case import chosen, futures, load, smallest
 
 CASES = Path(__file__).parent.parent / "cases"
 
@@ -59,6 +59,7 @@ class Cases(unittest.TestCase):
     def test_a_case_says_what_it_needs(self):
         with self.assertRaisesRegex(ValueError, "needs --add /usr/local/bin/virtax-control=FILE"):
             load(CASES / "virtax-control.toml")
+        self.assertEqual(load(CASES / "virtax-control.toml", made=True).add, {})
         given = load(CASES / "virtax-control.toml", {"/usr/local/bin/virtax-control": Path(__file__)})
         self.assertEqual(given.add, {"/usr/local/bin/virtax-control": Path(__file__)})
 
@@ -74,6 +75,14 @@ class Cases(unittest.TestCase):
         self.assertEqual(f, ["KKK", "XKK", "KXK", "KKX", "XXK", "XKX", "KXX", "XXX"])
         self.assertEqual(len(set(futures(5))), 32)
         self.assertEqual(futures(2, "B"), ["KK", "BK", "KB", "BB"])
+
+    def test_only_names_futures_and_moments(self):
+        every = futures(2)
+        self.assertEqual(chosen(None, every, 1), [(word, 1) for word in every])
+        self.assertEqual(chosen("XK,XX@2", every, 3), [("XK", 1), ("XK", 2), ("XK", 3), ("XX", 2)])
+        for wrong in ("XXX", "XX@0", "XX@4", "XX@", "", "XX@²"):
+            with self.assertRaisesRegex(ValueError, "no such"):
+                chosen(wrong or ",", every, 3)
 
     def test_smallest(self):
         self.assertEqual(smallest(["XXK", "XXX"]), ["XXK"])

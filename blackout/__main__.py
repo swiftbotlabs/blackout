@@ -38,7 +38,7 @@ def arguments() -> argparse.Namespace:
     sub = top.add_subparsers(dest="what", required=True)
     r = sub.add_parser("run", help="run a case")
     r.add_argument("case")
-    r.add_argument("--only", metavar="WORDS", help="only these futures, such as XKK,XXX")
+    r.add_argument("--only", metavar="WORDS", help="only these futures, such as XKK,XXX; XKK@2 is XKK of the second moment alone")
     r.add_argument("--parallel", type=at_least_one, default=1, metavar="N", help="futures alive at the same time (1)")
     r.add_argument("--moments", type=at_least_one, default=1, metavar="N", help="freeze the running cluster this often, and live through every future of each moment (1)")
     r.add_argument("--between", type=float, default=5, metavar="SECONDS", help="how long it runs on between two moments (5)")
@@ -46,6 +46,8 @@ def arguments() -> argparse.Namespace:
     r.add_argument("--add", type=added, action="append", default=[], metavar="INSIDE=FILE", help="put this file in the servers' image, in place of what the case adds there: another build of the database, say")
     r.add_argument("--disks-back", type=float, metavar="SECONDS", help="a server that loses power also finds its disk as it was this long before, as when the virtax worker under it fails; such a server is marked B, not X")
     r.add_argument("--careless", type=int, metavar="MS", help="capture the machines one after another, this long apart, while they run: the check of the cut has to object")
+    r.add_argument("--hold", action="store_true", help="leave the frozen moments in the cluster when the run ends, for --again")
+    r.add_argument("--again", metavar="RESULT", help="start no cluster: go back to the moments that the run with this result held. A file given with --add is then what servers that lose power come back with: the fixed build, say, on the disk that the old one left behind")
     r.add_argument("--keep", action="store_true", help="leave the futures running, to look inside")
     r.add_argument("--out", metavar="FILE", help="where to write the result as JSON")
     r.add_argument("--agent", default=str(HERE / "build" / "blackout-agent"), help=argparse.SUPPRESS)
@@ -55,7 +57,10 @@ def arguments() -> argparse.Namespace:
     c.add_argument("--yes", action="store_true", help="do not ask first")
     s = sub.add_parser("show", help="print the table of a result")
     s.add_argument("result")
-    return top.parse_args()
+    args = top.parse_args()
+    if args.what == "run" and args.again and (args.moments > 1 or args.careless or args.disks_back or args.hold):
+        top.error("--again freezes nothing, so --moments, --careless, --disks-back and --hold say nothing there")
+    return args
 
 
 async def clean(runs: list[str], images: bool, yes: bool) -> int:
@@ -94,7 +99,7 @@ def main() -> None:
         elif args.what == "clean":
             sys.exit(asyncio.run(clean(args.runs, args.images, args.yes)))
         else:
-            sys.exit(asyncio.run(stopping(run(load(args.case, dict(args.add)), args))))
+            sys.exit(asyncio.run(stopping(run(load(args.case, dict(args.add), made=bool(args.again)), args))))
     except (LabError, ValueError, OSError, virtax.VirtaxError) as error:
         say(f"blackout: {error}")
         sys.exit(2)

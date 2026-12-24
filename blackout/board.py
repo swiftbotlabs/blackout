@@ -23,7 +23,7 @@ class Board:
     """`tries` has the word and the moment of each future that will be lived through."""
 
     def __init__(self, tries: list[tuple[str, int]], out=sys.stderr) -> None:
-        several = len({moment for _, moment in tries}) > 1
+        several = {moment for _, moment in tries} != {1}
         names = [f"{word}  {report.servers(word)}" + (f", moment {moment}" if several else "") for word, moment in tries]
         self.names = [f"{name:<{max(map(len, names))}}" for name in names]
         self.rows = [("", "waits for its turn")] * len(tries)

@@ -50,9 +50,10 @@ class Case:
         return text.replace("{name}", node).replace("{ip}", self.inner(node))
 
 
-def load(path: str | Path, add: dict[str, Path] | None = None) -> Case:
+def load(path: str | Path, add: dict[str, Path] | None = None, made: bool = False) -> Case:
     """Reads a case. `add` puts files of this computer in the image: those the case needs, and any other. A case by itself
-    takes files from its own folder only, so that one from somebody else cannot send what it likes into the cluster."""
+    takes files from its own folder only, so that one from somebody else cannot send what it likes into the cluster. A
+    cluster that is made already needs no files any more."""
     raw = tomllib.loads(Path(path).read_text())
     db, client, freeze = raw["database"], raw["client"], raw["freeze"]
     here = Path(path).resolve().parent
@@ -60,7 +61,7 @@ def load(path: str | Path, add: dict[str, Path] | None = None) -> Case:
     if outside := [str(file) for file in files.values() if not file.is_relative_to(here)]:
         raise ValueError(f"the case may not take {', '.join(outside)}: it is not in the case's folder. Give it with --add")
     files |= add or {}
-    if lacks := [inside for inside in db.get("needs", ()) if inside not in files]:
+    if not made and (lacks := [inside for inside in db.get("needs", ()) if inside not in files]):
         raise ValueError("the case needs " + " and ".join(f"--add {inside}=FILE" for inside in lacks))
     calls = {k: client[k] for k in ("write", "read", "copy", "refused") if k in client}
     calls["setup"] = [{"call": step} if isinstance(step, str) else step for step in client.get("setup", ())]
@@ -93,6 +94,20 @@ def futures(servers: int, cut: str = "X") -> list[str]:
     marked B loses power as X does, and its disk goes back in time as well."""
     words = ["".join(cut if bits >> i & 1 else "K" for i in range(servers)) for bits in range(1 << servers)]
     return sorted(words, key=lambda w: (servers - w.count("K"), [c == "K" for c in w]))
+
+
+def chosen(only: str | None, every: list[str], moments: int) -> list[tuple[str, int]]:
+    """The futures to live through, each with the number of its moment. XKK stands for that future of every moment, and
+    XKK@2 for that of the second."""
+    tries = []
+    for wish in only.split(",") if only else every:
+        word, at, moment = wish.partition("@")
+        if word not in every:
+            raise ValueError(f"no such future: {word}; there are {', '.join(every)}")
+        if at and moment not in map(str, range(1, moments + 1)):
+            raise ValueError(f"no such moment: {wish}; there are {moments}")
+        tries += [(word, n) for n in ([int(moment)] if at else range(1, moments + 1))]
+    return tries
 
 
 def smallest(words: list[str]) -> list[str]:
