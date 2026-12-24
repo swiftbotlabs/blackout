@@ -77,7 +77,7 @@ class Model:
                 raise virtax.VirtaxError("a model", "it cannot do this in the phase it is in")
             if disks:
                 self.disks.pop(thing.shape.devices[0].disk, None)
-            del there[thing.id]
+            del there[getattr(thing, "id", thing)]
         return remove
 
     async def get(self, id):
@@ -89,7 +89,7 @@ class Model:
         return self.put(self.networks, name=name, range=range, labels=labels)
 
     async def new_disk(self, image="", labels=None, name=None, wait=True, held=()):
-        return self.put(self.disks, labels=labels, held=set(held), says=Thing(workdir="/", user=""))
+        return self.put(self.disks, name=name, labels=labels, held=set(held), says=Thing(workdir="/", user=""))
 
     async def oci(self, image, labels):
         return virtax.FromOci(disk=await self.new_disk(labels=labels))
@@ -123,7 +123,7 @@ class Model:
     async def capture(self, machine, name, labels):
         self.calls.append(("capture", machine.name))
         disk = await self.new_disk(labels={}, held=self.disks[machine.shape.devices[0].disk].held)
-        return self.put(self.points, labels=labels, memory=set(machine.memory), ledger=machine.ledger, life=machine.life, failed=None,
+        return self.put(self.points, name=name, labels=labels, memory=set(machine.memory), ledger=machine.ledger, life=machine.life, failed=None,
                         disks=[Thing(name="boot", disk=disk.id)])
 
     async def resume(self, machine):
@@ -257,6 +257,19 @@ class Runs(unittest.TestCase):
         model.agent = agent
         self.go(model, then=2, only="XKK-KKK,KXK-KKK,KKX-KKK,KKX-XXX", parallel=1)
         self.assertEqual(there, [(1, 8)] * 4)  # the future itself; the points of the first cut and of this second one
+
+    def test_a_fix_can_be_tried_on_what_two_cuts_left(self):
+        model, found, written = Model(), str(self.at / "found.json"), []
+
+        async def write(machine, path, held, mode):
+            written.append((path, held))
+        _, first = self.go(model, hold=True, out=found, only="KKK")
+        model.fs.write = write
+        code, result = self.go(model, again=found, add=[("/bin/db", Path(__file__))], then=2, only="XKK-KXK,KXK-KKK,KXK-XXX", parallel=1)
+        self.assertEqual({r["future"]: r["lost"] for r in result["results"]}, {"XKK-KXK": 0, "KXK-KKK": 0, "KXK-XXX": 5})
+        self.assertEqual(written, [("/target/bin/db", Path(__file__).read_bytes())] * 9)  # three disks, at the first cut and two second ones
+        self.assertEqual((result["added"], list(result["added_after_a_cut"])), ({}, ["/bin/db"]))
+        self.assertEqual((code, self.left(model)), (1, {first["run"]: {"points": 4}}))
 
     def test_a_future_that_cannot_be_frozen_again_spoils_no_other(self):
         model = Model(unflushed=0)

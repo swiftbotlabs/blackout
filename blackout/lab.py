@@ -320,9 +320,9 @@ class Lab:
 
     async def forget(self, moment: Moment) -> None:
         """Gives back the room that a moment takes in the pool."""
-        await asyncio.gather(*(gone(self.v.point.remove(p), self.say) for p in moment.points.values()))
+        await asyncio.gather(*(gone(f"{n}'s point", self.v.point.remove(p), self.say) for n, p in moment.points.items()))
         if self.fixed:  # its disks are copies; others are the points' own, and went with them
-            await asyncio.gather(*(gone(self.v.disk.remove(d), self.say) for d in moment.disks.values()))
+            await asyncio.gather(*(gone(f"{n}'s disk", self.v.disk.remove(d), self.say) for n, d in moment.disks.items()))
 
     # The futures
 
@@ -407,11 +407,13 @@ class Lab:
     async def drop(self, network: virtax.Network) -> None:
         """Removes a network and every machine on it, also those of a future that broke off halfway. What does not go
         now goes in the sweep at the end."""
-        async def empty() -> None:
-            await asyncio.gather(*(gone(end(self.v, m), self.say) for m in await self.v.machine.list(network=network.id)))
-            await self.v.network.remove(network)
         async with self.calm:
-            await gone(empty(), self.say)
+            try:
+                machines = await self.v.machine.list(network=network.id)
+            except virtax.VirtaxError as error:
+                return self.say(f"what is left cannot be listed: {error}")
+            await asyncio.gather(*(gone(m.name or m.id, end(self.v, m), self.say) for m in machines))
+            await gone("their network", self.v.network.remove(network), self.say)
 
     async def sweep(self, hold: list[Moment]) -> None:
         """Removes all that this run made but the moments it holds."""

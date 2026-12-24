@@ -28,17 +28,17 @@ async def left(v: virtax.AsyncClient) -> dict[str, Counter[str]]:
     return there
 
 
-async def gone(work: Awaitable[Any], say: Callable[[str], None]) -> bool | None:
-    """Removes something, and says whether it is gone; None when it still was not after a long time."""
+async def gone(name: str, work: Awaitable[Any], say: Callable[[str], None]) -> bool | None:
+    """Removes something, and answers whether it is gone; None when it still was not after a long time."""
     try:
         async with asyncio.timeout(PATIENCE):
             await work
         return True
     except virtax.VirtaxError as error:
-        say(f"not removed yet: {error}")
+        say(f"{name} is not removed yet: {error}")
         return False
     except TimeoutError:
-        say(f"not removed yet: something is still there after {PATIENCE} s")
+        say(f"{name} is not removed yet, after {PATIENCE} s")
         return None
 
 
@@ -57,9 +57,9 @@ async def sweep(v: virtax.AsyncClient, runs: set[str], say: Callable[[str], None
         try:
             things = [thing for thing in await find() if owner(thing) in runs and thing.id not in but]
         except virtax.VirtaxError as error:
-            say(f"not removed yet: {error}")
+            say(f"what is left cannot be listed: {error}")
             return [False]
-        return await asyncio.gather(*(gone(remove(thing), say) for thing in things))
+        return await asyncio.gather(*(gone(thing.name or thing.id, remove(thing), say) for thing in things))
 
     for look in range(6):
         if look:
