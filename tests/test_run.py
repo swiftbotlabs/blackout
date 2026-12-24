@@ -30,6 +30,7 @@ class Model:
     def __init__(self, unflushed: int = 5) -> None:
         self.ids, self.unflushed, self.calls, self.broken = itertools.count(1), unflushed, [], None
         self.ended, self.waited, self.stuck = {}, {}, None  # by the names of machines
+        self.full, self.busy = "", 0  # a worker without room, and how often a disk is still being written
         self.careless = lambda points: False  # whether a cut was wrong, by the points of its machines
         self.machines, self.points, self.disks, self.networks = {}, {}, {}, {}
         self.cluster = Thing(version=self.answer(Thing(build="a model")))
@@ -96,14 +97,17 @@ class Model:
 
     async def copy(self, disk, labels, wait):
         await asyncio.sleep(0)
+        if self.busy:
+            self.busy -= 1
+            raise virtax.Conflict(virtax.DiskNotLetGo(disk="d", worker="w1"), "another worker has not let the disk go yet")
         return await self.new_disk(labels=labels, held=self.disks[getattr(disk, "id", disk)].held)
 
     async def update(self, disk, labels):
         disk.labels = labels
         return disk
 
-    async def create(self, start, name, devices, labels, wait, **more):
-        if self.broken and self.broken in name:
+    async def create(self, start, name, devices, labels, wait, on=None, **more):
+        if self.broken and self.broken in name or on and on == self.full:
             raise virtax.VirtaxError("a model", "no room")
         disk = self.disks[getattr(start.disk, "id", start.disk)]
         frozen = self.points[start.point] if isinstance(start, virtax.FromPoint) else None
@@ -111,7 +115,7 @@ class Model:
         net = next((d for d in devices if isinstance(d, virtax.NetDevice)), None)
         shape = Thing(devices=[Thing(name="boot", disk=disk.id), virtax.NetDevice(name="eth0", network="", address=f"10.99.0.{len(self.machines)}")])
         return virtax.Arrived(machine=self.put(
-            self.machines, name=name, labels=labels, phase="running", wanted="running", shape=shape, memory=held, network=net and net.network, waiting=None,
+            self.machines, name=name, on=on or f"w{len(self.machines) % 2}", labels=labels, phase="running", wanted="running", shape=shape, memory=held, network=net and net.network, waiting=None,
             ledger=frozen.ledger if frozen else 0, life=frozen.life if frozen else f"life {next(self.ids)}", point=frozen and frozen.id))
 
     async def pause(self, machine, wait):
@@ -406,6 +410,34 @@ class Runs(unittest.TestCase):
         with self.assertRaises(IsADirectoryError):  # the test's own look at the file, after the run ended well
             self.go(model)
         self.assertEqual((model.run.result(), self.left(model)), (0, {}))
+
+    def test_a_fork_starts_on_the_worker_that_froze_it(self):
+        for full in "", "w0":
+            model, found, on = Model(unflushed=0), str(self.at / "found.json"), {}
+            create, model.full = model.machine.create, full
+
+            async def noted(start, name, **more):
+                arrived = await create(start, name=name, **more)
+                on[name] = arrived.machine.on, more.get("on"), isinstance(start, virtax.FromPoint)
+                return arrived
+            model.machine.create = noted
+            self.assertEqual(self.go(model, hold=True, out=found, only="KKK")[0], 0)
+            where = {name.removeprefix("source-"): at for name, (at, _, _) in on.items() if name.startswith("source-")}
+            self.assertEqual(sorted(where.values()), ["w0", "w0", "w1", "w1"])
+            for name in where:  # when it has no room, any other worker does
+                self.assertEqual(on[f"KKK-{name}"], (where[name], where[name], True) if where[name] != full else (on[f"KKK-{name}"][0], None, True))
+            on.clear()
+            self.assertEqual(self.go(model, again=found, only="XKK")[0], 0)
+            self.assertEqual({name: asked for name, (_, asked, _) in on.items() if name.startswith("XKK")},
+                             {"XKK-n1": None, **{f"XKK-{n}": where[n] if where[n] != full else None for n in ("n2", "n3", "client")}})
+
+    def test_a_disk_that_is_still_being_written_is_asked_for_again(self):
+        model = Model(unflushed=0)
+        model.busy = 5
+        self.assertEqual((self.go(model, only="XXX")[0], model.busy), (0, 0))
+        model.busy = 10 ** 6
+        with self.assertRaisesRegex(virtax.Conflict, "not let the disk go"):
+            self.go(model, only="XXX")
 
     def test_a_file_that_is_no_result_is_told_in_a_sentence(self):
         for text in ("", "[]", "{}", '{"results": 3}', '{"case": "a", "servers": 1, "image": "b", "results": [{"future": "K", "moment": 1}]}'):
