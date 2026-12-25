@@ -14,7 +14,7 @@ Every file here is what one run of blackout wrote, with everything each future d
 
 ## Virtax's control nodes
 
-[`cases/virtax-control.toml`](../cases/virtax-control.toml) runs three control nodes of virtax in machines of their own, with the client making networks through the API that `vx` uses. All of these ran on a cluster of virtax 0.1.20. The control nodes inside the machines are of the release that the row names.
+[`cases/virtax-control.toml`](../cases/virtax-control.toml) runs three control nodes of virtax in machines of their own, with the client making networks through the API that `vx` uses. All of these ran on a cluster of virtax 0.1.20. The control nodes inside the machines are of the release that the row names: `--add /usr/local/bin/virtax-control=FILE` puts them in, from a host where virtax is installed, or a build of your own, to see what a change does before it is released.
 
 | The control nodes of | Futures | What the power cuts did | |
 |---|---|---|---|
@@ -77,12 +77,20 @@ How much is lost depends on the moment. Linux writes out what a program did not 
 |---|---|---|---|
 | NATS 2.12.15 with JetStream, as it comes, with `--no-writeback` | 2 at one moment | **All three at once: all 4,913 writes gone** | [file](nats-no-writeback.json) |
 | NATS 2.12.15 with `sync_interval: always`, without `--no-writeback` | 8 at each of 3 moments | Nothing lost, all well again | [file](nats-sync-always.json) |
+| The same with `--no-writeback` | 8 at one moment | Nothing lost, all well again | [file](nats-sync-always-no-writeback.json) |
+| Kafka 4.4.0 with a flush after every message | 8 at each of 2 moments | Nothing lost, all well again | [file](kafka-flush-always.json) |
 | InfluxDB 3.12.4 Core, one server, with `--no-writeback` | 2 at each of 2 moments | **Every power cut: the server does not start again, because the file of its catalog is empty** | [file](influxdb3-no-writeback.json) |
+| etcd 3.6.6, with `--no-writeback` | 8 at each of 3 moments | Nothing lost, all well again | [file](etcd.json) |
+| The same with a second cut, 3 seconds after the power came back | 56 at one moment | Nothing lost, all well again | [file](etcd-second-cut.json) |
 | etcd 3.6.6 on two virtax workers with one shared pool, with `--no-writeback` and all eight futures alive at once, on virtax 0.1.19 | 8 at one moment | Nothing lost, all well again | [file](etcd-two-workers.json) |
+| rqlite 10.10.2, with `--no-writeback` | 8 at each of 2 moments | Nothing lost, all well again | [file](rqlite.json) |
+| SurrealDB 4.1.5, one server, with `--no-writeback` | 2 at each of 3 moments | Nothing lost, all well again | [file](surrealdb.json) |
 | Qdrant 1.21.0, one server, with `--no-writeback` | 2 at each of 3 moments | Nothing lost, all well again | [file](qdrant-one.json) |
+| Qdrant 1.21.0 on three servers, with `--no-writeback` | 5 at each of 5 moments: no cut, any one, and all three | Nothing lost. **Once, after all three lost power, n3 held 2 writes that the cluster does not, also with everything flushed first** | [file](qdrant-three.json) |
 | Consul 2.1.1, frozen after a minute | 8 at each of 2 moments | Nothing lost, all well again | [file](consul.json) |
 | Consul 2.1.1, frozen after a minute, with `--no-writeback` | 8 at each of 2 moments | **A server that loses power does not start again. When two or three lose power, the cluster does not answer any more** | [file](consul-no-writeback.json) |
-| Consul's main branch, built from source and frozen 3 seconds after its first writes: what the repaired line in the README is compared with | 8 at one moment | **n2 or n3 does not start again after it lost power; n1 did. When n2 and n3 lose power together, the cluster does not answer any more** | [file](consul-orig.json) |
+| Consul's main branch, built from source, frozen 3 seconds after its first writes | 8 at one moment | **n2 or n3 does not start again after it lost power; n1 did. When n2 and n3 lose power together, the cluster does not answer any more** | [file](consul-orig.json) |
+| The same with [one line repaired](consul-node-id.diff) | 8 at one moment | Nothing lost, all well again | [file](consul-mine.json) |
 
 Consul shows it: a minute after the start nobody would see that its file `node-id` was never flushed, and `--no-writeback` still does. In both runs that lost something, blackout named `node-id` as the one file that had to be flushed.
 
