@@ -4,9 +4,9 @@
 #     export VIRTAX_API=203.0.113.10 VIRTAX_API_KEY="$(cat .virtax-state/api-key)"
 #     ./quickstart.sh
 #
-# It takes about five minutes. What it makes stays in this folder: a Python environment in .venv, the program for the machines
-# in build, and Go in .go (1 GB with its caches) if this computer has none that is new enough. What you add goes to blackout,
-# as in: ./quickstart.sh --parallel 2
+# The table is there after about five minutes, and the file to blame two or three minutes later. What it makes stays in this
+# folder: a Python environment in .venv, the program for the machines in build, and Go in .go (1 GB with its caches) if this
+# computer has none that is new enough. What you add goes to blackout, as in: ./quickstart.sh --parallel 2
 set -eu; cd "$(dirname "$0")"
 stop() { echo "quickstart: $*" >&2; exit 2; }
 
@@ -41,9 +41,10 @@ blackout run cases/nats-default.toml --parallel 8 --out quickstart.json "$@" || 
 [ $result = 1 ] && grep -qs '"verdict": "lost"' quickstart.json || exit $result
 cat <<'END'
 
-This is the known answer. NATS with its default setting confirms a write before it has flushed it, so confirmed writes are
-gone when all three servers lose power together. Next, after ". .venv/bin/activate":
+This is the known answer. NATS with its default setting confirms a write before it has flushed it,
+so confirmed writes are gone when all three servers lose power together. Next, after
+". .venv/bin/activate":
 
-    blackout show results/nats-one-moment.json                # the run in the README
-    blackout run cases/nats-sync-always.toml --parallel 8     # NATS told to flush every write: nothing is lost
+    blackout show results/nats-one-moment.json               # the run in the README
+    blackout run cases/nats-sync-always.toml --parallel 8    # flushes every write: nothing is lost
 END

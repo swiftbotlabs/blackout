@@ -94,7 +94,7 @@ How much is lost depends on the moment. Linux writes out what a program did not 
 
 Consul shows it: a minute after the start nobody would see that its file `node-id` was never flushed, and `--no-writeback` still does. In both runs that lost something, blackout named `node-id` as the one file that had to be flushed.
 
-The addresses in the film, before the freeze and in the first future, are those of one run of NATS on virtax 0.1.19, as virtax gave them out: [film/addresses.json](film/addresses.json).
+The film shows the run of [nats-one-moment.json](nats-one-moment.json). Its addresses, before the freeze and in the first future, are the ones that virtax gave out then: [film/addresses.json](film/addresses.json).
 
 ## A cut while Linux writes
 
@@ -152,7 +152,7 @@ With `--halfway`, blackout has the files that the database had not flushed writt
 | [nats-just-written-out.json](nats-just-written-out.json) | `blackout run cases/nats-default.toml --parallel 8` | 8 | 24 ms |  |  | 0.1.19 | 1 | 2026-12-24 09:16 |
 | [nats-no-writeback.json](nats-no-writeback.json) | `blackout run cases/nats-default.toml --only KKK,XXX --no-writeback --parallel 2` | 2 | 40 ms | 3.1 s | 1088 ms | 0.1.20 | 2 | 2026-12-24 20:50 |
 | [nats-one-behind.json](nats-one-behind.json) | `blackout run cases/nats-one-behind.toml --moments 2 --between 7 --times 3 --parallel 4` | 48 | 22 to 36 ms | 1.0 to 4.5 s | 691 ms | 0.1.20 | 1 | 2026-12-24 20:44 |
-| [nats-one-moment.json](nats-one-moment.json) | `blackout run cases/nats-default.toml --parallel 8 --out quickstart.json` | 8 | 26 ms | 1.6 to 4.3 s | 197 ms | 0.1.20 | 1 | 2026-12-24 22:57 |
+| [nats-one-moment.json](nats-one-moment.json) | `blackout run cases/nats-default.toml --parallel 8 --out quickstart.json` | 8 | 32 ms | 1.8 to 3.5 s | 16 ms | 0.1.20 | 1 | 2026-12-25 04:52 |
 | [nats-sync-always-halfway.json](nats-sync-always-halfway.json) | `blackout run cases/nats-sync-always.toml --halfway --no-writeback --parallel 8 --only XKK,KXK,KKX,XXX` | 16 | 44 ms | 2.1 to 6.6 s | 2175 ms | 0.1.20 | 2 | 2026-12-24 21:28 |
 | [nats-sync-always-no-writeback.json](nats-sync-always-no-writeback.json) | `blackout run cases/nats-sync-always.toml --no-writeback --parallel 4` | 8 | 50 ms | 1.1 to 3.0 s | 1437 ms | 0.1.20 | 2 | 2026-12-24 20:45 |
 | [nats-sync-always.json](nats-sync-always.json) | `blackout run cases/nats-sync-always.toml --moments 3 --between 7 --parallel 4` | 24 | 31 to 71 ms | 1.8 to 5.8 s | 1551 ms | 0.1.20 | 2 | 2026-12-24 19:54 |

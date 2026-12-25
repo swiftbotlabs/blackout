@@ -7,33 +7,33 @@ blackout stops a running database cluster, and the client that writes to it, at 
 ```console
 $ blackout run cases/nats-default.toml
 nats-default  (3 servers, docker.io/library/nats:2.12.15-alpine)
-  frozen after 4876 acknowledged writes
-  KKK  no power cut                kept all 4876
-  XKK  power cut at n1             kept all 4876
-  KXK  power cut at n2             kept all 4876
-  KKX  power cut at n3             kept all 4876
-  XXK  power cut at n1 and n2      kept all 4876
-  XKX  power cut at n1 and n3      kept all 4876
-  KXX  power cut at n2 and n3      kept all 4876
-  XXX  power cut at n1, n2 and n3  LOST 2128 of 4876 acknowledged writes, back to 26.5 s before the cut
+  frozen after 4864 acknowledged writes
+  KKK  no power cut                kept all 4864
+  XKK  power cut at n1             kept all 4864
+  KXK  power cut at n2             kept all 4864
+  KKX  power cut at n3             kept all 4864
+  XXK  power cut at n1 and n2      kept all 4864
+  XKX  power cut at n1 and n3      kept all 4864
+  KXX  power cut at n2 and n3      kept all 4864
+  XXX  power cut at n1, n2 and n3  LOST 2148 of 4864 acknowledged writes, back to 26.8 s before the cut
   one instant: in 12 directions between machines, all that had been received had been sent
-  servers that kept running were held still until all were awake, for at most 4.3 s, and had had at most 197 ms of processor time before that
+  servers that kept running were held still until all were awake, for at most 3.5 s, and had had at most 16 ms of processor time before that
   smallest cuts that lose data: n1, n2 and n3
   written and not flushed yet when the power went at n1, n2 and n3:
-    267 to 283 KB of 611 KB  /data/jetstream/$SYS/_js_/S-R3F-eKIytU7y/msgs/1.blk
-    109 to 113 KB of 244 KB  /data/jetstream/$G/streams/LEDGER/msgs/1.blk
-    all 52 bytes  /data/jetstream/$SYS/_js_/_meta_/msgs/index.db
-    30 bytes in 1 more file
-  the same cut again, with all of that flushed first: kept all 4876. A flush was missing
+    265 to 273 KB of 597 KB  /data/jetstream/$SYS/_js_/S-R3F-hx0JKPCu/msgs/1.blk
+    108 to 112 KB of 243 KB  /data/jetstream/$G/streams/LEDGER/msgs/1.blk
+    all 52 bytes  /data/jetstream/$SYS/_js_/_meta_/msgs/index.db  at n1
+    0 to 30 bytes in 1 more file
+  the same cut again, with all of that flushed first: kept all 4864. A flush was missing
   with only this file flushed first: kept all, 3 of 3 times
-    /data/jetstream/$SYS/_js_/S-R3F-eKIytU7y/msgs/1.blk
+    /data/jetstream/$SYS/_js_/S-R3F-hx0JKPCu/msgs/1.blk
 ```
 
 K keeps running, X loses power. All eight lines start from the same frozen moment of the same running cluster. Then blackout cut the power at that instant again and again, each time with other files flushed first. The one that matters is the Raft log of the stream. ([Everything this run recorded](results/nats-one-moment.json), and [the film of it](https://youtu.be/ARB2GOJSwJQ).)
 
 **What it found in virtax 0.1.19:** seven faults, each reported with the steps to repeat it. Virtax's maintainer has confirmed six and is reproducing the seventh. Four (#1982, #1991, #1998 and #2004) are repaired in 0.1.20, as our own steps show. A fifth, #1992, was released as repaired too, but [a forced stop still hangs there](https://github.com/boxd-sh/virtax/issues/1992#issuecomment-8055738557), so we sent the cause and a change that ends it. The heaviest one is still open: a worker that comes back from a power loss trusts its own half-written disks more than the pool, and an etcd cluster on it [lost 497 confirmed writes](#when-a-virtax-worker-fails). Here are [all seven](#what-it-found-in-virtax), and [our repairs](patches).
 
-**To run it,** one command leads from a clone to the table above. It needs Python 3.11 and a virtax cluster, and [one server](https://docs.virtax.dev/setup/install/one-server) is enough. From a clean copy, on virtax 0.1.20, the table was there after 5 minutes, and the file to blame after 8.
+**To run it,** one command leads from a clone to the table above. It needs Python 3.11 and a virtax cluster, and [one server](https://docs.virtax.dev/setup/install/one-server) is enough. From a clean copy, on virtax 0.1.20, the table was there after 5 minutes, and the file to blame after 7.
 
 ```sh
 git clone https://github.com/swiftbotlabs/blackout && cd blackout
