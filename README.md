@@ -141,8 +141,6 @@ The 497 and 343 writes go back seconds, and the pool had them: with our repair, 
 
 Virtax keeps the state of a cluster on its control nodes, in a log that more than half of them must have. That is a replicated database like any other, so blackout has [a case for it](cases/virtax-control.toml): three control nodes in machines of their own, and a client that makes networks through the API that `vx` uses. [In every run on 0.1.20](results/README.md#virtaxs-control-nodes) they kept every confirmed change and became well again: 109 futures, among them second cuts, a node that had been cut off, and an old leader that did not know that it had been replaced.
 
-With 0.1.18 blackout shows [#1903](https://github.com/boxd-sh/virtax/issues/1903), which Ramify had found and 0.1.19 repairs: a node that lost its power comes back, looks well, and gets no more changes. Going back to one held moment with each of the two releases [shows the fault and its repair](results/README.md#the-same-moment-with-two-releases) on the very same memory and disks.
-
 ## What it says about databases
 
 ### Consul and its empty node-id
@@ -241,6 +239,10 @@ copy = 'POST /v3/kv/range {"key": "AA==", "range_end": "AA==", "keys_only": true
 ### Where things are
 
 [`agent/`](agent) is the program in every machine: the overlay, the hold, the client and the database drivers. [`blackout/`](blackout) runs on your computer and does the rest. [`lab.py`](blackout/lab.py) has everything it asks of virtax, [`run.py`](blackout/run.py) is one run from the first boot to the verdict, and [`why.py`](blackout/why.py) looks for the file to blame. The tests called `live_` are the measurements above, and need a virtax cluster.
+
+## A fault that Ramify found
+
+[#1903](https://github.com/boxd-sh/virtax/issues/1903) is not one of our reports. [Ramify](https://github.com/JahanzaibMohsin9/ramify), another entry of this hackathon, found it in virtax 0.1.18, and 0.1.19 repairs it: a control node that lost its power comes back, looks well, and gets no more changes. We used it to check blackout. Going back to one held moment with each of the two releases [shows the fault and its repair](results/README.md#the-same-moment-with-two-releases) on the very same memory and disks.
 
 ## Limits
 
