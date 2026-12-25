@@ -12,6 +12,10 @@ These are the changes that we proposed with [our reports](../README.md#what-it-f
 
 All tests of the crate that a repair changes passed with it as well: 276 of the storage engine for #1991, 1,089 of `virtax-cluster` for #2004, 429 and 440 of `virtax-storage` for #2009 and #2017. For #1992 it was every test of `virtax-vmm` that `cargo test` runs by itself; those that need `/dev/kvm` were left out.
 
+## Consul
+
+[consul-3489-node-id.diff](consul-3489-node-id.diff) is for Consul, not for virtax: one line, with a test that fails without it. [The README says](../README.md#consul-and-its-empty-node-id) who described the fault before, and what was seen without and with the line.
+
 ## Base
 
 Those for #1991, #2004 and #2009 were made on virtax's main branch at [c77de09](https://github.com/boxd-sh/virtax/commit/c77de09dc473728cb8afbb53398091414eccc8ff) (24 December, after 0.1.19), and also apply to the tag v0.1.19. Those for #1992 and #2017 were made on main at [29f5383](https://github.com/boxd-sh/virtax/commit/29f53836edd998a25ee6ca6dd8ad66c9b3f6311c), which is 0.1.20. #2017's also applies to c77de09, and #2009's to 0.1.20. #1991's and #2004's do not apply to 0.1.20, because it has their repairs already. To 0.1.21 ([defc4b8](https://github.com/boxd-sh/virtax/commit/defc4b8)) only #1992's applies, and it does so as it is: the four others are repaired there.

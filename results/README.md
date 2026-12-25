@@ -90,7 +90,7 @@ How much is lost depends on the moment. Linux writes out what a program did not 
 | Consul 2.1.1, frozen after a minute | 8 at each of 2 moments | Nothing lost, all well again | [file](consul.json) |
 | Consul 2.1.1, frozen after a minute, with `--no-writeback` | 8 at each of 2 moments | **A server that loses power does not start again. When two or three lose power, the cluster does not answer any more** | [file](consul-no-writeback.json) |
 | Consul's main branch, built from source, frozen 3 seconds after its first writes | 8 at one moment | **n2 or n3 does not start again after it lost power; n1 did. When n2 and n3 lose power together, the cluster does not answer any more** | [file](consul-orig.json) |
-| The same with [one line repaired](consul-node-id.diff) | 8 at one moment | Nothing lost, all well again | [file](consul-mine.json) |
+| The same with [one line repaired](../patches/consul-3489-node-id.diff) | 8 at one moment | Nothing lost, all well again | [file](consul-mine.json) |
 
 Consul shows it: a minute after the start nobody would see that its file `node-id` was never flushed, and `--no-writeback` still does. In both runs that lost something, blackout named `node-id` as the one file that had to be flushed.
 
@@ -119,7 +119,7 @@ With `--halfway`, blackout has the files that the database had not flushed writt
 - **virtax:** the release of the cluster. Files of 0.1.19 were made with the earlier version of blackout.
 - **held.json** is what a run with `--hold` had written: it names the frozen moment that `--again` goes back to.
 - **nats-one-moment** is the quickstart.json that `./quickstart.sh` wrote, run from a clean copy of this repository on virtax 0.1.20.
-- **consul-mine** is Consul's main branch (f0d9b47) with the one line of [consul-node-id.diff](consul-node-id.diff), and **consul-orig** is the same without it.
+- **consul-mine** is Consul's main branch (f0d9b47) with the one line of [consul-3489-node-id.diff](../patches/consul-3489-node-id.diff), and **consul-orig** is the same without it.
 
 | File | Command | Futures | All paused after | Held | By itself | virtax | Workers | Ran at (UTC) |
 |---|---|---|---|---|---|---|---|---|

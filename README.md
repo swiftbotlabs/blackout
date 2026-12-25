@@ -4,7 +4,7 @@
 
 blackout stops a running database cluster, and the client that writes to it, at one instant. From that same instant it runs every combination of servers losing power, on real machines with the real database, and asks each time whether every write that had been confirmed is still there. When some are gone, it finds out which file had not been flushed. It is built on [virtax](https://github.com/boxd-sh/virtax), whose points keep a machine's memory and its disk.
 
-**A finding of its own: why a Consul server may never start again after a power cut.** If a new server of Consul 2.1.1 loses its power in about the first half minute, before Linux has written a certain file out, it ends itself at every start from then on. When that happens to two of three, the cluster does not answer any more. Somebody [reported the empty file behind it in 2017](https://github.com/hashicorp/consul/issues/3489), there after a forced restart during the start, and that report is still open. blackout names the file that was not flushed, `node-id`. The cause is that Consul writes it once and never flushes it, and [one changed line](results/consul-node-id.diff) repairs that: with it, all three servers [came back in all eight futures](results/consul-mine.json). [More on it below](#consul-and-the-file-that-it-never-flushes).
+**What it found in virtax 0.1.19:** seven faults, each reported with the steps to repeat it. Virtax has since released repairs for all seven, and we ran our own steps again on 0.1.21, of 25 December: six are repaired. The heaviest, #2009, was that a worker that came back from a power loss trusted its own half-written disks more than the pool, and an etcd cluster on it [lost 497 confirmed writes](#when-a-virtax-worker-fails). On 0.1.21 a worker gives back everything that the pool has. What a machine flushed in the last milliseconds may not have got there yet, which is [a limit that virtax documents](https://docs.virtax.dev/internals/storage), and it can still cost a confirmed write: etcd [lost one](#when-a-virtax-worker-fails) in one of nine such power cuts. The one that is not repaired is #1992: [a forced stop still hangs](https://github.com/boxd-sh/virtax/issues/1992#issuecomment-8055738557), 6 of 6 times, and [a small change of ours](patches) ends it. Here are [all seven](#what-it-found-in-virtax), and [our repairs](patches).
 
 This is what a run looks like, with NATS as it comes:
 
@@ -35,9 +35,9 @@ nats-default  (3 servers, docker.io/library/nats:2.12.15-alpine)
 
 K keeps running, X loses power. All eight lines start from the same frozen moment of the same running cluster. Then blackout cut the power at that instant again and again, each time with other files flushed first. The one that matters is the Raft log of the stream. ([Everything this run recorded](results/nats-one-moment.json), and [the film of it](https://youtu.be/cxb4_Zj0Nl4), 2:54 long.)
 
-**What it found in virtax 0.1.19:** seven faults, each reported with the steps to repeat it. Virtax has since released repairs for all seven, and we ran our own steps again on 0.1.21, of 25 December: six are repaired. The heaviest, #2009, was that a worker that came back from a power loss trusted its own half-written disks more than the pool, and an etcd cluster on it [lost 497 confirmed writes](#when-a-virtax-worker-fails). On 0.1.21 a worker gives back everything that the pool has. What a machine flushed in the last milliseconds may not have got there yet, which is [a limit that virtax documents](https://docs.virtax.dev/internals/storage), and it can still cost a confirmed write: etcd [lost one](#when-a-virtax-worker-fails) in one of nine such power cuts. The one that is not repaired is #1992: [a forced stop still hangs](https://github.com/boxd-sh/virtax/issues/1992#issuecomment-8055738557), 6 of 6 times, and [a small change of ours](patches) ends it. Here are [all seven](#what-it-found-in-virtax), and [our repairs](patches).
+**One result in full: a Consul server that never starts again.** If a new server of Consul 2.1.1 loses its power soon after its first start, it ends itself at every start from then on, because its file `node-id` is there but empty. The fault is known. It was [reported in 2017](https://github.com/hashicorp/consul/issues/3489), after a forced restart, and a contributor answered then that the file should be swapped into place. [NixOS's tests](https://github.com/NixOS/nixpkgs/pull/222584) met it in 2023 when they crashed whole servers. In October 2026 [harmony](https://github.com/pH14/harmony/pull/895), a fault search too, found it in Nomad after a power loss, named the missing flush as the cause, and wrote that Consul has the same code. What is added here: blackout's search picked this one file by itself out of all that had not been flushed, we measured how long a new server is in danger (30 to 35 seconds), and there is [a tested repair of one line](patches/consul-3489-node-id.diff). [More below](#consul-and-its-empty-node-id).
 
-**To run it,** one command leads from a clone to the table above. It needs Python 3.11 and a virtax cluster, and [one server](https://docs.virtax.dev/setup/install/one-server) is enough. From a clean copy, on virtax 0.1.20 and again on 0.1.21, the table was there after 5 minutes, and the file to blame after 7.
+**To run it,** one command leads from a clone to the table above. It needs Python 3.11 and a virtax cluster, and [one server](https://docs.virtax.dev/setup/install/one-server) is enough. From a clean copy, on virtax 0.1.20 and again on 0.1.21, the table was there after 5 minutes, and the file to blame after 7. [An uncut recording](https://youtu.be/7TPqQqSDfT4) shows all of it.
 
 ```sh
 git clone https://github.com/swiftbotlabs/blackout && cd blackout
@@ -145,13 +145,21 @@ With 0.1.18 blackout shows [#1903](https://github.com/boxd-sh/virtax/issues/1903
 
 ## What it says about databases
 
-### Consul and the file that it never flushes
+### Consul and its empty node-id
 
-Consul flushes its data, but a file called `node-id` it writes only once, at its first start, and never flushes. If the power goes in the half minute before Linux writes it out, the file is there and empty, and Consul ends itself at each start: `NodeID in /consul/data/node-id is invalid: uuid string is wrong length`. [The same happens](results/consul-plain.txt) on an ordinary virtual machine, without virtax and without blackout. Somebody [reported the empty file in 2017](https://github.com/hashicorp/consul/issues/3489), after a forced restart while Consul was starting, and the report is still open. That a power cut leaves it too, the cause, and [the one line that repairs it](results/consul-node-id.diff) are new. A Consul built with it [came back well in all eight futures](results/consul-mine.json).
+Consul flushes its data, but a file called `node-id` it writes only once, at its first start, and does not flush. If the power goes before Linux has written it out, the file is there and empty, and Consul ends itself at each start: `NodeID in /consul/data/node-id is invalid: uuid string is wrong length`. [The same happens](results/consul-plain.txt) on an ordinary virtual machine, without virtax and without blackout.
+
+None of this is a discovery of ours: see [the report of 2017](https://github.com/hashicorp/consul/issues/3489) with the contributor's answer, [NixOS](https://github.com/NixOS/nixpkgs/pull/222584) and [harmony](https://github.com/pH14/harmony/pull/895) above. That report is still open, and we found no repair of it. So we made one: Consul has a function that flushes a file before it renames it into place, and uses it for its services and tokens. [One changed line](patches/consul-3489-node-id.diff) uses it for `node-id` too. On Consul's main branch (f0d9b47, the newest on 25 December):
+
+| | Without it | With it |
+|---|---|---|
+| [A test](patches/consul-3489-node-id.diff) in which the write is interrupted, as in the report | Fails: an empty `node-id` is left, and the next start refuses it | Passes, and so do the other tests of `node-id` |
+| [`tests/consul_node_id.sh`](tests/consul_node_id.sh), which needs no virtax: what a new server's disk holds when the power goes | [Up to 30 seconds after the first start, 18 of 18 times](results/consul-node-id-cuts.txt), Consul does not start again. After 35 seconds 2 of 3 times, after 40 and 60 seconds never: by then Linux has written the file out | Consul starts again, 27 of 27 times |
+| blackout, 3 seconds after the first writes, 8 futures | [Servers do not start again](results/consul-orig.json) | [All well again](results/consul-mine.json) |
 
 ### Two of three NATS servers are enough
 
-NATS confirms a write once two of its three servers have it, and flushes it later. So it can lose writes even when one server keeps its power, if the two others go down together. This is the saved run, and `blackout show results/nats-default.json` prints it again (it needs `pip install -e .`, but no cluster):
+NATS confirms a write once two of its three servers have it, and flushes it later. So it can lose writes even when one server keeps its power, if the two others go down together. [Jepsen described this kind of loss](https://jepsen.io/analyses/nats-2.12.1) in December 2025. This is the saved run, and `blackout show results/nats-default.json` prints it again (it needs `pip install -e .`, but no cluster):
 
 ```
 nats-default  (3 servers, docker.io/library/nats:2.12.15-alpine)
@@ -173,7 +181,7 @@ The 228 writes were there all the time, on n2. n1 and n3 came back without them,
 
 ### All the runs
 
-Some of these answers are known. That is their use: a tool like this has to find them. NATS says that it [flushes every two minutes](https://docs.nats.io/reference/config/jetstream), and Kafka [recommends to leave flushing to the kernel](https://kafka.apache.org/44/operations/hardware-and-os/#application-vs-os-flush-management) and to rely on the copies. One etcd has its flush turned off on purpose. The client writes about 80 records a second. Bold means that confirmed writes were gone, or that the cluster did not become well again. [A test](tests/test_results.py) checks the numbers against the files.
+Most of these answers are known. That is their use: a tool like this has to find them. NATS says that it [flushes every two minutes](https://docs.nats.io/reference/config/jetstream), and Kafka [recommends to leave flushing to the kernel](https://kafka.apache.org/44/operations/hardware-and-os/#application-vs-os-flush-management) and to rely on the copies. One etcd has its flush turned off on purpose. The client writes about 80 records a second. Bold means that confirmed writes were gone, or that the cluster did not become well again. [A test](tests/test_results.py) checks the numbers against the files.
 
 | What ran | Futures | What the power cuts did | What had to be flushed | |
 |---|---|---|---|---|
@@ -259,4 +267,4 @@ Others have been near this before:
 
 ## Licence
 
-Apache-2.0. The files in [`patches/`](patches) change virtax's own source, so each is under the licence of the files that it changes.
+Apache-2.0. The files in [`patches/`](patches) change the source of virtax, and one that of Consul, so each is under the licence of the files that it changes.

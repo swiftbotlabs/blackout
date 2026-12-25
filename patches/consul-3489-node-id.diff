@@ -1,0 +1,70 @@
+For Consul (BUSL-1.1), whose source this changes. The code is the same in 2.1.1 (294ca169) and on main (f0d9b47,
+7 December 2026). file.WriteAtomic writes a file beside it, flushes that, and renames it into place. Consul uses it for
+its services, checks and tokens already. To try it: git apply consul-3489-node-id.diff && go test ./agent -run NodeID
+
+diff --git a/agent/nodeid.go b/agent/nodeid.go
+index 5aee49c..bda2e30 100644
+--- a/agent/nodeid.go
++++ b/agent/nodeid.go
+@@ -12,6 +12,7 @@ import (
+ 
+ 	"github.com/hashicorp/consul/agent/config"
+ 	"github.com/hashicorp/consul/lib"
++	"github.com/hashicorp/consul/lib/file"
+ 	"github.com/hashicorp/consul/types"
+ 	"github.com/hashicorp/go-hclog"
+ 	"github.com/hashicorp/go-uuid"
+@@ -58,7 +59,7 @@ func newNodeIDFromConfig(config *config.RuntimeConfig, logger hclog.Logger) (typ
+ 	if err := lib.EnsurePath(filename, false); err != nil {
+ 		return "", err
+ 	}
+-	if err := os.WriteFile(filename, []byte(id), 0600); err != nil {
++	if err := file.WriteAtomic(filename, []byte(id)); err != nil {
+ 		return "", fmt.Errorf("failed to write NodeID to disk: %w", err)
+ 	}
+ 	return types.NodeID(id), nil
+diff --git b/agent/nodeid_interrupted_test.go b/agent/nodeid_interrupted_test.go
+new file mode 100644
+index 0000000..f5b86e6
+--- /dev/null
++++ b/agent/nodeid_interrupted_test.go
+@@ -0,0 +1,39 @@
++//go:build linux
++
++package agent
++
++import (
++	"os"
++	"os/signal"
++	"path/filepath"
++	"syscall"
++	"testing"
++
++	"github.com/hashicorp/go-hclog"
++	"github.com/stretchr/testify/require"
++
++	"github.com/hashicorp/consul/agent/config"
++)
++
++// A start that ends while the node ID is being written must not leave a
++// node-id file that no later start accepts. The write is made to fail right
++// after the file was opened, by not letting this process write into files.
++func TestNewNodeIDFromConfig_InterruptedWrite(t *testing.T) {
++	cfg := &config.RuntimeConfig{DataDir: t.TempDir()}
++	logger := hclog.New(nil)
++
++	var before syscall.Rlimit
++	require.NoError(t, syscall.Getrlimit(syscall.RLIMIT_FSIZE, &before))
++	signal.Ignore(syscall.SIGXFSZ)
++	require.NoError(t, syscall.Setrlimit(syscall.RLIMIT_FSIZE, &syscall.Rlimit{Cur: 0, Max: before.Max}))
++	_, failed := newNodeIDFromConfig(cfg, logger)
++	require.NoError(t, syscall.Setrlimit(syscall.RLIMIT_FSIZE, &before))
++	signal.Reset(syscall.SIGXFSZ)
++	require.Error(t, failed)
++
++	_, err := os.Stat(filepath.Join(cfg.DataDir, "node-id"))
++	require.ErrorIs(t, err, os.ErrNotExist)
++	id, err := newNodeIDFromConfig(cfg, logger)
++	require.NoError(t, err)
++	require.NotEmpty(t, id)
++}

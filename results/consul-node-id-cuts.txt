@@ -1,0 +1,106 @@
+Consul's node-id after a power cut, with tests/consul_node_id.sh on 25 December 2026. Consul's main branch, f0d9b47,
+built with Go 1.26.11 without and with the one changed line of patches/consul-3489-node-id.diff. Ubuntu 26.04 in a virtual
+machine, ext4, and Linux's own times: a write is written out when it is 30 s old, looked for every 5 s. No virtax here.
+
+== When does the power have to go? Three tries for each time, all at the same time, each in a network of its own
+   (4 of the 48 did not run at first, because a disk could not be mounted while so many were. They were run again.)
+
+Without the changed line
+  power cut  3 s after the first start: node-id has 0, 0, 0 bytes. Consul starts again 0 of 3 times
+  power cut 10 s after the first start: node-id has 0, 0, 0 bytes. Consul starts again 0 of 3 times
+  power cut 20 s after the first start: node-id has 0, 0, 0 bytes. Consul starts again 0 of 3 times
+  power cut 25 s after the first start: node-id has 0, 0, 0 bytes. Consul starts again 0 of 3 times
+  power cut 30 s after the first start: node-id has 0, 0, 0 bytes. Consul starts again 0 of 3 times
+  power cut 35 s after the first start: node-id has 36, 0, 0 bytes. Consul starts again 1 of 3 times
+  power cut 40 s after the first start: node-id has 36, 36, 36 bytes. Consul starts again 3 of 3 times
+  power cut 60 s after the first start: node-id has 36, 36, 36 bytes. Consul starts again 3 of 3 times
+With it
+  power cut  3 s after the first start: node-id has 36, 36, 36 bytes. Consul starts again 3 of 3 times
+  power cut 10 s after the first start: node-id has 36, 36, 36 bytes. Consul starts again 3 of 3 times
+  power cut 20 s after the first start: node-id has 36, 36, 36 bytes. Consul starts again 3 of 3 times
+  power cut 25 s after the first start: node-id has 36, 36, 36 bytes. Consul starts again 3 of 3 times
+  power cut 30 s after the first start: node-id has 36, 36, 36 bytes. Consul starts again 3 of 3 times
+  power cut 35 s after the first start: node-id has 36, 36, 36 bytes. Consul starts again 3 of 3 times
+  power cut 40 s after the first start: node-id has 36, 36, 36 bytes. Consul starts again 3 of 3 times
+  power cut 60 s after the first start: node-id has 36, 36, 36 bytes. Consul starts again 3 of 3 times
+
+== What it prints, 10 s after the start
+
+=== consul_node_id.sh orig, try 1 2026-12-25T14:38:07Z
+Consul v3.0.0-dev Build Date 1970-01-01T00:00:01Z 
+node-id 10 s after the first start: 36 bytes
+node-id after the power cut:       0 bytes
+Consul does not start again: ==> failed to setup node ID: NodeID in /tmp/tmp.X/disk/data/node-id is invalid: uuid string is wrong length
+exit 1
+
+=== consul_node_id.sh orig, try 2 2026-12-25T14:38:18Z
+Consul v3.0.0-dev Build Date 1970-01-01T00:00:01Z 
+node-id 10 s after the first start: 36 bytes
+node-id after the power cut:       0 bytes
+Consul does not start again: ==> failed to setup node ID: NodeID in /tmp/tmp.X/disk/data/node-id is invalid: uuid string is wrong length
+exit 1
+
+=== consul_node_id.sh orig, try 3 2026-12-25T14:38:29Z
+Consul v3.0.0-dev Build Date 1970-01-01T00:00:01Z 
+node-id 10 s after the first start: 36 bytes
+node-id after the power cut:       0 bytes
+Consul does not start again: ==> failed to setup node ID: NodeID in /tmp/tmp.X/disk/data/node-id is invalid: uuid string is wrong length
+exit 1
+
+=== consul_node_id.sh mine, try 1 2026-12-25T14:38:40Z
+Consul v3.0.0-dev Build Date 1970-01-01T00:00:01Z 
+node-id 10 s after the first start: 36 bytes
+node-id after the power cut:       36 bytes
+Consul starts again, and leads
+exit 0
+
+=== consul_node_id.sh mine, try 2 2026-12-25T14:38:56Z
+Consul v3.0.0-dev Build Date 1970-01-01T00:00:01Z 
+node-id 10 s after the first start: 36 bytes
+node-id after the power cut:       36 bytes
+Consul starts again, and leads
+exit 0
+
+=== consul_node_id.sh mine, try 3 2026-12-25T14:39:17Z
+Consul v3.0.0-dev Build Date 1970-01-01T00:00:01Z 
+node-id 10 s after the first start: 36 bytes
+node-id after the power cut:       36 bytes
+Consul starts again, and leads
+exit 0
+
+== The tests of agent/nodeid.go without the changed line
+
+=== tests orig 2026-12-25T14:37:32Z
+        	Error Trace:	agent/nodeid_interrupted_test.go:35
+        	Error:      	Expected error with "file does not exist" in chain but got nil.
+--- FAIL: TestNewNodeIDFromConfig_InterruptedWrite (0.00s)
+--- PASS: TestNewNodeIDFromConfig (0.00s)
+    --- PASS: TestNewNodeIDFromConfig/a_new_ID_is_generated_when_none_is_specified (0.00s)
+    --- PASS: TestNewNodeIDFromConfig/running_again_should_get_the_NodeID_that_was_persisted_to_disk (0.00s)
+    --- PASS: TestNewNodeIDFromConfig/invalid_NodeID_in_config (0.00s)
+    --- PASS: TestNewNodeIDFromConfig/valid_NodeID_in_config (0.00s)
+    --- PASS: TestNewNodeIDFromConfig/invalid_NodeID_in_file (0.00s)
+    --- PASS: TestNewNodeIDFromConfig/valid_NodeID_in_file (0.00s)
+--- PASS: TestMakeNodeID (0.00s)
+    --- PASS: TestMakeNodeID/Random_ID_when_HostNodeID_is_disabled (0.00s)
+    --- PASS: TestMakeNodeID/host-based_ID_when_HostNodeID_is_enabled (0.00s)
+FAIL
+FAIL	github.com/hashicorp/consul/agent	0.078s
+FAIL
+
+== and with it
+
+=== tests mine 2026-12-25T14:37:58Z
+--- PASS: TestNewNodeIDFromConfig_InterruptedWrite (0.00s)
+--- PASS: TestNewNodeIDFromConfig (0.00s)
+    --- PASS: TestNewNodeIDFromConfig/a_new_ID_is_generated_when_none_is_specified (0.00s)
+    --- PASS: TestNewNodeIDFromConfig/running_again_should_get_the_NodeID_that_was_persisted_to_disk (0.00s)
+    --- PASS: TestNewNodeIDFromConfig/invalid_NodeID_in_config (0.00s)
+    --- PASS: TestNewNodeIDFromConfig/valid_NodeID_in_config (0.00s)
+    --- PASS: TestNewNodeIDFromConfig/invalid_NodeID_in_file (0.00s)
+    --- PASS: TestNewNodeIDFromConfig/valid_NodeID_in_file (0.00s)
+--- PASS: TestMakeNodeID (0.00s)
+    --- PASS: TestMakeNodeID/Random_ID_when_HostNodeID_is_disabled (0.00s)
+    --- PASS: TestMakeNodeID/host-based_ID_when_HostNodeID_is_enabled (0.00s)
+PASS
+ok  	github.com/hashicorp/consul/agent	0.048s
