@@ -40,7 +40,7 @@ Whether the cluster takes changes again after n1 and n3 lost power together is a
 
 ## Real power cuts
 
-[`real-cuts/`](real-cuts) has what [`tests/live_worker.py`](../tests/live_worker.py) wrote for [the table in the README](../README.md#when-a-virtax-worker-fails), on virtax 0.1.19. Both workers are virtual machines with a kernel of their own. The power cut is a hard reset of the worker that its kernel makes at once and writes nothing out for (sysrq b):
+[`real-cuts/`](real-cuts) has what [`tests/live_worker.py`](../tests/live_worker.py) wrote for [the table in the README](../README.md#when-a-virtax-worker-fails), on virtax 0.1.19 and 0.1.21 (the three files that say so). Both workers are virtual machines with a kernel of their own. The power cut is a hard reset of the worker that its kernel makes at once and writes nothing out for (sysrq b):
 
 ```sh
 python tests/live_worker.py cases/etcd-default.toml --servers n2,n3 --worker w1 --rest w0 \
