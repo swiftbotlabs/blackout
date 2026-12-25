@@ -3,10 +3,13 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"net"
 	"os"
 	"path/filepath"
 	"testing"
 	"time"
+
+	"golang.org/x/sys/unix"
 )
 
 func TestOnlyFilesThatChangedAreRead(t *testing.T) {
@@ -83,5 +86,24 @@ func TestAFlushGoesOverFilesThatAreGone(t *testing.T) {
 	}
 	if err := flush([]string{filepath.Join(at, "x")}); err == nil {
 		t.Error("a file is no folder")
+	}
+}
+
+func TestAFlushDoesNotWaitForAPipe(t *testing.T) {
+	root := t.TempDir()
+	pipe, socket := filepath.Join(root, "pipe"), filepath.Join(root, "socket")
+	must(unix.Mkfifo(pipe, 0o600))
+	listens, err := net.Listen("unix", socket)
+	must(err)
+	defer listens.Close()
+	done := make(chan error, 1)
+	go func() { done <- flush([]string{pipe, socket}) }()
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Error(err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Error("it waits for somebody to write into the pipe")
 	}
 }

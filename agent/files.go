@@ -89,13 +89,14 @@ func flush(these []string) error {
 	}
 	for _, name := range these {
 		for _, path := range []string{name, filepath.Dir(name)} { // its folder knows that it is there, or that it was removed
-			f, err := os.Open(path)
-			if errors.Is(err, fs.ErrNotExist) {
+			// The names come from one server. On another there can be a pipe, which would wait here for somebody to write.
+			f, err := os.OpenFile(path, os.O_RDONLY|unix.O_NONBLOCK, 0)
+			if errors.Is(err, fs.ErrNotExist) || errors.Is(err, unix.ENXIO) { // ENXIO: a socket
 				continue
 			} else if err != nil {
 				return err
 			}
-			if err := errors.Join(f.Sync(), f.Close()); err != nil {
+			if err := errors.Join(f.Sync(), f.Close()); err != nil && !errors.Is(err, unix.EINVAL) { // EINVAL: a pipe has no disk
 				return err
 			}
 		}

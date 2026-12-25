@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import os
 import secrets
 import time
 from dataclasses import replace
@@ -37,7 +38,7 @@ async def until_it_writes(lab: Lab, source: Running) -> None:
         await lab.stay_up(source)
         await asyncio.sleep(1)
         now = await state()
-    raise LabError(f"the cluster acknowledges nothing: {now}")
+    raise LabError(f"the cluster acknowledges nothing: {now}"[:600])
 
 
 def held_still(case: Case, leads: str = "", through: str = "") -> list[str]:
@@ -177,6 +178,24 @@ def held_by(file: str, case: Case) -> dict:
     return result
 
 
+def put(text: str, at: Path) -> None:
+    """A new file takes the place of the old one when it is whole and flushed, so a full disk or a power cut leaves one of
+    the two."""
+    if at.is_symlink() or at.exists() and not at.is_file():  # /dev/stdout, for one
+        at.write_text(text)
+        return
+    beside = at.with_name(at.name + ".new")
+    try:
+        with beside.open("w") as new:
+            new.write(text)
+            new.flush()
+            os.fsync(new.fileno())
+        beside.replace(at)
+    except OSError:
+        beside.unlink(missing_ok=True)
+        raise
+
+
 class Run:
     """The moments of one run, and what becomes of their futures. The result is written after each step, so that a run
     which is stopped keeps what it knows."""
@@ -189,7 +208,7 @@ class Run:
 
     def write(self) -> bool:
         try:
-            self.out.write_text(json.dumps(self.done, indent=1) + "\n")
+            put(json.dumps(self.done, indent=1) + "\n", self.out)
         except OSError as error:
             say(f"the result is not written: {error}")
             return False

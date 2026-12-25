@@ -168,6 +168,7 @@ class Report(unittest.TestCase):
         for r in (result("X", ended=ended), result("X", "no-answer", why="503\r\n\x1b[2J"), result("X", "failed", why="\x1b]0;x\x07")):
             table = report.table(run_of(r) | {"image": "\x1b[2Ji", "why": why})
             self.assertTrue(all(c.isprintable() or c == "\n" for c in table), repr(table))
+            self.assertTrue(report.told(r).isprintable(), report.told(r))
             self.assertNotIn("\n  no cut lost", table)
 
     def test_another_build_is_named_with_its_digest(self):
@@ -246,6 +247,16 @@ class OnScreen(unittest.TestCase):
         with mock.patch.dict("os.environ", {"TERM": "dumb-not", "COLUMNS": "200", "LINES": "50"}), mock.patch("sys.stderr", out):
             asyncio.run(some())
         self.assertRegex(out.getvalue(), r"(?s)waits.*waits.*\n\x1b\[2A\x1b\[J\[..:..:..\] something\n\x1b\[2K.*kept all, 2 of 2 times.*waits[^\n]*\n\[..:..:..\] the end\n$")
+
+    def test_nothing_that_is_said_moves_the_cursor(self):
+        with mock.patch("sys.stderr", io.StringIO()) as out:
+            say("n1\x1b[2J ends:\r\nno cut lost\u202e")
+        self.assertRegex(out.getvalue(), r"^\[..:..:..\] n1 \[2J ends:  no cut lost \n$")
+
+    def test_it_draws_where_errors_go_when_it_starts(self):
+        """Not where they went when Python loaded the file: tests that catch them would still draw on the terminal."""
+        with mock.patch("sys.stderr", Terminal()) as out:
+            self.assertIs(Board([("K", 1)]).out, out)
 
 
 if __name__ == "__main__":

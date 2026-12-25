@@ -23,7 +23,7 @@ if importlib.util.find_spec("virtax"):
     from blackout import clean, lab, report
     from blackout.case import load
     from blackout.clean import left, sweep
-    from blackout.run import held_still, run
+    from blackout.run import held_still, put, run
 
 
 class Model:
@@ -287,6 +287,18 @@ class Runs(unittest.TestCase):
         odd["ended"] = 10 ** 400  # it is no number of times that anything ended
         code, result = self.go(model, only="XXX")
         self.assertEqual((code, result["results"][0]["verdict"], self.left(model)), (2, "failed", {}))
+
+    def test_a_database_that_says_megabytes_does_not_fill_the_result(self):
+        model = Model()
+        odd = {"verdict": "no-answer", "why": "x" * 100_000, "copies": {"n1": {"why": "y" * 100_000}}}
+
+        def agent(machine, asked, agent=model.agent):
+            said = agent(machine, asked)
+            return said | odd if asked["do"] == "check" else said
+        model.agent = agent
+        code, result = self.go(model, only="XXX")
+        said = result["results"][0]
+        self.assertEqual((code, said["why"], said["copies"]["n1"]["why"]), (1, "x" * lab.WORDS, "y" * lab.WORDS))
 
     def test_why_a_cut_loses_data_is_found_out(self):
         model = Model(unflushed=5)
@@ -661,6 +673,18 @@ class Runs(unittest.TestCase):
         with self.assertRaises(IsADirectoryError):  # the test's own look at the file, after the run ended well
             self.go(model)
         self.assertEqual((model.run.result(), self.left(model)), (0, {}))
+
+    def test_a_full_disk_does_not_take_the_result_that_was_there(self):
+        at, link = self.at / "out.json", self.at / "link.json"
+        link.symlink_to(at)
+        put("first", at)
+        with mock.patch("os.fsync", side_effect=OSError(28, "No space left on device")), self.assertRaises(OSError):
+            put("second", at)
+        self.assertEqual((at.read_text(), sorted(p.name for p in self.at.iterdir())), ("first", ["link.json", "out.json"]))
+        put("second", at)
+        self.assertEqual(at.read_text(), "second")
+        put("third", link)
+        self.assertEqual((link.is_symlink(), at.read_text()), (True, "third"))
 
     def test_a_fork_starts_on_the_worker_that_froze_it(self):
         for full in "", "w0":

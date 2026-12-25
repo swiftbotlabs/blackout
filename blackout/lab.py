@@ -25,7 +25,7 @@ LONGEST = 10 * 60  # seconds that a step of a run gets
 STARTS = 3 * 60  # seconds in which a machine has to be up; it takes two or three, and others wait for their turn
 SAID = 16 << 20  # bytes that a command may say; what runs in a machine does not decide how much memory is needed here
 NAMES = 200  # of files, in one request: Linux takes 128 KiB in an argument
-WORDS = 8000  # letters that are kept of what a server says
+WORDS = 8000  # letters that are kept of what a server says, or a database when it refuses
 
 
 T = TypeVar("T")
@@ -38,6 +38,11 @@ class LabError(Exception):
 def number(said: Any) -> int:
     """A number that a machine says. One that is too large for any clock or counter ends in an error here, not in a table."""
     return round(float(said))
+
+
+def shortened(said: dict[str, Any]) -> dict[str, Any]:
+    """An answer about the client's records, without the megabytes that a database can refuse with."""
+    return {k: v[:WORDS] if isinstance(v, str) else v for k, v in said.items()}
 
 
 @dataclass
@@ -115,7 +120,8 @@ class Lab:
         line = json.dumps({"to": to, "do": do} | ({} if arg is None else {"arg": arg}))
         for attempt in range(40):
             try:
-                return json.loads(await self.in_time(self.exec(machine, [AGENT, "ctl", line]), LONGEST))
+                said = await self.in_time(self.exec(machine, [AGENT, "ctl", line]), LONGEST)
+                return json.loads(said, object_hook=shortened if to == "load" else None)
             except (virtax.Unavailable, virtax.Conflict):
                 if attempt == 39:
                     raise

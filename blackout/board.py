@@ -25,15 +25,15 @@ class Board:
     """`tries` has the word and the moment of each future that will be run, or of several alike in one row."""
     drawing: Board | None = None  # the one that is on the terminal now
 
-    def __init__(self, tries: list[tuple[str, int]], out=sys.stderr) -> None:
+    def __init__(self, tries: list[tuple[str, int]], out=None) -> None:
         self.tries = tries
         several = {moment for _, moment in tries} != {1}
         names = [f"{word}  {report.servers(word)}" + (f", moment {moment}" if several else "") for word, moment in tries]
         self.names = [f"{name:<{max(map(len, names))}}" for name in names]
         self.rows = [("", "waits for its turn")] * len(tries)
         self.began: dict[int, float] = {}
-        self.out, self.drawn = out, 0
-        self.live = out.isatty() and os.environ.get("TERM") != "dumb" and len(tries) < shutil.get_terminal_size().lines
+        self.out, self.drawn = out or sys.stderr, 0
+        self.live = self.out.isatty() and os.environ.get("TERM") != "dumb" and len(tries) < shutil.get_terminal_size().lines
         self.colour = self.live and not os.environ.get("NO_COLOR")
 
     def now(self, row: int, doing: str) -> None:

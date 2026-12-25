@@ -182,6 +182,8 @@ They need Python 3.11 or later and Go 1.26 or later. `build.sh` also runs all te
 
 It exits with 0 when every future is well, 1 when something was lost or did not recover, and 2 when it could not judge every future or a frozen moment was not one instant. A stopped run removes what it made. After a crash, `blackout clean` lists what runs left in the cluster and asks before it removes it.
 
+The result file says more than the table: for a future that went wrong the last 8,000 letters of each server's log, and always the paths of the files that a case adds. Look through it before you share it. With a plain address in `VIRTAX_API` the SDK sends the key unencrypted, so over the internet use `https://` and a name, or a tunnel.
+
 ### Your own cluster
 
 Copy a file from [`cases/`](cases). It names an image, a command and the configuration files, and it can copy files from its own folder into the servers. Read a case from somebody else before you run it: it decides what runs in your cluster. If the database speaks HTTP, the case says how to write and read, and no code is needed:
