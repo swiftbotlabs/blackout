@@ -33,7 +33,7 @@ LISTEN = f"""printf '%s\\n' '#!/bin/sh' 'while read -r l; do read -r at _ < /pro
 exec nc -ll -p {PORT} -e /hear"""
 # The first line after each boot says how far the disk goes; then one number after another, each told once it is flushed.
 RECORD = f"""touch /log; n=$(tail -n 1 /log); n=${{n:-0}}
-until {{ echo "boot $n"; while :; do n=$((n+1)); echo $n >> /log; sync -d /log; echo $n; done; }} | nc "$1" {PORT}; do sleep 1; done"""
+until {{ echo "boot $n"; while :; do n=$((n+1)); echo $n >> /log && sync -d /log && echo $n; done; }} | nc "$1" {PORT}; do sleep 1; done"""
 
 
 async def recorder(lab: Lab, v: virtax.AsyncClient, worker: str, rest: str) -> virtax.Placed:

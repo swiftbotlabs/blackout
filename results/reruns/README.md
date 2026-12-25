@@ -1,6 +1,6 @@
 # Our reports once more, on virtax 0.1.21
 
-What the steps of [our seven reports](../../README.md#what-it-found-in-virtax) printed on 25 December 2026 on virtax 0.1.21 (build 8c7846ee18fee6db). The clusters were new: one with a single server, and one with two workers. All hosts are virtual machines with Ubuntu 26.04, and times are in UTC. Six of the seven faults are gone. **#1992 is not.**
+What the steps of [our seven reports](../../README.md#what-it-found-in-virtax) printed on 25 December 2026 on virtax 0.1.21 (build 8c7846ee18fee6db). The clusters were new: one with a single server, and one with two workers. All hosts are virtual machines with Ubuntu 26.04, and times are in UTC. Five of the seven faults are gone. **#1992 is not.** Of #2009 the large loss has not come back, but the last write that was flushed before a power cut can be missing, as in the third etcd run below, and a fourth run [lost a confirmed write](../../README.md#when-a-virtax-worker-fails).
 
 ## [#2009](https://github.com/boxd-sh/virtax/issues/2009)
 
