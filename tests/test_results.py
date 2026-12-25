@@ -91,6 +91,11 @@ class Results(unittest.TestCase):
         shown = README.split("```")[1].splitlines()[2:]
         self.assertEqual(report.table(report.read(str(HERE / "results/nats-one-moment.json"))).splitlines(), shown)
 
+    def test_the_run_with_two_of_three_nats_servers_is_what_the_tool_prints(self):
+        shown = README[README.index("### Two of three NATS servers"):].split("```")[1].strip("\n").splitlines()
+        self.assertEqual(report.table(report.read(str(HERE / "results/nats-default.json"))).splitlines()[:len(shown)], shown)
+        self.assertGreater(len(shown), 10)
+
     def test_no_result_is_left_out(self):
         told, _, commands = MORE.partition("## The command behind each file")
         there = {file.name for file in (HERE / "results").glob("*.json")}

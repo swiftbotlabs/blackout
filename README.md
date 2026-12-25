@@ -4,6 +4,10 @@
 
 blackout stops a running database cluster, and the client that writes to it, at one instant. From that same instant it runs every combination of servers losing power, on real machines with the real database, and asks each time whether every write that had been confirmed is still there. When some are gone, it finds out which file had not been flushed. It is built on [virtax](https://github.com/boxd-sh/virtax), whose points keep a machine's memory and its disk.
 
+**A finding of its own: why a Consul server may never start again after a power cut.** If a new server of Consul 2.1.1 loses its power in about the first half minute, before Linux has written a certain file out, it ends itself at every start from then on. When that happens to two of three, the cluster does not answer any more. Somebody [reported the empty file behind it in 2017](https://github.com/hashicorp/consul/issues/3489), and that report is still open. blackout names the file that was not flushed, `node-id`. The cause is that Consul writes it once and never flushes it, and [one changed line](results/consul-node-id.diff) repairs that: with it, all three servers [came back in all eight futures](results/consul-mine.json). [More on it below](#consul-and-the-file-that-it-never-flushes).
+
+This is what a run looks like, with NATS as it comes:
+
 ```console
 $ blackout run cases/nats-default.toml
 nats-default  (3 servers, docker.io/library/nats:2.12.15-alpine)
@@ -29,7 +33,7 @@ nats-default  (3 servers, docker.io/library/nats:2.12.15-alpine)
     /data/jetstream/$SYS/_js_/S-R3F-hx0JKPCu/msgs/1.blk
 ```
 
-K keeps running, X loses power. All eight lines start from the same frozen moment of the same running cluster. Then blackout cut the power at that instant again and again, each time with other files flushed first. The one that matters is the Raft log of the stream. ([Everything this run recorded](results/nats-one-moment.json), and [the film of it](https://youtu.be/ARB2GOJSwJQ).)
+K keeps running, X loses power. All eight lines start from the same frozen moment of the same running cluster. Then blackout cut the power at that instant again and again, each time with other files flushed first. The one that matters is the Raft log of the stream. ([Everything this run recorded](results/nats-one-moment.json), and [the film of it](https://youtu.be/cxb4_Zj0Nl4), 2:54 long.)
 
 **What it found in virtax 0.1.19:** seven faults, each reported with the steps to repeat it. Virtax has since released repairs for all seven, and we ran our own steps again on 0.1.21, of 25 December: six are repaired. The heaviest, #2009, was that a worker that came back from a power loss trusted its own half-written disks more than the pool, and an etcd cluster on it [lost 497 confirmed writes](#when-a-virtax-worker-fails). On 0.1.21 a worker gives back everything that the pool has. What a machine flushed in the last milliseconds may not have got there yet, which is [a limit that virtax documents](https://docs.virtax.dev/internals/storage), and it can still cost a confirmed write: etcd [lost one](#when-a-virtax-worker-fails) in one of nine such power cuts. The one that is not repaired is #1992: [a forced stop still hangs](https://github.com/boxd-sh/virtax/issues/1992#issuecomment-8055738557), 6 of 6 times, and [a small change of ours](patches) ends it. Here are [all seven](#what-it-found-in-virtax), and [our repairs](patches).
 
@@ -141,6 +145,34 @@ With 0.1.18 blackout shows [#1903](https://github.com/boxd-sh/virtax/issues/1903
 
 ## What it says about databases
 
+### Consul and the file that it never flushes
+
+Consul flushes its data, but a file called `node-id` it writes only once, at its first start, and never flushes. If the power goes in the half minute before Linux writes it out, the file is there and empty, and Consul ends itself at each start: `NodeID in /consul/data/node-id is invalid: uuid string is wrong length`. [The same happens](results/consul-plain.txt) on an ordinary virtual machine, without virtax and without blackout. Somebody [reported the empty file in 2017](https://github.com/hashicorp/consul/issues/3489), and the report is still open. The cause and [the one line that repairs it](results/consul-node-id.diff) are new. A Consul built with it [came back well in all eight futures](results/consul-mine.json).
+
+### Two of three NATS servers are enough
+
+NATS confirms a write once two of its three servers have it, and flushes it later. So it can lose writes even when one server keeps its power, if the two others go down together. This is the saved run, and `blackout show results/nats-default.json` prints it again (it needs `pip install -e .`, but no cluster):
+
+```
+nats-default  (3 servers, docker.io/library/nats:2.12.15-alpine)
+  frozen after 4912, 5612 and 6278 acknowledged writes, at 3 moments of one run
+  KKK  no power cut                kept all, 3 of 3 times
+  XKK  power cut at n1             kept all, 3 of 3 times
+  KXK  power cut at n2             kept all, 3 of 3 times
+  KKX  power cut at n3             kept all, 3 of 3 times
+  XXK  power cut at n1 and n2      kept all, 3 of 3 times
+  XKX  power cut at n1 and n3      1 of 3 times LOST 228 of 5612 acknowledged writes, back to 2.8 s before the cut; n2 never comes to agree: it lacks 1 and holds 228 that the cluster does not
+  KXX  power cut at n2 and n3      kept all, 3 of 3 times
+  XXX  power cut at n1, n2 and n3  3 of 3 times LOST 2256 of 4912 acknowledged writes, back to 28.2 s before the cut
+  each of 3 moments is one instant: in 36 directions between machines, all that had been received had been sent
+  servers that kept running were held still until all were awake, for at most 4.2 s, and had had at most 1294 ms of processor time before that
+  smallest cuts that lose data: n1 and n3
+```
+
+The 228 writes were there all the time, on n2. n1 and n3 came back without them, elected a leader and went on. That happened at one of the three moments, because it depends on which server lags behind a little. To see it nearly every time, cut one server off for a while first, as a slow link does: `blackout run cases/nats-one-behind.toml --moments 2 --between 7 --times 3 --parallel 4` [lost 232 to 816 writes](results/nats-one-behind.json) when n1 and n2 went down, 6 of 6 times.
+
+### All the runs
+
 Some of these answers are known. That is their use: a tool like this has to find them. NATS says that it [flushes every two minutes](https://docs.nats.io/reference/config/jetstream), and Kafka [recommends to leave flushing to the kernel](https://kafka.apache.org/44/operations/hardware-and-os/#application-vs-os-flush-management) and to rely on the copies. One etcd has its flush turned off on purpose. The client writes about 80 records a second. Bold means that confirmed writes were gone, or that the cluster did not become well again. [A test](tests/test_results.py) checks the numbers against the files.
 
 | What ran | Futures | What the power cuts did | What had to be flushed | |
@@ -152,11 +184,7 @@ Some of these answers are known. That is their use: a tool like this has to find
 | etcd 3.6.6 with `--unsafe-no-fsync` | 8 at one moment, 3 times each | **A server that loses power is broken every time: it ends itself at each start. When n1 and n3, or all three, lose power, the cluster does not answer any more** | Its write-ahead log, `member/wal/0000000000000000-0000000000000000.wal` | [file](results/etcd-no-fsync.json) |
 | Consul 2.1.1, frozen 3 seconds after its first writes | 8 at one moment | **A server that loses power does not start again. When two or three lose power, the cluster does not answer any more** | `node-id` | [file](results/consul-first-seconds.json) |
 
-The second row is the surest way to see a loss while one server keeps running: `blackout run cases/nats-one-behind.toml --moments 2 --between 7 --times 3 --parallel 4`.
-
 [Nothing was lost](results/README.md#more-runs-of-the-databases) by etcd 3.6.6, rqlite 10.10.2, SurrealDB 4.1.5 and NATS with `sync_interval: always`, although Linux wrote nothing out by itself in these runs (`--no-writeback`), nor by Kafka with a flush after every message.
-
-Consul flushes its data, but a file called `node-id` it writes only once, at its first start, and never flushes. If the power goes in the half minute before Linux writes it out, the file is there and empty, and Consul ends itself at each start: `NodeID in /consul/data/node-id is invalid: uuid string is wrong length`. [The same happens](results/consul-plain.txt) on an ordinary virtual machine, without virtax and without blackout. Somebody [reported the empty file in 2017](https://github.com/hashicorp/consul/issues/3489), and the report is still open. The cause and [the one line that repairs it](results/consul-node-id.diff) are new. A Consul built with it [came back well in all eight futures](results/consul-mine.json).
 
 ## How to run it
 
