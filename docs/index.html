@@ -54,7 +54,7 @@
 
   <section id="worker">
     <h3>When a whole virtax worker loses its power</h3>
-    <p>This is <a href="https://github.com/boxd-sh/virtax/issues/2009">#2009</a>, the heaviest of the seven faults that we reported in virtax. Two of three etcd servers ran on a worker that was reset while they were taking writes. etcd flushes every write, so none may be gone. Each number is one recorded run: how many confirmed writes were lost.</p>
+    <p>This is <a href="https://github.com/boxd-sh/virtax/issues/2009">#2009</a>, the heaviest of the seven faults that we reported in virtax. Two of three etcd servers ran on a worker that was reset while they were taking writes. etcd flushes every write, so none should be gone. Each number is one recorded run: how many confirmed writes were lost. <a href="https://github.com/swiftbotlabs/blackout/blob/main/results/real-cuts/etcd-n2-alone.json">One more run</a>, with a single server on the worker, lost nothing.</p>
     <div id="workers"><!--workers--><table><tr><th></th><th>confirmed writes lost, run by run</th></tr>
 <tr><th>virtax 0.1.19</th><td>497 of 2,612, 343 of 2,600</td></tr>
 <tr><th>0.1.19 with our own repair</th><td>0 of 2,586, 0 of 2,617</td></tr>
@@ -62,14 +62,14 @@
 <tr><th>virtax 0.1.22</th><td>0 of 2,884, 0 of 2,654, 0 of 2,783, 0 of 2,813, 0 of 2,884, 0 of 2,814, 0 of 2,841, 0 of 2,766, 0 of 2,822</td></tr>
 <tr><th>virtax 0.1.23</th><td>0 of 2,843, 0 of 2,773, 0 of 2,657, 0 of 2,902, 0 of 2,825, 0 of 2,841, 0 of 2,862, 0 of 2,819, 0 of 2,863</td></tr></table><!--/workers--></div>
     <div class="result" id="wresult" hidden><p class="tag"><b>Recorded run</b> <span id="wwhen"></span></p><div aria-live="polite" aria-atomic="true"><h2 id="wsaid"></h2><p id="wmore"></p></div><p class="record"><a id="wraw">The raw record of this run</a></p></div>
-    <p>From 0.1.21 on, virtax has a repair of its own. What is left is <a href="https://docs.virtax.dev/internals/storage">a limit that it documents</a>: a worker can lose the last moment before the cut, which it had not pushed to the pool yet. That is the 1 on 0.1.21, and it can happen on the later two as well.</p>
+    <p>From 0.1.21 on, virtax has a repair of its own. What is left is <a href="https://docs.virtax.dev/internals/storage">a limit that it documents</a>: a worker can lose the last moment before the cut, which it had not pushed to the pool yet. The 1 on 0.1.21 fits that, and it can happen on the later two as well.</p>
   </section>
 
   <section class="how">
     <h3>What you are looking at</h3>
     <p><b>Two futures for each server.</b> A virtax point keeps a machine's memory and its disk from one instant. A server that keeps its power goes on from both. One that loses it boots again as a new machine, from a copy of that disk alone.</p>
     <p><b>One instant for all.</b> <span id="instant">Every machine is paused before any is captured, and every packet between them has a number. So blackout can check that all that had been received had also been sent.</span></p>
-    <p><b>Why two versions of virtax?</b> We found the seven faults in 0.1.19. The NATS run at the top was made on 0.1.20. Its losses are those of NATS, and the seven faults have no part in them.</p>
+    <p><b>Why other versions of virtax?</b> We found the seven faults in 0.1.19. The NATS run at the top was made on 0.1.20, which still had three of them. They have no part in its losses: with one file of NATS flushed first nothing was lost, and NATS loses writes in the same way on <a href="https://github.com/swiftbotlabs/blackout/blob/main/results/reruns/quickstart-0.1.22.txt">0.1.22</a> and <a href="https://github.com/swiftbotlabs/blackout/blob/main/results/reruns/quickstart-0.1.23.txt">0.1.23</a>.</p>
     <p><b>Is this a new fault in NATS?</b> No, it is how NATS works as it comes: it confirms a write once two of its three servers have it, and by default flushes it to the disk later. <a href="https://jepsen.io/analyses/nats-2.12.1">Jepsen described this kind of loss</a> before us. It is here because it shows what blackout does. <a href="https://github.com/swiftbotlabs/blackout#readme">What it found in virtax itself, and two new faults in other databases</a>, are in the README.</p>
     <p><b>See it run.</b> <a href="https://youtu.be/cxb4_Zj0Nl4">The film</a> takes 2:54. <a href="https://youtu.be/7TPqQqSDfT4">An extra, uncut recording</a> goes from a clean copy of the code to such a table, on one server, in 7:22.</p>
   </section>

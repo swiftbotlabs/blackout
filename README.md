@@ -2,7 +2,7 @@
 
 **Freeze a database cluster once, then cut the power in every possible way.**
 
-**[Cut the power yourself](https://swiftbotlabs.github.io/blackout/)**, in the browser, with nothing to install: choose which of three frozen servers lose their power, and see what that recorded run lost. There is a real run behind each of the 24 choices. Below them it has the 31 times that we took the power from a whole virtax worker, and what each cost etcd.
+**[Cut the power yourself](https://swiftbotlabs.github.io/blackout/)**, in the browser, with nothing to install: choose which of three frozen servers lose their power, and see what that recorded run lost. There is a real run behind each of the 24 choices. Below them are 31 recorded power cuts of a whole virtax worker with two of three etcd servers on it, and what each cost etcd.
 
 blackout stops a running database cluster, and the client that writes to it, at one instant. From that same instant it runs every combination of servers losing power, with the real database, each server in a virtual machine of its own, and asks each time whether every write that had been confirmed is still there. When some are gone, it finds out which file had not been flushed. It is built on [virtax](https://github.com/boxd-sh/virtax), whose points keep a machine's memory and its disk.
 
@@ -14,13 +14,14 @@ blackout stops a running database cluster, and the client that writes to it, at 
 
 | Fault | Released as repaired in | Our own steps on 0.1.23 |
 |---|---|---|
-| [#1982](https://github.com/boxd-sh/virtax/issues/1982), [#1991](https://github.com/boxd-sh/virtax/issues/1991), [#1998](https://github.com/boxd-sh/virtax/issues/1998), [#2004](https://github.com/boxd-sh/virtax/issues/2004) | 0.1.20 | gone |
+| [#1982](https://github.com/boxd-sh/virtax/issues/1982) | 0.1.20, its second point in 0.1.21 | gone |
+| [#1991](https://github.com/boxd-sh/virtax/issues/1991), [#1998](https://github.com/boxd-sh/virtax/issues/1998), [#2004](https://github.com/boxd-sh/virtax/issues/2004) | 0.1.20 | gone |
 | [#2009](https://github.com/boxd-sh/virtax/issues/2009), [#2017](https://github.com/boxd-sh/virtax/issues/2017) | 0.1.21 | gone |
 | [#1992](https://github.com/boxd-sh/virtax/issues/1992) | 0.1.20 | the forced stop still hangs |
 
 [All seven, and what became of each](#what-it-found-in-virtax). [Our repairs](patches).
 
-**In databases:** most of the losses that blackout shows below were known, which is how we checked it. Beside them we found two faults whose causes were in no report that we could find. We reported both on 27 December, each with a repair. For the first, immudb approved a repair the same day. For the second, nobody had answered by then:
+**In databases:** most of the losses that blackout shows below were known, which is how we checked it. Beside them we found two faults whose causes were in no report that we could find. We reported both on 27 December, each with a repair. For the first, immudb's reviewer approved another contributor's repair the same day. For the second, nobody had answered by then:
 
 - **[immudb 1.12.5](#immudb-does-not-start-again):** a server that loses its power in the first half minute of its life does not start again. We suspected it from the code and showed it on plain virtual machines. Then blackout met it in every power cut on five new servers, frozen 3 seconds after their first writes, and named the one file that had not been flushed. [The report](https://github.com/codenotary/immudb/issues/2190). Another contributor wrote [a repair for it](https://github.com/codenotary/immudb/pull/2191), which is not our patch. On 27 December immudb's reviewer tested and approved it: "We will merge it", once its commit is signed.
 - **[Dgraph 25.5.2](#dgraph-does-not-start-again)** with the option that is there to survive a power loss: when the power goes soon after a snapshot, and nothing had been written for a minute before it, the server does not start again. blackout has no part in this one: we found it in the same reading of the code, and showed it on whole machines. [The report](https://github.com/dgraph-io/dgraph/issues/9932).
@@ -56,7 +57,7 @@ nats-default  (3 servers, docker.io/library/nats:2.12.15-alpine)
 
 K keeps running, X loses power. All eight lines start from the same frozen moment of the same running cluster. Then blackout cut the power at that instant again and again, each time with other files flushed first. The one that matters is the Raft log of the stream. ([Everything this run recorded](results/nats-one-moment.json), and [the film of it](https://youtu.be/cxb4_Zj0Nl4), 2:54 long.)
 
-The page shows another run, of the evening before, which is also the first NATS row in the tables further down. Each run has a cluster of its own and is frozen at other moments, so it loses other writes. Both ran on virtax 0.1.20, and the losses are those of NATS. The faults that we found in virtax 0.1.19 have no part in them:
+The page shows another run, of the evening before, which is also the first NATS row in the tables further down. Each run has a cluster of its own and is frozen at other moments, so it loses other writes. Both ran on virtax 0.1.20, and the losses are those of NATS: with one file of NATS flushed first nothing was lost, and it loses writes in the same way on [0.1.22](results/reruns/quickstart-0.1.22.txt) and [0.1.23](results/reruns/quickstart-0.1.23.txt):
 
 | What ran | Futures | What the power cuts did | |
 |---|---|---|---|
