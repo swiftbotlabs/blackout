@@ -71,10 +71,11 @@ class Verdict(unittest.TestCase):
                 self.assertRegex(said, "(?m)^  NO ")
 
     def test_without_the_word_it_changes_nothing(self):
+        there = (HERE / "throwaway-results").exists(), (HERE / ".cluster").exists()  # they are, when run.sh itself runs these tests
         done = subprocess.run([str(HERE / "throwaway/run.sh")], capture_output=True, text=True, timeout=20)
         self.assertEqual(done.returncode, 2)
         self.assertIn("a server that you throw away afterwards", done.stdout)
-        self.assertFalse((HERE / "throwaway-results").exists())
+        self.assertEqual(((HERE / "throwaway-results").exists(), (HERE / ".cluster").exists()), there)
 
     def test_what_it_installs_is_pinned(self):
         text = (HERE / "throwaway/cluster.sh").read_text()
