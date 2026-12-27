@@ -15,16 +15,20 @@ set -euo pipefail; cd "$(dirname "$0")/.."
 [ "${1:-}" = --throwaway ] || { sed -n '2,/^set /p' "$0" | sed '$d; s/^# \{0,1\}//'; exit 2; }
 [ "$(id -u)" != 0 ] && sudo -n true || { echo "run this as a user with sudo that asks for no password, not as root"; exit 2; }
 out=$PWD/throwaway-results; [ ! -e "$out" ] || { echo "$out is there already: move it away first"; exit 2; }
-mkdir "$out"; started=$SECONDS
+mkdir "$out"; started=$SECONDS; cpu=($(head -n 1 /proc/stat))
+taken_away() { # what a virtual server had to go without, because its host was busy with others
+    local now; now=($(head -n 1 /proc/stat)); local stolen=$((now[8] - cpu[8])) used=0 i
+    for i in 1 2 3 6 7; do used=$((used + now[i] - cpu[i])); done
+    echo "This server's own host kept $((100 * stolen / (stolen + used + 1)))% of the processor time that it asked for. When that is much, the database can answer too late, and the run fails for that reason alone."
+}
 step() { # NAME COMMAND...: what it prints goes to the screen and into a file; the first step that fails ends everything
     local name=$1; shift; echo; echo "#### $name, $(((SECONDS - started) / 60)) minutes after the start"
     if ! "$@" 2>&1 | tee "$out/$name.txt"; then
         { free -m; df -h /; sudo dmesg | tail -n 200; sudo journalctl -b --no-pager | grep -i virtax | tail -n 1000; } > "$out/what-the-system-said.txt" 2>&1 || true
-        echo; echo "FAILED at $name after $(((SECONDS - started) / 60)) minutes. What was seen is in $out"; exit 1
+        echo; taken_away; echo "FAILED at $name after $(((SECONDS - started) / 60)) minutes. What was seen is in $out"; exit 1
     fi
 }
-memory=$(awk '/^MemTotal/{print int($2 / 1024)}' /proc/meminfo)
-at_once=8; [ "$memory" -ge 12000 ] || at_once=3                # how many of the eight futures run at the same time
+at_once=3  # of the eight futures. More would be faster on a big server, but this is what we tried
 export PIP_CONSTRAINT=$PWD/throwaway/constraints.txt PIP_DISABLE_PIP_VERSION_CHECK=1
 
 step 1-cluster throwaway/cluster.sh "$PWD/.cluster/env"
@@ -34,4 +38,4 @@ step 2-as-it-comes ./quickstart.sh --parallel "$at_once"
 step 3-flushing-each-write blackout run cases/nats-sync-always.toml --parallel "$at_once" --out always.json
 mv quickstart.json always.json "$out"
 step 4-verdict python throwaway/check.py "$out/quickstart.json" "$out/always.json"
-echo; echo "All of it took $(((SECONDS - started) / 60)) minutes. The logs and the raw results are in $out"
+echo; taken_away; echo "All of it took $(((SECONDS - started) / 60)) minutes. The logs and the raw results are in $out"
