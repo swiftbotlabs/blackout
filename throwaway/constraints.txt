@@ -1,0 +1,5 @@
+# What pip may install for throwaway/run.sh
+virtax==0.1.23
+grpcio==1.86.1
+protobuf==7.37.1
+typing_extensions==4.16.0
