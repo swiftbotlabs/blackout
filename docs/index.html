@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>blackout: cut the power yourself</title>
+<meta name="description" content="Three database servers, frozen at one instant. Choose which of them lose their power, and see what the recorded run lost.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0e0d0b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e0d0b'/%3E%3Crect x='4' y='8' width='7' height='16' rx='2' fill='%23ffcf4d'/%3E%3Crect x='12.5' y='8' width='7' height='16' rx='2' fill='%233a352c'/%3E%3Crect x='21' y='8' width='7' height='16' rx='2' fill='%23ffcf4d'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<header>
+  <a class="name" href="https://github.com/swiftbotlabs/blackout">blackout</a>
+  <nav><a href="https://github.com/swiftbotlabs/blackout">Code</a><a href="https://youtu.be/cxb4_Zj0Nl4">Film, 2:54</a></nav>
+</header>
+<main>
+  <h1>Cut the power yourself</h1>
+  <p class="lead">Three NATS servers, frozen at one instant while a client was writing. Tap the ones that lose their power, and see which confirmed writes are gone.</p>
+
+  <noscript><p class="lead">This page needs JavaScript for the choice. Here is what all 24 recorded runs lost:</p></noscript>
+
+  <section id="try" hidden aria-label="Choose a power cut">
+    <div class="choose">
+      <div id="servers"></div>
+      <div class="moments"><span id="ml">Frozen after this many confirmed writes</span><div id="moments" role="group" aria-labelledby="ml"></div></div>
+    </div>
+    <div class="result" id="result">
+      <p class="tag"><b>Recorded run</b> <span id="when"></span> Nothing runs while you click.</p>
+      <div aria-live="polite" aria-atomic="true"><h2 id="said"></h2><p id="more"></p></div>
+      <canvas id="dots" role="img"></canvas>
+      <p class="key">Each dot is a confirmed write, the oldest first.<span class="lostkey"><i></i>Gone</span></p>
+      <div id="why" hidden><p id="whysaid"></p><ul id="unflushed"></ul><div id="flush" role="group" aria-label="What is flushed before the power goes"></div></div>
+      <p class="record"><a id="raw">The raw record of this run</a><button id="show" type="button" aria-expanded="false" aria-controls="json">Show it here</button></p>
+      <pre id="json" hidden tabindex="0"></pre>
+    </div>
+  </section>
+
+  <section>
+    <h3>All 24 runs at a glance</h3>
+    <div class="scroll" id="all"><!--table--><table><tr><th></th><th>moment 1</th><th>moment 2</th><th>moment 3</th></tr>
+<tr><th>no power cut</th><td>kept all 4,912</td><td>kept all 5,612</td><td>kept all 6,278</td></tr>
+<tr><th>power cut at n1</th><td>kept all 4,912</td><td>kept all 5,612</td><td>kept all 6,278</td></tr>
+<tr><th>power cut at n2</th><td>kept all 4,912</td><td>kept all 5,612</td><td>kept all 6,278</td></tr>
+<tr><th>power cut at n3</th><td>kept all 4,912</td><td>kept all 5,612</td><td>kept all 6,278</td></tr>
+<tr><th>power cut at n1 and n2</th><td>kept all 4,912</td><td>kept all 5,612</td><td>kept all 6,278</td></tr>
+<tr><th>power cut at n1 and n3</th><td>kept all 4,912</td><td>lost 228 of 5,612</td><td>kept all 6,278</td></tr>
+<tr><th>power cut at n2 and n3</th><td>kept all 4,912</td><td>kept all 5,612</td><td>kept all 6,278</td></tr>
+<tr><th>power cut at n1, n2 and n3</th><td>lost 2,256 of 4,912</td><td>lost 228 of 5,612</td><td>lost 1,315 of 6,278</td></tr></table><!--/table--></div>
+  </section>
+
+  <section class="how">
+    <h3>What you are looking at</h3>
+    <p><b>Two futures for each server.</b> A virtax point keeps a machine's memory and its disk from one instant. A server that keeps its power goes on from both. One that loses it boots again as a new machine, from a copy of that disk alone.</p>
+    <p><b>One instant for all.</b> <span id="instant"></span></p>
+    <p><b>Is this a new fault in NATS?</b> No, it is how NATS works as it comes: it confirms a write once two of its three servers have it, and by default flushes it to the disk later. <a href="https://jepsen.io/analyses/nats-2.12.1">Jepsen described this kind of loss</a> before us. It is here because it shows what blackout does. <a href="https://github.com/swiftbotlabs/blackout#readme">What it found in virtax itself, and in two other databases</a>, is in the README.</p>
+    <p><b>See it run.</b> <a href="https://youtu.be/cxb4_Zj0Nl4">The film</a> takes 2:54. <a href="https://youtu.be/7TPqQqSDfT4">An uncut recording</a> goes from a clean copy of the code to such a table, on one server, in 7:22.</p>
+  </section>
+</main>
+<footer>
+  <p>Built for the virtax holiday hackathon by Swift Bot Labs. This page is made from <a href="https://github.com/swiftbotlabs/blackout/blob/main/results/nats-default.json">one results file</a>, and <a href="https://github.com/swiftbotlabs/blackout/blob/main/tests/test_page.py">a test</a> compares it with what the tool prints.</p>
+</footer>
+<script src="runs.js"></script>
+<script src="page.js"></script>
+</body>
+</html>

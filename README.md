@@ -2,6 +2,8 @@
 
 **Freeze a database cluster once, then cut the power in every possible way.**
 
+**[Cut the power yourself](https://swiftbotlabs.github.io/blackout/)**, in the browser, with nothing to install: choose which of three frozen servers lose their power, and see what that recorded run lost. There is a real run behind each of the 24 choices.
+
 blackout stops a running database cluster, and the client that writes to it, at one instant. From that same instant it runs every combination of servers losing power, with the real database, each server in a virtual machine of its own, and asks each time whether every write that had been confirmed is still there. When some are gone, it finds out which file had not been flushed. It is built on [virtax](https://github.com/boxd-sh/virtax), whose points keep a machine's memory and its disk.
 
 **What it found in virtax 0.1.19:** seven faults, each reported with the steps to repeat it, five of them with a repair and its test. Virtax has shipped fixes for all seven. We ran all the steps again on 0.1.22, and on 27 December on 0.1.23, before GitHub had a release of it. Both show the same:
@@ -47,6 +49,13 @@ nats-default  (3 servers, docker.io/library/nats:2.12.15-alpine)
 ```
 
 K keeps running, X loses power. All eight lines start from the same frozen moment of the same running cluster. Then blackout cut the power at that instant again and again, each time with other files flushed first. The one that matters is the Raft log of the stream. ([Everything this run recorded](results/nats-one-moment.json), and [the film of it](https://youtu.be/cxb4_Zj0Nl4), 2:54 long.)
+
+The page shows another run, of the evening before, and so do the numbers of NATS further down. Each run has a cluster of its own and is frozen at other moments, so it loses other writes:
+
+| What ran | Futures | What the power cuts did | |
+|---|---|---|---|
+| NATS 2.12.15, 24 December: the page | 8 at each of 3 moments | **All three servers at once: 2,256 of 4,912, 228 of 5,612 and 1,315 of 6,278 writes gone. n1 and n3, at the second moment: the same 228 gone.** | [file](results/nats-default.json) |
+| NATS 2.12.15, 25 December: above, and the film | 8 at one moment | **All three servers at once: 2,148 of 4,864 writes gone.** | [file](results/nats-one-moment.json) |
 
 **Look at it without a cluster.** This took [11 seconds](results/look-without-cluster.txt) from a clean copy, and needs Python 3.11. The first command prints a saved run as the tool printed it, with every future and the file to blame. The second runs our Python tests, in which [whole runs](tests/test_run.py) go against a model of virtax:
 
