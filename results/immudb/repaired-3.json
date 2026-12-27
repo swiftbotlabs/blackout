@@ -1,0 +1,201 @@
+{
+ "run": "immudb-first-seconds-1227-020359-69cc",
+ "case": "immudb-first-seconds",
+ "image": "docker.io/codenotary/immudb:1.12.5",
+ "servers": 1,
+ "at": "2026-12-27T02:03:59Z",
+ "virtax": {
+  "build": "4340e19acf016aa9",
+  "sdk": "0.1.22"
+ },
+ "behind": [],
+ "added": {
+  "/usr/sbin/immudb": {
+   "file": "immudb-fixed",
+   "sha256": "bffffc54a1d637e2956af9bc575beae985be35c57319566be379c557d76fbf08"
+  }
+ },
+ "careless_ms": null,
+ "disks_back_seconds": null,
+ "no_writeback": false,
+ "added_after_a_cut": {},
+ "then_seconds": null,
+ "hunt": null,
+ "instants": [
+  {
+   "moment": 1,
+   "after": "",
+   "stalled": [],
+   "all_paused_after_ms": 15.6,
+   "all_stored_after_ms": 417.7,
+   "stood_still_ms": 433.4,
+   "directions_checked": 2,
+   "orphans": []
+  }
+ ],
+ "planned": 6,
+ "results": [
+  {
+   "future": "K",
+   "moment": 1,
+   "acked": 345,
+   "answered_after_seconds": 1.581146823,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 2,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 3,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 199,
+   "alone_ms": 6,
+   "held_ms": 1291,
+   "disk_waited_ms": {
+    "n1": 0
+   }
+  },
+  {
+   "future": "K",
+   "moment": 1,
+   "acked": 345,
+   "answered_after_seconds": 1.399514072,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 2,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 3,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 199,
+   "alone_ms": 13,
+   "held_ms": 1933,
+   "disk_waited_ms": {
+    "n1": 0
+   }
+  },
+  {
+   "future": "K",
+   "moment": 1,
+   "acked": 345,
+   "answered_after_seconds": 1.14035903,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 2,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 3,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 199,
+   "alone_ms": 10,
+   "held_ms": 1734,
+   "disk_waited_ms": {
+    "n1": 0
+   }
+  },
+  {
+   "future": "X",
+   "moment": 1,
+   "acked": 345,
+   "answered_after_seconds": 4.283547428,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 2,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 0,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 199,
+   "alone_ms": 0,
+   "held_ms": 0,
+   "disk_waited_ms": {
+    "n1": 0
+   }
+  },
+  {
+   "future": "X",
+   "moment": 1,
+   "acked": 345,
+   "answered_after_seconds": 4.863321701,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 2,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 0,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 199,
+   "alone_ms": 0,
+   "held_ms": 0,
+   "disk_waited_ms": {
+    "n1": 0
+   }
+  },
+  {
+   "future": "X",
+   "moment": 1,
+   "acked": 345,
+   "answered_after_seconds": 3.49406531,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 2,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 0,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 199,
+   "alone_ms": 0,
+   "held_ms": 0,
+   "disk_waited_ms": {
+    "n1": 98
+   }
+  }
+ ]
+}

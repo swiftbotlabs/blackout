@@ -204,7 +204,8 @@ class Lab:
             command, memory = [case.fill(c, node) for c in case.command], case.memory_mb
         env = {"BLACKOUT_NODE": json.dumps({"inner": case.inner(node), "block": BLOCK, "files": files, "user": "" if node == CLIENT else self.user,
                                             "lazy": case.lazy and node != CLIENT, "last": last})}
-        return {"command": [AGENT], "args": ["run", *command], "user": "root", "env": env, "memory": memory * virtax.MiB}
+        # By its number: an image without /etc/passwd, such as immudb's, has nobody called root, and its machine would end at once.
+        return {"command": [AGENT], "args": ["run", *command], "user": "0", "env": env, "memory": memory * virtax.MiB}
 
     async def boot(self, on: Mapping[str, str] | None = None) -> Running:
         """The cluster and its client, on machines that all start now; `on` names the worker of each that shall have one."""

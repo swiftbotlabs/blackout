@@ -4,13 +4,20 @@
 
 blackout stops a running database cluster, and the client that writes to it, at one instant. From that same instant it runs every combination of servers losing power, with the real database, each server in a virtual machine of its own, and asks each time whether every write that had been confirmed is still there. When some are gone, it finds out which file had not been flushed. It is built on [virtax](https://github.com/boxd-sh/virtax), whose points keep a machine's memory and its disk.
 
-**What it found in virtax 0.1.19:** seven faults, each reported with the steps to repeat it, five of them with a repair and its test. Virtax has shipped fixes for all seven. On 26 December we ran all the steps again on 0.1.22:
+**What it found in virtax 0.1.19:** seven faults, each reported with the steps to repeat it, five of them with a repair and its test. Virtax has shipped fixes for all seven. We ran all the steps again on 0.1.22, and on 27 December on 0.1.23, before GitHub had a release of it. Both show the same:
 
 - **Six hold.** The heaviest was [#2009](https://github.com/boxd-sh/virtax/issues/2009): a worker that came back from a power loss trusted its own half-written disks more than the pool, and an etcd cluster on it [lost 497 of 2,612 confirmed writes](#when-a-virtax-worker-fails).
-- **One does not:** [#1992](https://github.com/boxd-sh/virtax/issues/1992). When a machine's writes wait for room in the pool, [a forced stop of it still hangs, 6 of 6 times](results/reruns/0.1.22.md), until room comes or `virtax-storage` is restarted. With [a small change of ours](patches/1992-forced-stop-0.1.22.diff) the stop is over in 0.4 to 1.1 seconds, 6 of 6 times. Another entrant met the fault there too, [without looking for it](#seen-by-somebody-else).
-- **A limit is left** that [virtax documents](https://docs.virtax.dev/internals/storage): a worker that loses power without warning can lose what it had not yet pushed to the pool. In our runs that was [the last 10 milliseconds at most](#when-a-virtax-worker-fails). It cost etcd one confirmed write in one of nine such power cuts on 0.1.21, and none in nine on 0.1.22.
+- **One does not:** [#1992](https://github.com/boxd-sh/virtax/issues/1992). When a machine's writes wait for room in the pool, a forced stop of it still hangs, 6 of 6 times [on 0.1.22](results/reruns/0.1.22.md) and 6 of 6 [on 0.1.23](results/reruns/0.1.23.md), until room comes or `virtax-storage` is restarted. With [a small change of ours](patches/1992-forced-stop-0.1.22.diff) the stop is over in 0.4 to 1.3 seconds, 12 of 12 times. Another entrant met the fault on 0.1.22 too, [without looking for it](#seen-by-somebody-else).
+- **A limit is left** that [virtax documents](https://docs.virtax.dev/internals/storage): a worker that loses power without warning can lose what it had not yet pushed to the pool. In our runs that was [the last 10 milliseconds at most](#when-a-virtax-worker-fails). It cost etcd one confirmed write in one of nine such power cuts on 0.1.21, and none in nine each on 0.1.22 and 0.1.23.
 
 [All seven, and what became of each](#what-it-found-in-virtax). [Our repairs](patches).
+
+**In databases:** most of the losses that blackout shows below were known, which is how we checked it. Beside them we found two faults whose causes were in no report that we could find. We reported both on 27 December, each with a repair. The makers have not answered yet:
+
+- **[immudb 1.12.5](#immudb-does-not-start-again):** a server that loses its power in the first half minute of its life does not start again. We suspected it from the code and showed it on plain virtual machines. Then blackout met it in every power cut on five new servers, frozen 3 seconds after their first writes, and named the one file that had not been flushed. [The report](https://github.com/codenotary/immudb/issues/2190).
+- **[Dgraph 25.5.2](#dgraph-does-not-start-again)** with the option that is there to survive a power loss: when the power goes soon after a snapshot, and nothing had been written for a minute before it, the server does not start again. blackout has no part in this one: we found it in the same reading of the code, and showed it on whole machines. [The report](https://github.com/dgraph-io/dgraph/issues/9932).
+
+In neither case was a confirmed write lost in our runs. The server stays down until somebody repairs its files by hand.
 
 This is what a run looks like, with NATS as it comes:
 
@@ -59,11 +66,11 @@ python -m unittest discover -s tests
 | It names the file whose flush was missing | [`why.py`](blackout/why.py), [`files.go`](agent/files.go) | [one file is enough, 3 of 3 times](results/nats-one-moment.json) |
 | Connections survive the fork | [`overlay.go`](agent/overlay.go) | [all 26 sockets](results/nats-connections.txt) |
 | etcd lost 497 of 2,612 confirmed writes on a virtax worker that lost power | [`live_worker.py`](tests/live_worker.py), [our repair](patches/2009-worker-power-loss.diff) | [without the repair](results/real-cuts/etcd-1.json), [with it](results/real-cuts/etcd-repaired-1.json) |
-| Six of our seven reports are repaired on 0.1.22, and #1992 is not | [the steps are in each report](#what-it-found-in-virtax), [our change for #1992](patches/1992-forced-stop-0.1.22.diff) | [all seven on 0.1.22](results/reruns/0.1.22.md), [and on 0.1.21](results/reruns/README.md) |
+| Six of our seven reports are repaired on 0.1.23, and #1992 is not | [the steps are in each report](#what-it-found-in-virtax), [our change for #1992](patches/1992-forced-stop-0.1.22.diff) | [all seven on 0.1.23](results/reruns/0.1.23.md), [on 0.1.22](results/reruns/0.1.22.md) and [on 0.1.21](results/reruns/README.md) |
 | Two of three NATS servers are enough to lose writes | [`nats-default.toml`](cases/nats-default.toml) | [228 of 5,612](results/nats-default.json) |
+| A new immudb server does not start again after a power loss soon after its first start | [`immudb-first-seconds.toml`](cases/immudb-first-seconds.toml), [our repair](patches/immudb-identifier.diff) | [without the repair](results/immudb-first-seconds.json), [with it](results/immudb-repaired.json), and [on whole machines](results/immudb/whole-machines.txt) |
+| Dgraph does not start again after a power loss soon after a snapshot that followed a quiet minute | [the steps](results/dgraph/cut.sh), [our repair](patches/dgraph-snapshot.diff) | [5 of 5 machines, four controls, and six earlier tries that went well](results/dgraph/whole-machines.txt) |
 | A new Consul server does not start again after a power loss in its first 30 seconds. After 35 it is 2 of 3, after 40 none | [`consul_node_id.sh`](tests/consul_node_id.sh), [the repair of one line](patches/consul-3489-node-id.diff) | [every cut](results/consul-node-id-cuts.txt) |
-
-**One result in full: a Consul server that never starts again.** If a new server of Consul 2.1.1 loses its power soon after its first start, it ends itself at every start from then on, because its file `node-id` is there but empty. The fault is known. It was [reported in 2017](https://github.com/hashicorp/consul/issues/3489), after a forced restart, and a contributor answered then that the file should be swapped into place. [NixOS's tests](https://github.com/NixOS/nixpkgs/pull/222584) met it in 2023 when they crashed whole servers. In October 2026 [harmony](https://github.com/pH14/harmony/pull/895), a fault search too, found it in Nomad after a power loss, named the missing flush as the cause, and wrote that Consul has the same code. What is added here: blackout's search picked this one file by itself out of all that had not been flushed, we measured how long a new server is in danger (30 to 35 seconds), and there is [a tested repair of one line](patches/consul-3489-node-id.diff). [More below](#consul-and-its-empty-node-id).
 
 **To run it,** one command leads from a clone to the table above. It needs Python 3.11 and a virtax cluster, and [one server](https://docs.virtax.dev/setup/install/one-server) is enough. From a clean copy, on virtax 0.1.20, twice on 0.1.21 and [once on 0.1.22](results/reruns/quickstart-0.1.22.txt), the table was there after 4 to 6 minutes, and the file to blame after 7 to 8. [An uncut recording](https://youtu.be/7TPqQqSDfT4) shows all of it.
 
@@ -133,13 +140,13 @@ Four things that virtax does not do yet would help a tool like this: say when a 
 
 ## What it found in virtax
 
-blackout leans on virtax's points, forks, disks and networks all day long, and [a live test](tests/live_worker.py) takes the power of whole workers. So it meets the faults of the platform too. We reported seven in 0.1.19. The last column says what the maintainer did, and what our own steps show on 0.1.21, with [all they printed](results/reruns/README.md). [On 0.1.22](results/reruns/0.1.22.md) they show the same for each of the seven:
+blackout leans on virtax's points, forks, disks and networks all day long, and [a live test](tests/live_worker.py) takes the power of whole workers. So it meets the faults of the platform too. We reported seven in 0.1.19. The last column says what the maintainer did, and what our own steps show on 0.1.21, with [all they printed](results/reruns/README.md). [On 0.1.22](results/reruns/0.1.22.md) and [on 0.1.23](results/reruns/0.1.23.md) they end the same way for each of the seven:
 
 | Report | What was wrong | What became of it |
 |---|---|---|
 | [#2009](https://github.com/boxd-sh/virtax/issues/2009), with [a repair](patches) | After a power loss, a worker trusts its own half-written disks more than the pool. A machine that goes on there loses what it had flushed last, and can't be moved away. A disk that is whole in the pool, such as the one of a ready point, can read as zeros there for good | "Confirmed, all three causes", and repaired in 0.1.21. Their repair also covers a case that ours leaves open. The same steps, 3 times: every file is right on both workers, and the machine can be moved. The worker gives back all that the pool has. Only what was flushed in the last milliseconds can be gone, [a documented limit](#when-a-virtax-worker-fails) that cost etcd one confirmed write in one of nine power cuts |
 | [#2017](https://github.com/boxd-sh/virtax/issues/2017), with [a repair](patches) | A capture that is accepted while a worker's storage server restarts ends in a point that says it is ready, but its disk lacks the last flushed writes: 16 to 368 of them in five of five tries, and none with our repair. After two such captures the machine itself never gets its disk back | Repaired in 0.1.21, "along the lines you describe". The same steps, 13 times, 4 of them with two captures: every point is ready, and nothing is missing in any of them |
-| [#1992](https://github.com/boxd-sh/virtax/issues/1992), now with [a repair](patches) | A machine whose writes wait for room in the pool does not stop, not even with `--force` | Confirmed, and released as repaired in 0.1.20. The forced stop still hangs there, 6 of 6 times, on 0.1.21, 6 of 6 times, and on 0.1.22, 6 of 6 times: the machine process waits for an answer of the storage server, and that waits for the write. [We sent the cause and a change](https://github.com/boxd-sh/virtax/issues/1992#issuecomment-8055738557). With it, the stop is over within 1.4 seconds on 0.1.21, 6 of 6 times, and after 0.4 to 1.1 seconds on 0.1.22, 6 of 6 times. [Another entrant met it too](#seen-by-somebody-else) |
+| [#1992](https://github.com/boxd-sh/virtax/issues/1992), now with [a repair](patches) | A machine whose writes wait for room in the pool does not stop, not even with `--force` | Confirmed, and released as repaired in 0.1.20. The forced stop still hangs there, 6 of 6 times, on 0.1.21, 6 of 6 times, and on 0.1.22 and 0.1.23, 6 of 6 times each: the machine process waits for an answer of the storage server, and that waits for the write. [We sent the cause and a change](https://github.com/boxd-sh/virtax/issues/1992#issuecomment-8055738557). With it, the stop is over within 1.4 seconds on 0.1.21, 6 of 6 times, and after 0.4 to 1.3 seconds on 0.1.22 and 0.1.23, 12 of 12 times. [Another entrant met it too](#seen-by-somebody-else) |
 | [#1991](https://github.com/boxd-sh/virtax/issues/1991), with [a repair](patches) | Two writes that wait for room in the pool wake each other without a pause. Two of them cost 134 to 230% of a CPU, eight 374% | Confirmed, and repaired in 0.1.20 "as you proposed". On 0.1.21 the storage server needs 4% of a CPU with two waiting writes and 6 to 7% with eight |
 | [#2004](https://github.com/boxd-sh/virtax/issues/2004), with [a repair](patches) | When most of the control nodes go down while changes are coming in, the leader that is left gives no answer to any change until a majority is back. The documentation says that it refuses them | Confirmed, and repaired in 0.1.20 "as you proposed". On 0.1.21 the same steps end with a refusal after 9 seconds, 3 of 3 times. Its release notes say that a change already on its way is now answered too, as unknown |
 | [#1998](https://github.com/boxd-sh/virtax/issues/1998) | In the Python SDK's `AsyncClient`, `end()` raises an error when the command is already over, and its output and exit code are lost | Confirmed, and repaired in 0.1.20, also in the TypeScript SDK. On 0.1.21 the same steps give both, 125 of 125 times |
@@ -153,7 +160,7 @@ Luca Berton ([lucab85](https://github.com/lucab85)) has another entry in this ha
 
 > Seen on 0.1.22 as well, one run, not looked for: a single-node cluster with a 64 GiB pool, an efi machine (8 processors, 16 GiB) whose writes waited for room for about 15 minutes. stop with force had not ended after 40 seconds and the machine still said "its disk waits for room in the pool". After systemctl restart virtax-storage it was stopped within 33 seconds, as described above. The pool had filled in part because of #2407.
 
-That is one run by one person. It adds two things to our own runs: the fault also comes to somebody who does not provoke it, and the way out that the report names works on somebody else's cluster too. [#2407](https://github.com/boxd-sh/virtax/issues/2407), which they reported too, can help to fill a pool. When a machine writes in pieces of 512 bytes, the storage server can fail to clean a part of its disk's log and try again for ever, so the log is not given back. The maintainers have confirmed it and plan the repair for 0.1.23. That repair should make a full pool rarer. It does not change what a forced stop does once the pool is full.
+That is one run by one person. It adds two things to our own runs: the fault also comes to somebody who does not provoke it, and the way out that the report names works on somebody else's cluster too. [#2407](https://github.com/boxd-sh/virtax/issues/2407), which they reported too, can help to fill a pool. When a machine writes in pieces of 512 bytes, the storage server can fail to clean a part of its disk's log and try again for ever, so the log is not given back. The maintainers have confirmed it, and the source of 0.1.23 has a repair, which we have not tested. It should make a full pool rarer. It does not change what a forced stop does once the pool is full: on 0.1.23 it still hangs.
 
 ### When a virtax worker fails
 
@@ -168,11 +175,12 @@ A flush inside a machine returns once the worker has the write, and [a worker th
 | On virtax 0.1.21, with its own repair, eight of nine times | Nothing lost, all well again | [file](results/real-cuts/etcd-0.1.21-1.json) |
 | On virtax 0.1.21, one of nine times | **1 of 2,651 writes gone.** n2 and n3 came back without it and elected a leader, and n1, which had it, never agreed with them again | [file](results/real-cuts/etcd-0.1.21-4.json) |
 | On virtax 0.1.22, nine of nine times | Nothing lost, all well again | [file](results/real-cuts/etcd-0.1.22-1.json) |
+| On virtax 0.1.23, nine of nine times | Nothing lost, all well again | [file](results/real-cuts/etcd-0.1.23-1.json) |
 | On virtax 0.1.19 with n2 alone on that worker | Nothing lost, all well again | [file](results/real-cuts/etcd-n2-alone.json) |
 
-The 497 and 343 writes go back seconds, and the pool had them: with our repair, which looks there, none was lost in two runs. Virtax's own repair in 0.1.21 looks there too, but [a flush returns before the pool has the write](https://docs.virtax.dev/internals/storage), so the last moment before the cut can still be gone. We measured how much that is. Six machines on such a worker wrote numbers to disks without a file system, and flushed each one, while the worker was reset eight times ([`live_flush.py`](tests/live_flush.py)). After each reset we searched the pool itself for every number ([`pool_search.py`](tests/pool_search.py)). Of 214,250 flushed writes 21 were gone, on 6 of the 48 disks, all told within the last 10 milliseconds before a disk's last one. None of the 21 was in the pool, and every other one was there and was given back ([all of it](results/real-cuts/flushes-0.1.21.jsonl)). So the fault is repaired, and the documented limit is left. In a database like etcd, whose servers count on each other's flushes, a few milliseconds are enough: it lost one confirmed write in one of nine cuts ([all nine](results/real-cuts)). On 0.1.22 etcd kept everything in nine more. But the recorder that runs beside it, and flushes about 200 lines a second, lost its last flushed line in two of the nine. So the limit is still there, and nine good runs of etcd do not mean that it is safe.
+The 497 and 343 writes go back seconds, and the pool had them: with our repair, which looks there, none was lost in two runs. Virtax's own repair in 0.1.21 looks there too, but [a flush returns before the pool has the write](https://docs.virtax.dev/internals/storage), so the last moment before the cut can still be gone. We measured how much that is. Six machines on such a worker wrote numbers to disks without a file system, and flushed each one, while the worker was reset eight times ([`live_flush.py`](tests/live_flush.py)). After each reset we searched the pool itself for every number ([`pool_search.py`](tests/pool_search.py)). Of 214,250 flushed writes 21 were gone, on 6 of the 48 disks, all told within the last 10 milliseconds before a disk's last one. None of the 21 was in the pool, and every other one was there and was given back ([all of it](results/real-cuts/flushes-0.1.21.jsonl)). So the fault is repaired, and the documented limit is left. In a database like etcd, whose servers count on each other's flushes, a few milliseconds are enough: it lost one confirmed write in one of nine cuts ([all nine](results/real-cuts)). On 0.1.22 and 0.1.23 etcd kept everything in nine more each. But the recorder that runs beside it, and flushes about 200 lines a second, lost its last flushed line in three of the 18. So the limit is still there, and 18 good runs of etcd do not mean that it is safe.
 
-`--disks-back 5` plays the same without taking a worker away: each server that loses power finds its disk as it was 5 seconds before the freeze. [Then](results/README.md#disks-from-5-seconds-before) etcd lost 440 of 5,092 writes when all three came back like that, and a server that did so alone can end itself at every start. So after a worker has lost its power without warning, on 0.1.21 and 0.1.22 too, an etcd server that ran on it should not simply be started again. It should be removed from its cluster and join it as a new one.
+`--disks-back 5` plays the same without taking a worker away: each server that loses power finds its disk as it was 5 seconds before the freeze. [Then](results/README.md#disks-from-5-seconds-before) etcd lost 440 of 5,092 writes when all three came back like that, and a server that did so alone can end itself at every start. So after a worker has lost its power without warning, on 0.1.21 to 0.1.23 too, an etcd server that ran on it should not simply be started again. It should be removed from its cluster and join it as a new one.
 
 ### Its control nodes
 
@@ -180,11 +188,57 @@ Virtax keeps the state of a cluster on its control nodes, in a log that more tha
 
 ## What it says about databases
 
+### immudb does not start again
+
+[immudb](https://github.com/codenotary/immudb) is a database whose clients can check that nobody has changed its past. It flushes every write (`--synced`, on by default: "synced mode prevents data lost under unexpected crashes"). But at its first start it writes a small file with the server's identifier, and that one it does not flush. This is what blackout printed for a server that had been taking writes for 3 seconds:
+
+```
+immudb-first-seconds  (1 server, docker.io/codenotary/immudb:1.12.5)
+  frozen after 337 acknowledged writes
+  K  no power cut     kept all, 3 of 3 times
+  X  power cut at n1  3 of 3 times NO ANSWER any more: Post "http://10.200.0.1:8080/api/db/scan": dial tcp 10.200.0.1:8080: connect: connection refused; n1 ended by itself 57 times (exit status 1): immudb 2026/12/27 01:30:27 ERROR: Unable to get or set uuid: xid: invalid ID
+  one instant: in 2 directions between machines, all that had been received had been sent
+  servers that kept running were held still until all were awake, for at most 1.9 s, and had had at most 9 ms of processor time before that
+  smallest cuts it does not recover from: n1
+  written and not flushed yet when the power went at n1:
+    all 407 bytes  /var/lib/immudb/systemdb/index_00/commit/00000000.ri
+    all 394 bytes  /var/lib/immudb/systemdb/index_00/nodes/00000000.n
+    all 12 bytes  /var/lib/immudb/immudb.identifier
+  the same cut again, with all of that flushed first: kept all, 3 of 3 times. A flush was missing
+  with only this file flushed first: kept all, 3 of 3 times
+    /var/lib/immudb/immudb.identifier
+```
+
+[This one](results/immudb-first-seconds.json) and [four more new servers](results/immudb) ended like this, five of five, with three futures each. The same with [our repair](patches/immudb-identifier.diff): [nothing lost, all well again](results/immudb-repaired.json), three of three. It is neither virtax nor blackout: we had seen it before with neither, on virtual machines of plain QEMU with Ubuntu 26.04 that are killed and booted again.
+
+| What ran | Killed after the first start | Then |
+|---|---|---|
+| immudb 1.12.5 | 5 s; 10 s three times; 20 s; 25 s; 28 s | 7 of 7: it does not start |
+| immudb 1.12.5 | 45 s | It starts: Linux has written the file out by itself |
+| The same with that one file flushed by hand | 10 s twice; 25 s | 3 of 3: it starts |
+| With our repair | 5 s; 10 s; 20 s | 3 of 3: it starts |
+
+[Every run](results/immudb/whole-machines.txt), and [the short way to see it](tests/immudb_identifier.sh). No confirmed write was lost: with the empty file removed by hand, the server starts and has them all. But it gives itself a new identifier then, and immudb's own Go client that knew it before [refuses verified reads from it](results/immudb/client.txt) until its identity file is removed too: "failed to validate the identity of the server".
+
+### Dgraph does not start again
+
+After Consul we read the code of other databases for a missing flush. That led to immudb's file, and to this one. Dgraph's option `--survive filesystem` promises "no data loss in case of hard reboot". It syncs its Raft log after every write. But when it takes a snapshot, it writes that into a memory-mapped file, does not sync it, and deletes the log files that the snapshot stands for. ext4 as `mount` makes it has the deletion on the disk within about 5 seconds, and Linux writes the snapshot out after 30 to 35. In between the disk has neither.
+
+Whole machines again, each new, with 28,000 confirmed writes, an orderly restart after each half, and then a quiet minute until the snapshot:
+
+| What ran | Killed after the deletion | Then |
+|---|---|---|
+| Dgraph 25.5.2, `--survive filesystem` | 7 s; 10 s three times; 20 s | 5 of 5: it does not start (`Assert failed`) |
+| The same | 45 s | It starts |
+| With [one sync more](patches/dgraph-snapshot.diff) | 10 s twice; 20 s | 3 of 3: it starts |
+
+[Every run](results/dgraph/whole-machines.txt), also six earlier ones with less quiet before the snapshot, two of them with another snapshot setting, which went well. In two others, on a disk that ext4 commits every 30 seconds, the deletion was not on the disk yet. Left out are runs in which no log file was deleted before the kill, which test nothing, and five that broke off. No confirmed write was lost where we looked, on four of the five machines: with the folder `w` removed by hand, the server starts and has all 28,000. We tried a single server only. Alphas that do not start after a power loss were reported before ([#8756](https://github.com/dgraph-io/dgraph/issues/8756)), with another message and probably another cause. blackout can't show this fault as it is, because its client never stops writing, and the next write syncs the snapshot.
+
 ### Consul and its empty node-id
 
 Consul flushes its data, but a file called `node-id` it writes only once, at its first start, and does not flush. If the power goes before Linux has written it out, the file is there and empty, and Consul ends itself at each start: `NodeID in /consul/data/node-id is invalid: uuid string is wrong length`. [The same happens](results/consul-plain.txt) on an ordinary virtual machine, without virtax and without blackout.
 
-None of this is a discovery of ours: see [the report of 2017](https://github.com/hashicorp/consul/issues/3489) with the contributor's answer, [NixOS](https://github.com/NixOS/nixpkgs/pull/222584) and [harmony](https://github.com/pH14/harmony/pull/895) above. That report is still open, and we found no repair of it. So we made one: Consul has a function that flushes a file before it renames it into place, and uses it for its services and tokens. [One changed line](patches/consul-3489-node-id.diff) uses it for `node-id` too. On Consul's main branch (f0d9b47, the newest on 25 December):
+None of this is a discovery of ours. It was [reported in 2017](https://github.com/hashicorp/consul/issues/3489), after a forced restart, and a contributor answered then that the file should be swapped into place. [NixOS's tests](https://github.com/NixOS/nixpkgs/pull/222584) met it in 2023 when they crashed whole servers. In October 2026 [harmony](https://github.com/pH14/harmony/pull/895), a fault search too, found it in Nomad after a power loss, named the missing flush as the cause, and wrote that Consul has the same code. What is added here: blackout's search picked this one file out of all that had not been flushed, and we measured how long a new server is in danger. The report of 2017 is still open, and we found no repair of it. So we made one: Consul has a function that flushes a file before it renames it into place, and uses it for its services and tokens. [One changed line](patches/consul-3489-node-id.diff) uses it for `node-id` too. On Consul's main branch (f0d9b47, the newest on 25 December):
 
 | | Without it | With it |
 |---|---|---|
@@ -216,7 +270,7 @@ The 228 writes were there all the time, on n2. n1 and n3 came back without them,
 
 ### All the runs
 
-Most of these answers are known. That is their use: a tool like this has to find them. NATS says that it [flushes every two minutes](https://docs.nats.io/reference/config/jetstream), and Kafka [recommends to leave flushing to the kernel](https://kafka.apache.org/44/operations/hardware-and-os/#application-vs-os-flush-management) and to rely on the copies. One etcd has its flush turned off on purpose. The client writes about 80 records a second. Bold means that confirmed writes were gone, or that the cluster did not become well again. [A test](tests/test_results.py) checks the numbers against the files.
+Most of these answers are known, and that is their use: a tool like this has to find them. Only immudb's is new. NATS says that it [flushes every two minutes](https://docs.nats.io/reference/config/jetstream), and Kafka [recommends to leave flushing to the kernel](https://kafka.apache.org/44/operations/hardware-and-os/#application-vs-os-flush-management) and to rely on the copies. One etcd has its flush turned off on purpose. The client writes about 80 records a second. Bold means that confirmed writes were gone, or that the cluster did not become well again. [A test](tests/test_results.py) checks the numbers against the files.
 
 | What ran | Futures | What the power cuts did | What had to be flushed | |
 |---|---|---|---|---|
@@ -225,6 +279,7 @@ Most of these answers are known. That is their use: a tool like this has to find
 | Kafka 4.4.0 as it comes, with `acks=all` and `min.insync.replicas=2` | 8 at each of 3 moments | **All three at once: 60 of 4,628, 1,183 of 6,652 and 2,203 of 9,364 writes gone**, the last 1, 23 and 29 seconds. Any one or two: nothing | `ledger-0/00000000000000000000.log` | [file](results/kafka.json) |
 | InfluxDB 3.12.4 Core, one server, with its data in files and `--wal-flush-interval 100ms` | 2 at each of 3 moments, twice | **Every power cut: 1,296 of 2,432, 1,442 of 2,802 and 1,370 of 3,158 writes gone**, the last 32 to 39 seconds. After it the server ends itself at every new write, which is [a known fault](https://github.com/influxdata/influxdb/issues/26970) | Every new file of its write-ahead log, `wal/*.wal` | [file](results/influxdb3.json) |
 | etcd 3.6.6 with `--unsafe-no-fsync` | 8 at one moment, 3 times each | **A server that loses power is broken every time: it ends itself at each start. When n1 and n3, or all three, lose power, the cluster does not answer any more** | Its write-ahead log, `member/wal/0000000000000000-0000000000000000.wal` | [file](results/etcd-no-fsync.json) |
+| immudb 1.12.5, one server, frozen 3 seconds after its first writes | 2 at one moment, 3 times each | **It does not start again** | `immudb.identifier` | [file](results/immudb-first-seconds.json) |
 | Consul 2.1.1, frozen 3 seconds after its first writes | 8 at one moment | **A server that loses power does not start again. When two or three lose power, the cluster does not answer any more** | `node-id` | [file](results/consul-first-seconds.json) |
 
 [Nothing was lost](results/README.md#more-runs-of-the-databases) by etcd 3.6.6, rqlite 10.10.2, SurrealDB 4.1.5 and NATS with `sync_interval: always`, although Linux wrote nothing out by itself in these runs (`--no-writeback`), nor by Kafka with a flush after every message.

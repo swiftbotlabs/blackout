@@ -1,0 +1,44 @@
+diff --git a/pkg/server/uuid.go b/pkg/server/uuid.go
+index 39ee5ed..21a0c63 100644
+--- a/pkg/server/uuid.go
++++ b/pkg/server/uuid.go
+@@ -21,7 +21,9 @@ import (
+ 	"io/ioutil"
+ 	"os"
+ 	"path"
++	"path/filepath"
+ 
++	"github.com/codenotary/immudb/embedded/appendable/fileutils"
+ 	"github.com/rs/xid"
+ 	"google.golang.org/grpc"
+ 	"google.golang.org/grpc/metadata"
+@@ -87,8 +89,28 @@ func getUUID(fname string) (xid.ID, error) {
+ 	return xid.FromBytes(b)
+ }
+ 
++// setUUID writes the identifier so that a power loss leaves either no file or
++// the whole one: an empty file would keep the server from starting.
+ func setUUID(guid xid.ID, fname string) error {
+-	return ioutil.WriteFile(fname, guid.Bytes(), 0600)
++	tmp := fname + ".tmp"
++	f, err := os.OpenFile(tmp, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0600)
++	if err != nil {
++		return err
++	}
++	_, err = f.Write(guid.Bytes())
++	if err == nil {
++		err = f.Sync()
++	}
++	if cerr := f.Close(); err == nil {
++		err = cerr
++	}
++	if err != nil {
++		return err
++	}
++	if err := os.Rename(tmp, fname); err != nil {
++		return err
++	}
++	return fileutils.SyncDir(filepath.Dir(fname))
+ }
+ 
+ func moveUUIDFile(guid xid.ID, fileInDataDir, fileInDefaultDbDir string) error {

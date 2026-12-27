@@ -1,0 +1,210 @@
+$ go test -count=1 -v ./pkg/server     # immudb 1.12.5 with patches/immudb-identifier.diff
+----------------------------------------
+--- PASS: TestAccessLogInterceptors (0.25s)
+--- PASS: TestDummyClosedDatabase (0.00s)
+--- PASS: TestDefaultOptions (0.01s)
+--- PASS: TestReplicaOptions (0.01s)
+--- PASS: TestPrimaryOptions (0.01s)
+--- PASS: TestDatabaseNullableSettingsOmitsPrimaryPassword (0.01s)
+--- PASS: TestOverwriteWithExcludeCommitTime (0.01s)
+--- PASS: TestValidateRejectsZeroTruncationFrequencyWithRetention (0.01s)
+----------------------------------------
+--- PASS: TestServerDatabaseRuntime (0.48s)
+----------------------------------------
+--- PASS: TestServerDatabaseRuntimeEdgeCases (0.29s)
+----------------------------------------
+--- PASS: TestDatabaseListV2WithUnloadedDatabase (0.33s)
+----------------------------------------
+--- PASS: TestV2Authentication (0.36s)
+----------------------------------------
+--- PASS: TestPaginationOnReader (0.54s)
+----------------------------------------
+--- PASS: TestPaginationWithoutSearchID (0.45s)
+----------------------------------------
+--- PASS: TestPaginatedReader_NoMoreDocsFound (0.42s)
+----------------------------------------
+--- PASS: TestDocumentInsert_WithEmptyDocument (0.26s)
+----------------------------------------
+--- PASS: TestCollections (0.41s)
+----------------------------------------
+--- PASS: TestDocuments (0.43s)
+--- PASS: TestMapServerError (0.00s)
+----------------------------------------
+--- PASS: TestKeepAliveSessionInterceptor (0.19s)
+----------------------------------------
+--- PASS: TestKeepAliveSessionStreamInterceptor (0.27s)
+--- PASS: TestMetricFuncComputeDBEntries (0.00s)
+--- PASS: TestMetricFuncServerUptimeCounter (0.00s)
+--- PASS: TestMetricFuncComputeDBSizes (0.00s)
+--- PASS: TestMetricFuncComputeLoadedDBSize (0.00s)
+--- PASS: TestStartMetricsHTTP (0.20s)
+--- PASS: TestStartMetricsDebugVarsOnlyWithPProf (0.00s)
+--- PASS: TestStartMetricsHTTPS (0.20s)
+--- PASS: TestStartMetricsFail (0.20s)
+--- PASS: TestMetricsCollection_UpdateClientMetrics (0.00s)
+--- PASS: TestMetricsCollection_ClientIPCap (0.00s)
+--- PASS: TestMetricsCollection_ClientMetricsDisabled (0.00s)
+--- PASS: TestMetricsCollection_UpdateDBMetrics (0.00s)
+--- PASS: TestImmudbHealthHandlerFunc (0.00s)
+--- PASS: TestImmudbVersionHandlerFunc (0.00s)
+--- PASS: TestCORSHandler (0.01s)
+----------------------------------------
+--- PASS: TestServerMultidbHandler (0.35s)
+--- PASS: TestOptions (0.00s)
+--- PASS: TestReplicationOptions (0.00s)
+--- PASS: TestSetOptions (0.00s)
+--- PASS: TestOptionsString (0.00s)
+--- PASS: TestOptionsWithSyncReplicationString (0.00s)
+--- PASS: TestOptionsStringWithS3 (0.00s)
+--- PASS: TestOptionsStringWithS3RoleBased (0.00s)
+--- PASS: TestOptionsStringWithS3ExternalIdentifier (0.00s)
+--- PASS: TestOptionsStringWithPProf (0.00s)
+--- PASS: TestPid (0.00s)
+----------------------------------------
+panic({0x11c2ae0?, 0x14cfac0?})
+panic({0x11c2ae0?, 0x14cfac0?})
+--- PASS: TestGRPCHandlerPanicIsRecovered (0.23s)
+--- PASS: TestCreateRemoteStorage (0.00s)
+--- PASS: TestInitializeRemoteStorageNoRemoteStorage (0.00s)
+--- PASS: TestInitializeRemoteStorageEmptyRemoteStorage (0.00s)
+--- PASS: TestInitializeRemoteStorageEmptyRemoteStorageErrorOnExists (0.00s)
+--- PASS: TestInitializeRemoteStorageEmptyRemoteStorageErrorOnListEntries (0.00s)
+--- PASS: TestInitializeRemoteStorageDownloadIdentifier (0.00s)
+----------------------------------------
+--- PASS: TestInitializeWithEmptyRemoteStorage (0.00s)
+--- PASS: TestInitializeWithRemoteStorageWithoutIdentifier (0.00s)
+--- PASS: TestInitializeRemoteStorageWithoutLocalIdentifier (0.00s)
+--- PASS: TestInitializeRemoteStorageDownloadIdentifierErrorOnGet (0.00s)
+--- PASS: TestInitializeRemoteStorageDownloadIdentifierErrorOnStore (0.00s)
+--- PASS: TestInitializeRemoteStorageDownloadIdentifierErrorOnRead (0.00s)
+--- PASS: TestInitializeRemoteStorageIdentifierMismatch (0.00s)
+--- PASS: TestInitializeRemoteStorageCreateLocalDirs (0.00s)
+--- PASS: TestInitializeRemoteStorageCreateLocalDirsError (0.00s)
+--- PASS: TestUpdateRemoteUUID (0.00s)
+--- PASS: TestAppendableIsUploadedToRemoteStorage (0.07s)
+--- PASS: TestIndexCompactionForRemoteStorage (0.08s)
+----------------------------------------
+--- PASS: TestRemoteStorageUsedForNewDB (0.43s)
+----------------------------------------
+----------------------------------------
+--- PASS: TestInjectRequestMetadataUnaryInterceptor (1.69s)
+----------------------------------------
+----------------------------------------
+--- PASS: TestInjectRequestMetadataStreamInterceptor (2.20s)
+--- PASS: TestIpAddrFromContext (0.00s)
+--- PASS: TestServerStreamWithContext (0.00s)
+--- PASS: TestLogErr (0.00s)
+--- PASS: TestServerDefaultDatabaseLoad (0.01s)
+--- PASS: TestServerReOpen (1.04s)
+--- PASS: TestServerSystemDatabaseLoad (0.59s)
+--- PASS: TestServerResetAdminPassword (3.28s)
+----------------------------------------
+----------------------------------------
+----------------------------------------
+----------------------------------------
+----------------------------------------
+--- PASS: TestResetAdminPasswordCornerCases (3.06s)
+--- PASS: TestServerWithEmptyAdminPassword (0.01s)
+--- PASS: TestServerWithInvalidAdminPassword (0.01s)
+----------------------------------------
+--- PASS: TestServerErrChunkSizeTooSmall (0.62s)
+----------------------------------------
+--- PASS: TestServerCreateDatabase (0.58s)
+----------------------------------------
+--- PASS: TestServerCreateDatabaseCaseError (0.56s)
+----------------------------------------
+--- PASS: TestServerCreateMultipleDatabases (12.98s)
+----------------------------------------
+--- PASS: TestServerUpdateDatabaseAuthDisabled (0.31s)
+----------------------------------------
+--- PASS: TestServerUpdateDatabaseAuthEnabled (0.70s)
+----------------------------------------
+--- PASS: TestServerUpdateDatabaseV2AuthDisabled (0.39s)
+----------------------------------------
+--- PASS: TestServerUpdateDatabaseV2AuthEnabled (0.60s)
+----------------------------------------
+--- PASS: TestServerLoaduserDatabase (1.43s)
+----------------------------------------
+--- PASS: TestServerLoadUserDatabasesImmudb_1_1_0 (0.30s)
+----------------------------------------
+--- PASS: TestServerDbOperations (0.86s)
+--- PASS: TestServerUpdateConfigItem (0.01s)
+--- PASS: TestServerPID (0.01s)
+----------------------------------------
+--- PASS: TestServerErrors (1.46s)
+----------------------------------------
+--- PASS: TestServerGetUserAndUserExists (0.60s)
+--- PASS: TestServerIsValidDBName (0.00s)
+----------------------------------------
+--- PASS: TestServerMandatoryAuth (0.42s)
+----------------------------------------
+--- PASS: TestServerLoginAttempWithEmptyPassword (0.30s)
+----------------------------------------
+--- PASS: TestServerMaintenanceMode (0.23s)
+----------------------------------------
+--- PASS: TestServerDatabaseTruncate (0.91s)
+--- PASS: TestUserIsAlertedToExpiredCerts (0.26s)
+----------------------------------------
+--- PASS: TestServerAccountChangeEndsAllV1Logins (0.75s)
+----------------------------------------
+--- PASS: TestServerDatabaseAdminCannotTakeOverOtherDatabaseUser (0.57s)
+----------------------------------------
+--- PASS: TestServerDeleteDatabaseRevokesUserAccess (0.38s)
+----------------------------------------
+----------------------------------------
+--- PASS: TestService (1.34s)
+----------------------------------------
+--- PASS: TestSessionAuthInterceptor (0.23s)
+--- PASS: TestServerCurrentStateSigned (0.30s)
+----------------------------------------
+--- PASS: TestSQLInteraction (0.39s)
+----------------------------------------
+--- PASS: TestVerifiableSQLGetRequiresSelectPrivilege (0.62s)
+----------------------------------------
+--- PASS: TestSQLExecResult (0.34s)
+----------------------------------------
+--- PASS: TestSQLExecCreateDatabase (0.54s)
+--- PASS: TestSQLRowsToProtoTreatsNilSlotAsNull (0.00s)
+--- PASS: TestNewStateSigner (0.00s)
+--- PASS: TestStateSigner_Sign (0.00s)
+--- PASS: TestStateSigner_Err (0.00s)
+----------------------------------------
+--- PASS: TestExportTxEdgeCases (0.33s)
+----------------------------------------
+--- PASS: TestReplicateTxEdgeCases (0.40s)
+--- PASS: TestImmuServer_StreamGetDbError (0.00s)
+--- PASS: TestImmuServer_Transaction (0.00s)
+----------------------------------------
+--- PASS: TestSessionTransactionKeepsItsDatabasePermissions (1.22s)
+----------------------------------------
+--- PASS: TestServerTruncator (0.52s)
+----------------------------------------
+--- PASS: TestServerLoadDatabaseWithRetention (0.38s)
+--- PASS: TestWithLogger (0.00s)
+--- PASS: TestWithStreamServiceFactory (0.00s)
+--- PASS: TestWithDbList (0.00s)
+----------------------------------------
+--- PASS: TestServerLogin (0.25s)
+----------------------------------------
+--- PASS: TestServerLogout (0.25s)
+----------------------------------------
+--- PASS: TestServerLoginLogoutWithAuthDisabled (0.43s)
+----------------------------------------
+--- PASS: TestServerListUsersAdmin (1.28s)
+----------------------------------------
+--- PASS: TestServerUsermanagement (1.44s)
+----------------------------------------
+--- PASS: TestServerCreateUser (1.59s)
+--- PASS: TestUnmarshalUserWithNoPrivileges (0.00s)
+--- PASS: TestNewUUID (0.01s)
+--- PASS: TestNoUUID (0.00s)
+--- PASS: TestExistingUUID (0.00s)
+--- PASS: TestMigrateUUID (0.01s)
+--- PASS: TestUUIDContextSetter (0.00s)
+--- PASS: TestUUIDStreamContextSetter (0.00s)
+--- PASS: TestStartWebServerHTTP (0.04s)
+--- PASS: TestStartWebServerHTTPS (0.01s)
+--- PASS: TestLocalOnlyWithoutAuth (0.00s)
+--- PASS: TestWebServerIgnoresMethodOverride (0.01s)
+PASS
+ok  	github.com/codenotary/immudb/pkg/server	55.966s

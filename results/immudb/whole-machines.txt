@@ -1,0 +1,98 @@
+== p3
+immudb 1.12.5 Commit  : 87ca1003647c108ae172956f902cadba25bc6779 | p3, plain, 5 s
+100 writes confirmed
+before the cut: immudb.identifier 12 bytes
+after the power cut: immudb.identifier 0 bytes
+IT DOES NOT START: immudb 2026/12/27 01:11:00 ERROR: Unable to get or set uuid: xid: invalid ID
+once more: immudb 2026/12/27 01:11:04 ERROR: Unable to get or set uuid: xid: invalid ID
+with the empty file removed by hand it starts; 100 of 100 confirmed keys can be read
+== p1
+immudb 1.12.5 Commit  : 87ca1003647c108ae172956f902cadba25bc6779 | p1, plain, 10 s
+100 writes confirmed
+before the cut: immudb.identifier 12 bytes
+after the power cut: immudb.identifier 0 bytes
+IT DOES NOT START: immudb 2026/12/27 01:08:34 ERROR: Unable to get or set uuid: xid: invalid ID
+once more: immudb 2026/12/27 01:08:38 ERROR: Unable to get or set uuid: xid: invalid ID
+with the empty file removed by hand it starts; 100 of 100 confirmed keys can be read
+== p2
+immudb 1.12.5 Commit  : 87ca1003647c108ae172956f902cadba25bc6779 | p2, plain, 10 s
+100 writes confirmed
+before the cut: immudb.identifier 12 bytes
+after the power cut: immudb.identifier 0 bytes
+IT DOES NOT START: immudb 2026/12/27 01:09:54 ERROR: Unable to get or set uuid: xid: invalid ID
+once more: immudb 2026/12/27 01:09:58 ERROR: Unable to get or set uuid: xid: invalid ID
+with the empty file removed by hand it starts; 100 of 100 confirmed keys can be read
+== p6
+immudb 1.12.5 Commit  : 87ca1003647c108ae172956f902cadba25bc6779 | p6, plain, 10 s
+100 writes confirmed
+before the cut: immudb.identifier 12 bytes
+after the power cut: immudb.identifier 0 bytes
+IT DOES NOT START: immudb 2026/12/27 01:13:38 ERROR: Unable to get or set uuid: xid: invalid ID
+once more: immudb 2026/12/27 01:13:42 ERROR: Unable to get or set uuid: xid: invalid ID
+with the empty file removed by hand it starts; 100 of 100 confirmed keys can be read
+== p4
+immudb 1.12.5 Commit  : 87ca1003647c108ae172956f902cadba25bc6779 | p4, plain, 20 s
+100 writes confirmed
+before the cut: immudb.identifier 12 bytes
+after the power cut: immudb.identifier 0 bytes
+IT DOES NOT START: immudb 2026/12/27 01:11:15 ERROR: Unable to get or set uuid: xid: invalid ID
+once more: immudb 2026/12/27 01:11:19 ERROR: Unable to get or set uuid: xid: invalid ID
+with the empty file removed by hand it starts; 100 of 100 confirmed keys can be read
+== p5
+immudb 1.12.5 Commit  : 87ca1003647c108ae172956f902cadba25bc6779 | p5, plain, 25 s
+100 writes confirmed
+before the cut: immudb.identifier 12 bytes
+after the power cut: immudb.identifier 0 bytes
+IT DOES NOT START: immudb 2026/12/27 01:12:35 ERROR: Unable to get or set uuid: xid: invalid ID
+once more: immudb 2026/12/27 01:12:39 ERROR: Unable to get or set uuid: xid: invalid ID
+with the empty file removed by hand it starts; 100 of 100 confirmed keys can be read
+== p8
+immudb 1.12.5 Commit  : 87ca1003647c108ae172956f902cadba25bc6779 | p8, plain, 28 s
+100 writes confirmed
+before the cut: immudb.identifier 12 bytes
+after the power cut: immudb.identifier 0 bytes
+IT DOES NOT START: immudb 2026/12/27 01:16:36 ERROR: Unable to get or set uuid: xid: invalid ID
+once more: immudb 2026/12/27 01:16:40 ERROR: Unable to get or set uuid: xid: invalid ID
+with the empty file removed by hand it starts; 100 of 100 confirmed keys can be read
+== p7
+immudb 1.12.5 Commit  : 87ca1003647c108ae172956f902cadba25bc6779 | p7, plain, 45 s
+100 writes confirmed
+before the cut: immudb.identifier 12 bytes
+after the power cut: immudb.identifier 12 bytes
+it starts; 100 of 100 confirmed keys can be read
+== c1
+immudb 1.12.5 Commit  : 87ca1003647c108ae172956f902cadba25bc6779 | c1, flushed, 10 s
+100 writes confirmed
+before the cut: immudb.identifier 12 bytes
+after the power cut: immudb.identifier 12 bytes
+it starts; 100 of 100 confirmed keys can be read
+== c2
+immudb 1.12.5 Commit  : 87ca1003647c108ae172956f902cadba25bc6779 | c2, flushed, 10 s
+100 writes confirmed
+before the cut: immudb.identifier 12 bytes
+after the power cut: immudb.identifier 12 bytes
+it starts; 100 of 100 confirmed keys can be read
+== c3
+immudb 1.12.5 Commit  : 87ca1003647c108ae172956f902cadba25bc6779 | c3, flushed, 25 s
+100 writes confirmed
+before the cut: immudb.identifier 12 bytes
+after the power cut: immudb.identifier 12 bytes
+it starts; 100 of 100 confirmed keys can be read
+== f2
+no version info available | f2, plain, 5 s
+100 writes confirmed
+before the cut: immudb.identifier 12 bytes
+after the power cut: immudb.identifier 12 bytes
+it starts; 100 of 100 confirmed keys can be read
+== f1
+no version info available | f1, plain, 10 s
+100 writes confirmed
+before the cut: immudb.identifier 12 bytes
+after the power cut: immudb.identifier 12 bytes
+it starts; 100 of 100 confirmed keys can be read
+== f3
+no version info available | f3, plain, 20 s
+100 writes confirmed
+before the cut: immudb.identifier 12 bytes
+after the power cut: immudb.identifier 12 bytes
+it starts; 100 of 100 confirmed keys can be read

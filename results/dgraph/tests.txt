@@ -1,0 +1,17 @@
+$ go test -count=1 -v ./raftwal     # Dgraph 25.5.2 with patches/dgraph-snapshot.diff
+--- PASS: TestEntryReadWrite (0.02s)
+--- PASS: TestLogRotate (31.98s)
+--- PASS: TestLogGrow (5.78s)
+--- PASS: TestStorageTerm (0.02s)
+--- PASS: TestStorageEntries (0.01s)
+--- PASS: TestStorageLastIndex (0.02s)
+--- PASS: TestStorageFirstIndex (0.01s)
+--- PASS: TestStorageCreateSnapshot (0.03s)
+--- PASS: TestStorageAppend (0.02s)
+--- PASS: TestMetaFile (0.00s)
+--- PASS: TestEntryFile (0.01s)
+--- PASS: TestTruncateStorage (0.28s)
+--- PASS: TestStorageOnlySnap (0.06s)
+--- PASS: TestStorageBig (3.25s)
+PASS
+ok  	github.com/dgraph-io/dgraph/v25/raftwal	42.049s

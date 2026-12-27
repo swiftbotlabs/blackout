@@ -1,0 +1,163 @@
+== k2
+Dgraph version   : v25.5.2 | k2, killed 10 s after the deletion
+alpha is healthy: yes
+28000 of 28000 mutations confirmed, the last at 03:06:34
+00002.wal wal.meta I1227 03:07:39.741732    2199 draft.go:773] Creating snapshot at Index: 32985, ReadTs: 59144
+log files after the power cut: 00002.wal wal.meta ; alpha starts again: NO
+
+I1227 03:08:13.011506    1596 storage.go:109] Init Raft Storage with snap: 0, first: 30001, last: 32986
+== k3
+Dgraph version   : v25.5.2 | k3, killed 10 s after the deletion
+alpha is healthy: yes
+28000 of 28000 mutations confirmed, the last at 03:10:58
+00002.wal wal.meta I1227 03:12:03.455384    2221 draft.go:773] Creating snapshot at Index: 32989, ReadTs: 59149
+log files after the power cut: 00002.wal wal.meta ; alpha starts again: NO
+
+I1227 03:12:46.643674    1590 storage.go:109] Init Raft Storage with snap: 0, first: 30001, last: 32990
+I1227 03:12:49.042029    1590 log.go:22] 1 switched to configuration voters=()
+2026/12/27 03:12:49 Assert failed
+once more: NO; 2026/12/27 03:12:57 Assert failed
+with the folder w of the alpha removed by hand: yes
+{"data":{"q":[{"count":28000}]},"extensions":{"server_latency":{"parsing_ns":69240,"processing_ns":238461578,"encoding_ns":6383501,"assign_timestamp_ns":940815,"total_ns":245922559},"txn":{"start_ts":
+
+I1227 03:13:03.236698    2072 storage.go:109] Init Raft Storage with snap: 0, first: 1, last: 0
+== k4
+Dgraph version   : v25.5.2 | k4, killed 10 s after the deletion
+alpha is healthy: yes
+28000 of 28000 mutations confirmed, the last at 03:12:20
+00002.wal wal.meta I1227 03:13:28.489917    2220 draft.go:773] Creating snapshot at Index: 32914, ReadTs: 59143
+log files after the power cut: 00002.wal wal.meta ; alpha starts again: NO
+
+I1227 03:14:12.251221    1594 storage.go:109] Init Raft Storage with snap: 0, first: 30001, last: 32915
+I1227 03:14:16.751684    1594 log.go:22] 1 switched to configuration voters=()
+2026/12/27 03:14:16 Assert failed
+once more: NO; 2026/12/27 03:14:24 Assert failed
+with the folder w of the alpha removed by hand: yes
+{"data":{"q":[{"count":28000}]},"extensions":{"server_latency":{"parsing_ns":91772,"processing_ns":435892796,"encoding_ns":6083710,"assign_timestamp_ns":958326,"total_ns":443083692},"txn":{"start_ts":
+
+I1227 03:14:30.538850    2089 storage.go:109] Init Raft Storage with snap: 0, first: 1, last: 0
+== k5
+Dgraph version   : v25.5.2 | k5, killed 20 s after the deletion
+alpha is healthy: yes
+28000 of 28000 mutations confirmed, the last at 03:15:17
+00002.wal wal.meta I1227 03:16:22.849258    2205 draft.go:773] Creating snapshot at Index: 32724, ReadTs: 59127
+log files after the power cut: 00002.wal wal.meta ; alpha starts again: NO
+
+I1227 03:17:06.592745    1593 storage.go:109] Init Raft Storage with snap: 0, first: 30001, last: 32725
+I1227 03:17:08.833000    1593 log.go:22] 1 switched to configuration voters=()
+2026/12/27 03:17:08 Assert failed
+once more: NO; 2026/12/27 03:17:16 Assert failed
+with the folder w of the alpha removed by hand: yes
+{"data":{"q":[{"count":28000}]},"extensions":{"server_latency":{"parsing_ns":96970,"processing_ns":377121511,"encoding_ns":5540241,"assign_timestamp_ns":699544,"total_ns":383525903},"txn":{"start_ts":
+
+I1227 03:17:22.445883    2073 storage.go:109] Init Raft Storage with snap: 0, first: 1, last: 0
+== k6
+Dgraph version   : v25.5.2 | k6, killed 7 s after the deletion
+alpha is healthy: yes
+28000 of 28000 mutations confirmed, the last at 03:16:44
+00002.wal wal.meta I1227 03:17:49.499029    2202 draft.go:773] Creating snapshot at Index: 32859, ReadTs: 59135
+log files after the power cut: 00002.wal wal.meta ; alpha starts again: NO
+
+I1227 03:18:25.536940    1594 storage.go:109] Init Raft Storage with snap: 0, first: 30001, last: 32860
+I1227 03:18:27.915096    1594 log.go:22] 7 switched to configuration voters=()
+2026/12/27 03:18:27 Assert failed
+once more: NO; 2026/12/27 03:18:36 Assert failed
+with the folder w of the alpha removed by hand: yes
+{"data":{"q":[{"count":28000}]},"extensions":{"server_latency":{"parsing_ns":471716,"processing_ns":417964865,"encoding_ns":8439287,"assign_timestamp_ns":3853256,"total_ns":430958262},"txn":{"start_ts
+
+I1227 03:18:42.116217    2074 storage.go:109] Init Raft Storage with snap: 0, first: 1, last: 0
+== k7
+Dgraph version   : v25.5.2 | k7, killed 45 s after the deletion
+alpha is healthy: yes
+28000 of 28000 mutations confirmed, the last at 03:23:13
+00002.wal wal.meta I1227 03:24:18.753954    2197 draft.go:773] Creating snapshot at Index: 33073, ReadTs: 59154
+log files after the power cut: 00002.wal wal.meta ; alpha starts again: yes
+{"data":{"q":[{"count":28000}]},"extensions":{"server_latenc
+
+I1227 03:25:22.267681    1591 storage.go:109] Init Raft Storage with snap: 33073, first: 33074, last: 33074
+I1227 03:25:24.525459    1591 log.go:22] 1 switched to configuration voters=(1)
+== f1
+Dgraph version   : dev | f1, killed 10 s after the deletion
+alpha is healthy: yes
+28000 of 28000 mutations confirmed, the last at 03:18:56
+00002.wal wal.meta I1227 03:20:01.793994    2196 draft.go:773] Creating snapshot at Index: 32931, ReadTs: 59145
+log files after the power cut: 00002.wal wal.meta ; alpha starts again: yes
+{"data":{"q":[{"count":28000}]},"extensions":{"server_latenc
+
+I1227 03:20:31.852568    1591 storage.go:109] Init Raft Storage with snap: 32931, first: 32932, last: 32932
+I1227 03:20:34.271232    1591 log.go:22] 1 switched to configuration voters=(1)
+== f2
+Dgraph version   : dev | f2, killed 10 s after the deletion
+alpha is healthy: yes
+28000 of 28000 mutations confirmed, the last at 03:20:07
+00002.wal wal.meta I1227 03:21:12.315480    2197 draft.go:773] Creating snapshot at Index: 33034, ReadTs: 59156
+log files after the power cut: 00002.wal wal.meta ; alpha starts again: yes
+{"data":{"q":[{"count":28000}]},"extensions":{"server_latenc
+
+I1227 03:21:49.181012    1592 storage.go:109] Init Raft Storage with snap: 33034, first: 33035, last: 33035
+I1227 03:21:52.431868    1592 log.go:22] 1 switched to configuration voters=(1)
+== f3
+Dgraph version   : dev | f3, killed 20 s after the deletion
+alpha is healthy: yes
+28000 of 28000 mutations confirmed, the last at 03:22:01
+00002.wal wal.meta I1227 03:23:05.931202    2181 draft.go:773] Creating snapshot at Index: 32936, ReadTs: 59154
+log files after the power cut: 00002.wal wal.meta ; alpha starts again: yes
+{"data":{"q":[{"count":28000}]},"extensions":{"server_latenc
+
+I1227 03:23:47.633791    1594 storage.go:109] Init Raft Storage with snap: 32936, first: 32937, last: 32937
+I1227 03:23:50.404817    1594 log.go:22] 1 switched to configuration voters=(1)
+== d1
+Dgraph version   : v25.5.2 | d1, killed 8 s after the deletion
+alpha is healthy: yes
+30000 of 30000 mutations confirmed
+00002.wal wal.meta I1227 02:08:01.069732    1788 draft.go:773] Creating snapshot at Index: 35844, ReadTs: 62458
+log files after the power cut: 00001.wal 00002.wal wal.meta ; alpha starts again: yes
+{"data":{"q":[{"count":30000}]},"extensions":{"server_latenc
+
+I1227 02:08:29.374444    1524 storage.go:109] Init Raft Storage with snap: 35844, first: 35845, last: 35845
+== d2
+Dgraph version   : v25.5.2 | d2, killed 12 s after the deletion
+alpha is healthy: yes
+30000 of 30000 mutations confirmed
+00002.wal wal.meta I1227 02:08:00.239590    1791 draft.go:773] Creating snapshot at Index: 35858, ReadTs: 62486
+log files after the power cut: 00001.wal 00002.wal wal.meta ; alpha starts again: yes
+{"data":{"q":[{"count":30000}]},"extensions":{"server_latenc
+
+I1227 02:08:34.253666    1532 storage.go:109] Init Raft Storage with snap: 35858, first: 35859, last: 35859
+== e1
+Dgraph version   : v25.5.2 | e1, killed 7 s after the deletion
+alpha is healthy: yes
+30000 of 30000 mutations confirmed
+00002.wal wal.meta I1227 02:13:26.467357    1866 draft.go:773] Creating snapshot at Index: 35770, ReadTs: 62459
+log files after the power cut: 00002.wal wal.meta ; alpha starts again: yes
+{"data":{"q":[{"count":30000}]},"extensions":{"server_latenc
+
+I1227 02:13:58.140522    1594 storage.go:109] Init Raft Storage with snap: 35770, first: 35771, last: 35771
+== g1
+Dgraph version   : v25.5.2 | g1, killed 10 s after the deletion
+alpha is healthy: yes
+27000
+02:16:42 of 27000 mutations confirmed
+00002.wal wal.meta I1227 02:17:00.702867    1869 draft.go:773] Creating snapshot at Index: 32398, ReadTs: 56242
+log files after the power cut: 00002.wal wal.meta ; alpha starts again: yes
+{"data":{"q":[{"count":27000}]},"extensions":{"server_latenc
+
+I1227 02:17:33.971942    1595 storage.go:109] Init Raft Storage with snap: 32398, first: 32399, last: 32399
+== j2
+Dgraph version   : v25.5.2 | j2, killed 7 s after the deletion
+alpha is healthy: yes
+29500 of 29500 mutations confirmed, the last at 02:51:26
+00002.wal wal.meta I1227 02:51:26.449900    1992 draft.go:773] Creating snapshot at Index: 34546, ReadTs: 61378
+log files after the power cut: 00002.wal wal.meta ; alpha starts again: yes
+{"data":{"q":[{"count":29500}]},"extensions":{"server_latenc
+
+I1227 02:52:02.988871    1592 storage.go:109] Init Raft Storage with snap: 34546, first: 34547, last: 35111
+== j4
+Dgraph version   : v25.5.2 | j4, killed 15 s after the deletion
+alpha is healthy: yes
+29500 of 29500 mutations confirmed, the last at 02:54:31
+00002.wal wal.meta I1227 02:54:47.815837    1864 draft.go:773] Creating snapshot at Index: 35582, ReadTs: 61941
+log files after the power cut: 00002.wal wal.meta ; alpha starts again: yes
+{"data":{"q":[{"count":29500}]},"extensions":{"server_latenc
+
+I1227 02:55:43.270719    1608 storage.go:109] Init Raft Storage with snap: 35582, first: 35583, last: 35583

@@ -1,0 +1,22 @@
+# One immudb server, frozen a few seconds after its first start: does what it wrote at the start outlive a power cut that
+# comes so early? It runs as it comes, but without a login, so that the client needs none. The help of its option
+# --synced, which is on by default, says: "synced mode prevents data lost under unexpected crashes".
+# https://github.com/codenotary/immudb/blob/v1.12.5/cmd/immudb/command/init.go
+name = "immudb-first-seconds"
+
+[database]
+image = "docker.io/codenotary/immudb:1.12.5"
+servers = 1
+memory_mb = 512
+command = ["/usr/sbin/immudb", "--auth=false"]
+
+[client]
+driver = "http"
+url = "http://{ip}:8080"
+write = 'POST /api/db/set {"KVs": [{"key": "{record:base64}", "value": "MQ=="}]}'
+# Every key that begins with w, at most 2,500: more than a client writes in this time.
+read = 'POST /api/db/scan {"prefix": "dw==", "limit": 2500}'
+copy = 'POST /api/db/scan {"prefix": "dw==", "limit": 2500}'
+
+[freeze]
+after_seconds = 3

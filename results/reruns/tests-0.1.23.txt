@@ -1,0 +1,459 @@
+$ cargo test -p virtax-vmm --no-fail-fast     # the tag v0.1.23 with patches/1992-forced-stop-0.1.22.diff, 27 December 2026. Only the lines of the tests, without what the programs logged
+     Running unittests src/lib.rs
+running 295 tests
+test assets::shown::tests::only_a_path_inside_the_assets_is_a_place ... ok
+test assets::shown::tests::a_file_that_cannot_be_read_is_not_gained ... ok
+test assets::tests::the_image_of_the_same_files_keeps_its_name_from_build_to_build ... ok
+test assets::shown::tests::a_symlink_named_as_the_file_is_followed ... ok
+test assets::shown::tests::a_tree_with_a_device_a_fifo_or_a_socket_gains_nothing ... ok
+test assets::shown::tests::a_directory_is_gained_into_one_that_is_there ... ok
+test call::tests::a_message_to_init_past_the_bound_is_not_sent ... ok
+test call::tests::a_method_is_a_grpc_path ... ok
+test call::tests::a_stream_that_fails_on_its_way_to_init_fails_the_call_and_never_ends_it ... ok
+test fitting::tests::a_largest_packet_out_of_range_is_refused ... ok
+test fitting::tests::a_net_carries_1500_bytes_unless_told ... ok
+test call::tests::the_ended_ask_has_a_connection_of_its_own_opened_again_once_it_broke ... ok
+test orders::lost::a_machine_whose_block_cannot_be_had_back_cannot_start_and_the_block_is_named ... ok
+test orders::lost::every_block_that_cannot_be_had_back_is_named ... ok
+test orders::tests::a_device_not_given_up_in_time_is_refused_naming_it ... ok
+test orders::tests::a_host_that_shows_less_than_the_machine_was_shown_refuses_it_naming_what_it_lacks ... ok
+test orders::tests::a_device_its_machine_let_go_of_late_leaves_the_record_and_the_change_is_told ... ok
+test call::tests::a_message_init_sends_is_taken_up_to_the_bound_and_one_past_it_fails_the_call ... ok
+test orders::tests::a_machine_s_shape_comes_back_as_it_was_built ... ok
+test orders::tests::a_machine_taken_but_not_prepared_is_not_restored_nor_throttled ... ok
+test assets::shown::tests::a_directory_is_gained_with_its_whole_tree ... ok
+test orders::tests::a_machine_that_ended_by_itself_says_why_while_it_is_stopped ... ok
+test orders::tests::a_plain_holding_reads_no_msrs_and_a_move_s_reads_them ... ok
+test orders::tests::a_running_x86_64_machine_takes_and_gives_up_devices ... ok
+test orders::tests::a_shape_without_processors_or_queues_is_refused ... ok
+test assets::tests::a_later_directory_wins_a_clash ... ok
+test assets::tests::a_file_added_later_appears_and_nothing_else_moves ... ok
+test assets::tests::the_image_of_the_same_files_with_the_same_gains_keeps_its_name_from_build_to_build ... ok
+test orders::tests::a_state_that_names_no_assets_is_refused_for_a_machine_with_assets ... ok
+test assets::shown::tests::a_tree_without_room_gains_nothing ... ok
+test orders::tests::a_panic_while_a_machine_that_ended_itself_is_let_go_leaves_it_stopped_and_nothing_waiting ... ok
+test assets::tests::the_image_holds_every_file_of_the_directory ... ok
+test orders::tests::a_vmm_that_stops_ends_its_streams_finished_only_when_its_machine_stopped ... ok
+test assets::shown::tests::a_file_cannot_be_gained_where_one_is_already ... ok
+test orders::tests::the_msrs_are_said_only_with_a_running_machine_s_build ... ok
+test assets::tests::the_same_files_make_the_same_image_once ... ok
+test assets::shown::tests::assets_opened_again_from_their_file_gain_as_the_made_ones_do ... ok
+test orders::tests::what_a_machine_is_shown_that_cannot_be_read_is_not_compared ... ok
+test saved::tests::a_state_reads_back_as_it_was_saved ... ok
+test saved::tests::a_state_with_owed_slots_is_read_by_a_build_that_knows_none ... ok
+test saved::tests::another_version_is_refused_before_it_is_read ... ok
+test assets::shown::tests::the_same_gains_on_a_fresh_mapping_make_the_same_bytes ... ok
+test storage::tests::a_lease_lets_go_of_the_attachment_it_was_answered_and_takes_superseded_as_done ... ok
+test storage::tests::a_volume_is_served_on_a_socket_named_after_the_hash_of_its_name ... ok
+test orders::tests::a_state_is_carried_on_over_the_assets_handed_with_it ... ok
+test storage::tests::an_attach_says_its_machine_and_a_disk_another_machine_has_is_refused_in_its_words ... ok
+test vm::arch::aarch64::abort::tests::a_load_or_store_without_a_syndrome_ends_the_machine_even_on_the_assets ... ok
+test vm::arch::aarch64::abort::tests::cache_maintenance_anywhere_else_ends_the_machine_in_words ... ok
+test vm::arch::aarch64::abort::tests::cache_maintenance_on_the_readonly_assets_is_stepped_over ... ok
+test vm::arch::aarch64::clock::tests::the_clock_names_itself_as_a_pl031_primecell ... ok
+test vm::arch::aarch64::clock::tests::the_clock_reads_the_host_s_time_and_keeps_what_is_loaded ... ok
+test vm::arch::aarch64::fdt::tests::a_root_with_one_property_is_laid_out_as_the_format_says_with_no_reservations ... ok
+test vm::arch::aarch64::fdt::tests::an_open_node_is_not_finished ... ok
+test vm::arch::aarch64::fdt::tests::names_are_kept_once_and_values_padded_to_words ... ok
+test vm::arch::aarch64::image::tests::a_gzip_or_a_short_file_is_no_image ... ok
+test vm::arch::aarch64::image::tests::a_header_says_its_offset_and_size ... ok
+test vm::arch::aarch64::image::tests::an_image_is_placed_only_where_it_ends_in_the_address_space ... ok
+test vm::arch::aarch64::image::tests::an_old_header_without_a_size_is_at_the_old_offset ... ok
+test vm::arch::aarch64::layout::tests::every_processor_has_a_redistributor_below_the_serial_port_s_neighbours ... ok
+test vm::arch::aarch64::layout::tests::memory_is_one_stretch_from_two_gib ... ok
+test vm::arch::aarch64::layout::tests::the_kernel_follows_the_comeback_pages_on_a_two_mib_boundary ... ok
+test vm::arch::aarch64::layout::tests::the_v2m_frame_gives_every_spi_above_the_machine_s_own_lines ... ok
+test vm::arch::aarch64::shown::tests::a_host_with_a_field_lower_lacks_it_by_its_bits ... ok
+test vm::arch::aarch64::shown::tests::a_host_with_as_much_or_more_lacks_nothing ... ok
+test vm::arch::aarch64::shown::tests::a_signed_field_absent_is_less_than_present ... ok
+test vm::arch::aarch64::shown::tests::another_processor_is_named_by_its_midr ... ok
+test vm::arch::aarch64::shown::tests::double_lock_absent_is_less_than_present ... ok
+test vm::arch::aarch64::shown::tests::what_is_shown_reads_back_as_it_was_written ... ok
+test vm::arch::aarch64::tree::tests::a_machine_with_a_gic_v2_has_its_gic_and_its_frame_and_nothing_of_a_gic_v3 ... ok
+test vm::arch::aarch64::tree::tests::a_machine_with_a_gic_v3_is_given_the_tree_it_was_given_before ... ok
+test vm::arch::aarch64::tree::tests::a_window_above_four_gib_is_sixty_four_bit_memory ... ok
+test vm::arch::aarch64::tree::tests::processors_past_fifteen_take_the_next_affinity ... ok
+test vm::arch::aarch64::tree::tests::the_comeback_pages_are_kept_out_of_the_kernel_s_memory ... ok
+test vm::arch::aarch64::tree::tests::the_redistributors_cover_every_processor_made_not_only_those_present ... ok
+test vm::arch::aarch64::tree::tests::the_tree_names_every_device_a_kernel_needs_to_start ... ok
+test assets::shown::tests::a_tree_that_lands_on_anything_there_gains_nothing ... ok
+test vm::arch::x86_64::acpi::tests::every_processor_up_to_the_most_has_a_device_and_answers_the_scan ... ok
+test vm::arch::x86_64::acpi::tests::every_slot_can_be_plugged_and_ejected ... ok
+test vm::arch::x86_64::acpi::tests::processors_beyond_those_running_are_online_capable_in_a_revised_madt ... ok
+test vm::arch::x86_64::acpi::tests::only_a_machine_with_the_acpi_timer_names_it ... ok
+test vm::arch::x86_64::cpu::tests::a_code_segment_reads_back_as_long_mode ... ok
+test vm::arch::x86_64::cpu::tests::a_machine_started_is_one_package_of_as_many_cores_as_processors_a_thread_each ... ok
+test vm::arch::x86_64::cpu::tests::a_processor_placed_from_entries_saved_with_one_level_keeps_one_level ... ok
+test vm::arch::x86_64::cpu::tests::a_topology_field_is_wide_enough_for_every_processor ... ok
+test vm::arch::x86_64::cpu::tests::the_firmware_starts_in_flat_32_bit_protected_mode ... ok
+test vm::arch::x86_64::firmware::tests::a_file_with_no_pvh_entry_is_refused ... ok
+test vm::arch::x86_64::firmware::tests::the_firmware_sees_the_same_memory_as_a_kernel ... ok
+test vm::arch::x86_64::firmware::tests::the_firmware_starts_at_its_pvh_entry_with_its_start_info ... ok
+test vm::arch::x86_64::acpi::tests::the_tables_of_the_most_processors_fit_below_the_smbios_tables ... ok
+test vm::arch::x86_64::firmware::tests::the_start_info_and_its_map_fit_before_the_zero_page ... ok
+test orders::tests::a_machine_is_not_prepared_over_other_assets_than_it_sees_where_it_runs ... ok
+test vm::arch::x86_64::firmware::tests::the_tables_below_1_mib_are_never_ram ... ok
+test vm::arch::x86_64::layout::tests::memory_past_the_hole_continues_above_four_gib ... ok
+test vm::arch::x86_64::layout::tests::small_memory_lies_below_the_hole ... ok
+test vm::arch::x86_64::layout::tests::memory_to_grow_into_lies_between_memory_and_the_window ... ok
+test vm::arch::x86_64::legacy::tests::a_clock_register_is_in_bcd ... ok
+test vm::arch::x86_64::legacy::tests::days_since_the_epoch_become_dates ... ok
+test vm::arch::x86_64::legacy::tests::the_acpi_timer_counts_at_its_frequency_in_24_bits ... ok
+test vm::arch::x86_64::legacy::tests::the_acpi_timer_reads_in_parts ... ok
+test vm::arch::x86_64::shown::tests::what_a_machine_is_shown_reads_back_as_written ... ok
+test vm::arch::x86_64::shown::tests::a_host_lacks_only_what_it_cannot_give_of_what_the_machine_was_shown ... ok
+test vm::arch::x86_64::smbios::tests::a_machine_id_that_is_a_uuid_is_its_own_uuid ... ok
+test vm::arch::x86_64::smbios::tests::any_other_machine_id_gives_a_stable_version_8_uuid ... ok
+test vm::arch::x86_64::smbios::tests::the_entry_point_sums_to_zero_and_points_at_the_tables ... ok
+test vm::arch::x86_64::state::tests::a_feature_the_host_lacks_keeps_the_machine_from_carrying_on ... ok
+test vm::arch::x86_64::smbios::tests::the_tables_hold_the_firmware_the_system_and_an_end ... ok
+test vm::arch::x86_64::state::tests::a_machine_is_shown_what_any_of_its_saved_processors_shows_it ... ok
+test vm::arch::x86_64::state::tests::a_machine_started_here_and_carried_to_the_build_before_keeps_its_levels_and_gives_a_processor_them ... ok
+test vm::arch::x86_64::state::tests::a_machine_restored_keeps_what_it_was_shown_where_it_started_not_what_this_host_shows ... ok
+test vm::arch::x86_64::state::tests::a_processor_given_after_a_restore_counts_time_at_processor_0_s_saved_rate_not_this_host_s ... ok
+test vm::arch::x86_64::state::tests::a_processor_given_after_a_restore_shows_what_processor_0_was_shown_not_what_this_host_shows ... ok
+test vm::arch::x86_64::state::tests::every_msr_a_machine_carries_here_is_one_this_host_s_kvm_takes ... ignored, reads this host's processor: needs KVM
+test vm::arch::x86_64::state::tests::on_kvm_a_processor_the_state_does_not_hold_is_given_processor_0_s_set_and_rate ... ignored, needs /dev/kvm
+test vm::arch::x86_64::state::tests::a_saved_structure_of_the_wrong_size_is_refused ... ok
+test vm::arch::x86_64::state::tests::what_the_vmm_or_the_guest_sets_itself_is_not_asked_of_the_host ... ok
+test vm::arch::x86_64::tests::memory_that_ends_between_two_gib_is_followed_by_a_window ... ok
+test vm::comeback::tests::a_carry_keeps_the_count_of_resumes_and_what_the_module_knows ... ok
+test vm::comeback::tests::a_machine_from_before_the_page_starts_counting_at_one ... ok
+test vm::bus::tests::an_access_reaches_the_device_whose_range_holds_it ... ok
+test vm::comeback::tests::a_machine_whose_module_does_not_know_of_resumes_is_not_told ... ok
+test vm::comeback::tests::a_resume_sets_only_the_clock_and_counts_on ... ok
+test vm::comeback::tests::each_carry_counts_on_and_changes_the_generation ... ok
+test vm::comeback::tests::the_page_is_laid_out_for_the_guest_module ... ok
+test vm::differing_tests::a_device_only_the_state_has_is_stood_in_for_with_no_volume_or_address ... ok
+test vm::differing_tests::a_device_the_state_lacks_is_left_out_of_the_machine_built_and_carried ... ok
+test vm::differing_tests::a_state_that_kept_no_slots_is_taken_as_it_is ... ok
+test vm::hotplug::tests::a_device_an_unplug_waits_on_is_told_by_that_unplug_alone ... ignored, needs /dev/kvm
+test vm::hotplug::tests::a_device_let_go_as_its_unplug_stops_waiting_leaves_its_slot_free ... ignored, needs /dev/kvm
+test vm::hotplug::tests::a_device_not_given_up_in_time_is_kept_where_the_hotplug_never_takes_away ... ignored, needs /dev/kvm
+test vm::hotplug::tests::a_disk_plugged_again_by_the_same_name_is_neither_put_where_the_old_one_was_let_go_late_nor_ejected_with_it ... ignored, needs /dev/kvm
+test vm::differing_tests::a_state_with_the_machine_s_devices_differs_in_nothing ... ok
+test vm::fault_tests::each_fault_is_said_in_plain_words_with_what_the_vmm_said_after_them ... ok
+test vm::hotplug::tests::an_eject_takes_only_a_device_in_its_slot_and_ends_it_with_the_root_free ... ignored, needs /dev/kvm
+test vm::hotplug::tests::an_eject_this_vmm_never_asked_for_is_told ... ignored, needs /dev/kvm
+test vm::hotplug::tests::the_machine_lets_go_only_of_its_other_blocks_and_nets ... ignored, needs /dev/kvm
+test vm::hotplug::tests::a_slot_is_one_bit ... ok
+test vm::interrupts::gsi_tests::a_gone_devices_gsis_are_given_again_only_once_kvm_has_let_them_go ... ignored, needs /dev/kvm
+test vm::interrupts::gsi_tests::a_machine_holds_no_more_vectors_at_once_than_kvm_has_routes ... ignored, needs /dev/kvm
+test vm::interrupts::gsi_tests::the_gsis_a_device_gives_back_are_given_again ... ignored, needs /dev/kvm
+test vm::interrupts::gsi_tests::the_pending_bits_read_from_a_later_dword_start_at_its_first_vector ... ignored, needs /dev/kvm
+test vm::mend_tests::a_device_whose_link_breaks_while_its_machine_is_held_is_joined_only_at_its_resume ... ignored, needs /dev/kvm
+test vm::mend_tests::a_hold_never_waits_on_a_join_in_flight_and_what_it_opens_late_is_let_go ... ignored, needs /dev/kvm
+test vm::mend_tests::a_hold_never_waits_on_the_start_of_a_device_on_its_new_link ... ignored, needs /dev/kvm
+test vm::mend_tests::a_join_let_go_as_held_is_tried_again_when_the_resume_came_first ... ignored, needs /dev/kvm
+test vm::mend_tests::a_join_out_across_a_hold_and_its_resume_joins_the_device ... ignored, needs /dev/kvm
+test vm::mend_tests::a_running_device_whose_backend_is_away_past_its_patience_is_joined_again_off_the_lock ... ignored, needs /dev/kvm
+test vm::mend_tests::the_mend_of_a_device_taken_out_of_the_machine_while_its_backend_is_away_ends ... ignored, needs /dev/kvm
+test vm::interrupts::held_tests::a_bound_counts_the_vectors_held_now_not_those_ever_held ... ok
+test vm::pci::tests::a_device_is_found_removed_and_its_slot_given_again ... ok
+test vm::interrupts::held_tests::no_bound_refuses_nothing ... ok
+test vm::pci::tests::a_host_bridge_answers_in_slot_0_and_takes_no_slot ... ok
+test vm::pci::tests::a_machine_with_no_free_slot_says_how_many_wait_for_it_to_let_go ... ok
+test vm::pci::tests::a_slot_the_machine_owes_stays_owed_through_a_saved_state ... ok
+test vm::pci::tests::a_state_that_puts_a_device_where_it_owes_an_eject_is_refused ... ok
+test vm::pci::tests::a_saved_device_goes_back_to_its_slot ... ok
+test vm::pci::tests::capabilities_are_chained_from_the_pointer ... ok
+test vm::pci::tests::only_writable_bits_change ... ok
+test vm::pci::tests::a_state_without_slots_is_restored_in_order ... ok
+test vm::processors::tests::a_processor_the_machine_stopped_by_itself_is_taken_at_once ... ok
+test vm::pci::tests::a_write_that_resets_a_device_ends_it_with_the_root_free_before_it_returns ... ok
+test orders::tests::an_order_never_blocks_a_runtime_worker_while_what_the_vmm_holds_waits_on_the_runtime ... ok
+test vm::processors::tests::the_machine_gives_up_only_a_processor_the_host_asked_back ... ok
+test vm::processors::tests::a_processor_the_machine_runs_is_waited_on_and_kept_when_not_given_up ... ok
+test vm::reached::a_new_state_reaches_what_its_machine_could ... ok
+test vm::reached::an_old_state_reaches_only_what_it_had ... ok
+test vm::serial::tests::a_boot_s_log_written_byte_by_byte_waits_whole_for_a_late_reader ... ok
+test vm::serial::tests::what_a_console_reader_missed_is_said_at_most_once_a_second_and_as_it_ends ... ok
+test orders::tests::a_machine_is_prepared_over_the_assets_this_worker_kept_under_the_name_it_sees ... ok
+test vm::untouched_tests::a_vmm_built_ahead_writes_nothing_into_the_machine_s_memory ... ignored, builds a machine ahead with KVM and a tap of the host: needs root, KVM, the tap VIRTAX_TRY_TAP and its subnet's broadcast address VIRTAX_TRY_TAP_BROADCAST
+test vm::vcpu::pause_tests::a_pause_of_processors_that_all_park_holds_the_machine_whole ... ok
+test orders::tests::a_state_without_its_assets_at_hand_is_refused_naming_both ... ok
+test vm::vcpu::pause_tests::a_pause_waits_only_for_the_processors_whose_threads_still_run ... ok
+test vm::virtio::balloon::tests::the_balloon_reports_free_pages_and_never_offers_page_poisoning ... ok
+test vm::virtio::block::tests::a_chain_whose_header_or_status_is_not_as_the_device_needs_is_left_unanswered ... ok
+test vm::virtio::block::tests::a_well_made_read_is_answered_with_its_sector_and_its_status ... ok
+test vm::virtio::block::tests::data_that_goes_against_its_request_fails_it_and_moves_nothing ... ok
+test vm::virtio::loop_bench::how_fast_the_vmm_s_block_serves_a_full_ring ... ignored, a measurement: needs /dev/kvm, run as root by hand
+test vm::virtio::loop_bench::how_fast_the_vmm_s_pmem_serves_a_full_ring ... ignored, a measurement: needs /dev/kvm, run as root by hand
+test vm::virtio::mem::tests::a_request_outside_the_region_or_off_a_block_is_an_error ... ok
+test vm::virtio::mem::tests::a_shrink_the_guest_follows_only_in_part_asks_for_what_is_plugged_after_the_wait ... ok
+test vm::virtio::mem::tests::a_shrink_the_guest_follows_whole_is_left_as_asked ... ok
+test vm::virtio::mem::tests::a_state_is_never_carried_on_asking_for_less_than_it_has_plugged ... ok
+test vm::virtio::mem::tests::blocks_are_plugged_up_to_the_requested_size_and_no_further ... ok
+test vm::virtio::mem::tests::the_configuration_says_where_the_region_is_and_how_much_is_plugged ... ok
+test vm::virtio::mem::tests::unplugging_frees_blocks_and_refuses_what_is_not_plugged ... ok
+test vm::virtio::net::tests::a_command_is_read_from_the_parts_the_device_reads_and_answered_in_its_last_byte ... ok
+test vm::virtio::net::tests::a_driver_that_changes_its_pairs_over_and_over_is_answered_no_faster_than_the_host_can_bear ... ignored, makes a tap: needs root
+test vm::virtio::net::tests::a_net_started_from_a_state_gives_packets_to_as_many_pairs_as_its_driver_used ... ignored, makes a tap, opens vhost-net and KVM: needs root
+test vm::virtio::net::tests::a_vhost_net_that_cannot_be_opened_is_said_by_its_path_and_why ... ok
+test vm::virtio::net::tests::the_hardware_address_is_made_from_the_address ... ok
+test vm::virtio::net::tests::the_tap_gives_packets_only_to_the_queue_pairs_the_driver_says_it_uses ... ignored, makes a tap, opens vhost-net and KVM: needs root
+test vm::virtio::one_region_tests::a_ring_part_that_runs_from_high_ram_into_the_growth_region_is_refused ... ok
+test vm::virtio::one_region_tests::a_ring_wholly_inside_one_region_is_taken_in_each_region ... ok
+test vm::virtio::pmem::tests::a_device_reset_while_its_ring_is_kept_full_ends_within_its_bound ... ignored, needs /dev/kvm
+test vm::virtio::ring::tests::a_pass_takes_at_most_its_queue_s_places_and_none_once_told_to_stop ... ok
+test vm::virtio::ring::tests::a_request_of_as_many_parts_as_its_queue_has_places_is_read_whole ... ok
+test vm::virtio::ring::tests::a_request_of_one_part_more_than_its_queue_has_places_stops_the_queue ... ok
+test assets::tests::the_same_files_copied_at_different_times_make_the_same_image_under_the_same_name ... ok
+test vm::virtio::ring::tests::a_ring_that_says_more_requests_wait_than_it_holds_is_broken_until_set_up_again ... ok
+test vm::virtio::stand_in::tests::a_block_s_request_fails_in_its_status_byte_wherever_the_driver_laid_it ... ok
+test vm::processors::tests::with_no_one_to_say_a_processor_is_stopped_it_is_waited_on_as_before ... ok
+test vm::virtio::stand_in::tests::a_net_s_command_is_answered_done_and_a_packet_it_sends_is_taken_and_written_nothing ... ok
+test vm::virtio::stand_in::tests::a_stand_in_net_keeps_its_receive_queues_drops_what_it_sends_and_answers_commands ... ok
+test vm::virtio::stand_in::tests::a_stand_in_offers_what_its_driver_took_with_its_queues_and_configuration ... ok
+test vm::virtio::tap::tests::a_tap_that_is_not_there_or_is_down_is_refused ... ignored, makes taps: needs root
+test vm::virtio::tests::a_block_its_driver_could_not_start_for_want_of_its_link_starts_once_the_link_is_back ... ignored, needs /dev/kvm
+test vm::virtio::tests::a_block_left_needing_a_reset_by_its_link_in_a_state_of_a_build_before_goes_on ... ignored, needs /dev/kvm
+test vm::virtio::tests::a_block_restored_needing_a_reset_by_its_link_while_its_server_is_away_comes_back_waiting ... ignored, needs /dev/kvm
+test vm::virtio::tests::a_block_started_again_without_a_reset_comes_back_from_its_state_still_needing_one ... ignored, needs /dev/kvm
+test vm::virtio::tests::a_block_started_in_vain_at_a_resume_asks_for_its_mend_again ... ignored, needs /dev/kvm
+test vm::virtio::tests::a_block_whose_link_broke_while_the_machine_wrote_asks_again_exactly_what_was_not_answered ... ignored, needs /dev/kvm
+test vm::virtio::stand_in::tests::nothing_stands_in_for_a_device_of_another_kind ... ok
+test vm::virtio::tests::a_device_is_shown_by_its_kind_and_name_and_the_only_one_of_its_kind_by_its_name ... ok
+test vm::virtio::tests::a_device_its_driver_reset_after_its_link_broke_is_resumable_and_starts_again ... ignored, needs /dev/kvm
+test vm::virtio::tests::a_device_the_host_cannot_start_is_not_named_as_left_needing_a_reset ... ignored, needs /dev/kvm
+test vm::virtio::tests::a_driver_s_start_over_a_running_device_leaves_no_thread_on_its_ring ... ignored, needs /dev/kvm
+test vm::virtio::tests::a_driver_s_start_over_a_running_device_starts_nothing_and_ends_it_with_the_root_free ... ignored, needs /dev/kvm
+test vm::virtio::tests::a_queue_address_written_eight_bytes_at_once_is_set_whole ... ignored, needs /dev/kvm
+test vm::virtio::tests::a_queue_address_written_once_the_driver_is_ok_changes_nothing_a_pause_or_a_restore_takes_up ... ignored, needs /dev/kvm
+test vm::virtio::tests::a_queue_is_set_only_before_it_is_enabled_and_before_the_driver_is_ok ... ok
+test vm::virtio::tests::a_reset_written_to_the_status_is_done_when_the_write_returns ... ignored, needs /dev/kvm
+test vm::virtio::tests::a_restored_device_whose_ring_crosses_two_regions_comes_back_needing_a_reset ... ignored, needs /dev/kvm
+test vm::virtio::tests::a_save_refused_for_requests_in_flight_leaves_the_block_going_on_from_what_was_answered ... ignored, needs /dev/kvm
+test vm::virtio::tests::a_start_a_resume_and_a_restore_start_the_device_and_a_reset_lets_its_driver_start_it_again ... ignored, needs /dev/kvm
+test vm::virtio::tests::an_unjoined_turn_starts_only_a_block_still_waiting_and_leaves_one_started ... ignored, needs /dev/kvm
+test vm::virtio::tests::queues_that_cannot_be_taken_up_leave_the_device_needing_a_reset ... ignored, needs /dev/kvm
+test vm::virtio::vhost_user::tests::a_block_s_requests_in_flight_are_kept_across_its_storage_server_s_sessions_until_it_resets ... ignored, needs /dev/kvm
+test vm::virtio::tests::a_queue_outside_the_machines_memory_or_across_two_regions_does_not_fit ... ok
+test vm::virtio::vhost_user::tests::a_block_shows_the_storage_server_s_configuration_with_its_own_count_of_queues ... ok
+test vm::virtio::vhost_user::tests::a_driver_s_start_without_a_reset_starts_nothing_and_the_device_needs_one ... ignored, needs /dev/kvm
+test vm::virtio::vhost_user::tests::a_machine_s_end_does_not_wait_for_a_storage_server_that_answers_no_stop ... ok
+test vm::virtio::vhost_user::tests::a_block_the_storage_server_says_has_changed_reads_its_new_size_and_raises_the_change ... ok
+test vm::serial::tests::what_comes_past_so_many_waiting_bytes_is_counted_and_said ... ok
+test vm::processors::tests::a_processor_the_machine_turns_off_is_taken_before_or_while_it_is_removed ... ok
+test orders::tests::two_builds_of_one_library_are_other_assets ... ok
+test vm::virtio::vhost_user::tests::a_ring_whose_requests_are_all_answered_when_it_stops_is_saved_where_it_stopped ... ok
+test orders::tests::a_state_is_carried_on_over_the_assets_this_worker_kept ... ok
+test orders::tests::a_stop_or_start_in_the_instant_a_machine_ends_itself_waits_until_its_disks_are_let_go ... ok
+test vm::virtio::vsock::connections::tests::a_connection_let_go_of_waits_for_the_machine_a_while_and_is_then_reset ... ok
+test vm::virtio::vsock::connections::tests::a_connection_the_machine_ends_in_time_is_not_reset ... ok
+test vm::virtio::vsock::connections::tests::a_dropped_connection_shuts_down_and_waits_for_the_machine ... ok
+test vm::virtio::vhost_user::tests::a_storage_server_that_hangs_up_while_its_requests_are_waited_for_ends_the_wait_at_once ... ok
+test vm::virtio::vsock::connections::tests::a_machine_that_sends_past_the_room_said_loses_the_connection_at_the_room ... ok
+test vm::virtio::vsock::connections::tests::a_ready_driver_and_a_connection_from_the_machine_are_signs_that_it_may_listen ... ok
+test vm::virtio::vsock::connections::tests::a_refused_connection_says_so ... ok
+test vm::virtio::vsock::connections::tests::a_reset_device_resets_every_connection ... ok
+test assets::shown::tests::a_gained_file_is_seen_in_that_machines_mapping_only ... ok
+test vm::virtio::vsock::connections::tests::bytes_go_both_ways_within_credit ... ok
+test vm::virtio::vsock::connections::tests::closing_is_said_after_the_last_bytes ... ok
+test vm::virtio::vsock::connections::tests::nothing_connects_before_the_driver_is_ready ... ok
+test orders::tests::a_state_is_carried_on_over_its_own_directories_when_they_come_out_the_same ... ok
+test vm::virtio::vsock::connections::tests::the_device_is_told_when_the_next_connection_let_go_of_lapses_and_it_is_reset_then ... ok
+test vm::virtio::vsock::connections::tests::the_host_tells_the_machine_of_room_once_it_has_read ... ok
+test vm::virtio::vsock::connections::tests::the_machine_cannot_open_a_connection_to_the_host ... ok
+test vm::virtio::vsock::connections::tests::the_room_said_falls_as_the_buffer_fills_and_comes_back_as_it_is_read ... ok
+test vm::virtio::vsock::packet::tests::a_header_reads_back_as_it_was_written ... ok
+test vm::virtio::vsock::tests::a_call_reaches_the_machine_and_its_answer_comes_back ... ok
+test vm::virtio::vsock::tests::a_call_to_a_machine_without_a_driver_is_unavailable ... ok
+test vm::virtio::ring::tests::a_request_whose_table_says_65535_parts_stops_the_queue_after_reading_one_past_its_places ... ok
+test vm::virtio::vsock::connections::tests::at_most_so_many_connections_let_go_of_wait_and_the_first_is_reset_first ... ok
+test vm::virtio::vsock::tests::a_port_nothing_listens_on_is_refused ... ok
+test orders::tests::assets_handed_under_a_name_they_do_not_have_are_refused ... ok
+test vm::virtio::vsock::tests::queues::a_request_from_the_machine_is_answered_with_a_reset_in_its_receive_buffers ... ok
+test vm::virtio::vsock::tests::queues::the_event_queue_carries_a_transport_reset ... ok
+test vm::virtio::vsock::tests::once_the_machine_has_listened_a_refusal_is_final_at_once ... ok
+test vm::virtio::vsock::tests::queues::the_machine_s_packets_are_taken_until_the_answers_owed_fill_its_queue_and_stay_untaken_across_passes ... ok
+test vm::virtio::vsock::tests::told::a_device_stopped_with_buffers_untold_tells_them_as_it_stops ... ignored, needs /dev/kvm
+test vm::virtio::vsock::tests::told::a_guest_is_told_of_every_buffer_given_before_a_stop_after_a_pause_and_a_restore ... ignored, needs /dev/kvm
+test vm::virtio::vsock::tests::told::a_guest_is_told_of_every_buffer_given_though_the_pass_that_gave_it_spent_its_budget ... ignored, needs /dev/kvm
+test vm::virtio::vsock::tests::told::a_pass_tells_what_it_and_the_spent_passes_before_it_used ... ok
+test vm::virtio::waiting_tests::balloon_requests_waiting_at_a_pause_are_each_served_once_after_it ... ignored, needs /dev/kvm
+test vm::virtio::waiting_tests::balloon_requests_waiting_in_a_state_are_each_served_once_by_a_fresh_device ... ignored, needs /dev/kvm
+test vm::virtio::waiting_tests::block_requests_waiting_at_a_pause_are_each_served_once_after_it ... ignored, needs /dev/kvm
+test vm::virtio::waiting_tests::block_requests_waiting_in_a_state_are_each_served_once_by_a_fresh_device ... ignored, needs /dev/kvm
+test vm::virtio::waiting_tests::channel_requests_waiting_at_a_pause_are_each_served_once_after_it ... ignored, needs /dev/kvm
+test vm::virtio::waiting_tests::channel_requests_waiting_in_a_state_are_each_served_once_by_a_fresh_device ... ignored, needs /dev/kvm
+test vm::virtio::waiting_tests::memory_requests_waiting_at_a_pause_are_each_served_once_after_it ... ignored, needs /dev/kvm
+test vm::virtio::waiting_tests::memory_requests_waiting_in_a_state_are_each_served_once_by_a_fresh_device ... ignored, needs /dev/kvm
+test vm::virtio::waiting_tests::pmem_requests_waiting_at_a_pause_are_each_served_once_after_it ... ignored, needs /dev/kvm
+test vm::virtio::waiting_tests::pmem_requests_waiting_in_a_state_are_each_served_once_by_a_fresh_device ... ignored, needs /dev/kvm
+test vm::processors::tests::the_machine_clearing_removing_leaves_the_processor_being_taken_away ... ok
+test vm::virtio::vsock::tests::the_machines_failure_comes_back_untouched ... ok
+test vm::virtio::vsock::connections::tests::the_answers_owed_stop_the_taking_at_the_queue_and_the_same_one_is_owed_once ... ok
+test vm::virtio::vsock::connections::tests::a_machine_keeping_to_the_room_said_loses_nothing_to_a_slow_reader ... ok
+test vm::virtio::vhost_user::tests::a_storage_server_that_answers_a_stop_before_the_request_it_took_is_waited_for ... ok
+test vm::virtio::vhost_user::tests::a_reset_with_a_request_in_flight_waits_for_it_only_once_it_ends ... ok
+test vm::vcpu::pause_tests::a_pause_still_waits_for_a_processor_that_runs_and_has_not_parked ... ok
+test storage::tests::a_lease_whose_detach_the_storage_server_never_answers_is_let_go_within_the_bound ... ok
+test vm::virtio::vsock::tests::a_connection_asked_while_the_machine_comes_up_is_made_the_moment_init_knocks ... ok
+test vm::virtio::vsock::tests::a_machine_that_never_knocks_is_connected_to_within_the_guard ... ok
+test vm::virtio::vhost_user::tests::a_reset_asks_the_storage_server_to_stop_only_once_it_ends ... ok
+test storage::tests::an_attach_the_storage_server_never_answers_is_unreachable_within_the_bound ... ok
+test orders::tests::what_a_machine_gained_is_seen_under_a_new_name_and_carries_on ... ok
+test vm::virtio::vhost_user::tests::a_reset_whose_request_is_never_answered_drops_the_link_once_it_is_taken_up ... ok
+test vm::virtio::vhost_user::tests::a_storage_server_that_never_answers_a_request_it_took_has_its_link_dropped_and_the_save_refused ... ok
+test result: ok. 234 passed; 0 failed; 61 ignored; 0 measured; 0 filtered out; finished in 2.16s
+     Running unittests src/main.rs
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/across.rs
+running 1 test
+test a_machine_is_carried_on_over_the_assets_it_was_saved_on_and_never_others ... ignored, boots and carries on an oci machine: needs KVM, a guest kernel and init's assets that VIRTAX_TRY_* name
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/assets.rs
+running 2 tests
+test a_machine_boots_from_its_assets ... ignored, boots a machine: needs root, KVM, VIRTAX_TRY_KERNEL with virtio-pmem, DAX and EROFS built in, VIRTAX_TRY_ROOT and VIRTAX_TRY_BUSYBOX, a static busybox
+test a_machine_reads_its_assets_with_direct_access ... ignored, boots a machine: needs root, KVM, VIRTAX_TRY_KERNEL with virtio-pmem, DAX and EROFS built in, and VIRTAX_TRY_ROOT
+test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/balloon.rs
+running 1 test
+test a_machine_gives_back_the_memory_it_frees ... ignored, boots a machine: needs root, KVM and VIRTAX_TRY_KERNEL and VIRTAX_TRY_ROOT
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/boot.rs
+running 1 test
+test boots_a_machine_and_follows_what_it_does ... ignored, boots a machine: needs root, KVM and the files that VIRTAX_TRY_* name
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/call.rs
+running 1 test
+test a_call_goes_to_the_machine_and_back ... ignored, boots a machine: needs root, KVM and the files that VIRTAX_TRY_* name
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/carried_differing.rs
+running 2 tests
+test a_state_with_a_block_its_machine_no_longer_has_is_carried_on_with_a_stand_in ... ignored, boots a machine: needs KVM and VIRTAX_TRY_KERNEL, VIRTAX_TRY_ROOT; on arm64 the root must load virtax's guest module, by which a block is plugged and unplugged there
+test a_state_without_a_block_its_machine_has_is_carried_on_without_it_and_given_it_after ... ignored, boots a machine: needs KVM and VIRTAX_TRY_KERNEL, VIRTAX_TRY_ROOT; on arm64 the root must load virtax's guest module, by which a block is plugged and unplugged there
+test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/carry.rs
+running 1 test
+test a_machine_saved_while_paused_carries_on_from_its_state ... ignored, boots a machine from a vhost-user-blk disk: needs root, KVM, qemu-storage-daemon and VIRTAX_TRY_KERNEL and VIRTAX_TRY_ROOT
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/carry_call.rs
+running 1 test
+test the_first_connection_after_carrying_on_is_answered_at_once ... ignored, boots a machine: needs root, KVM and VIRTAX_TRY_KERNEL and VIRTAX_TRY_ROOT
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/channels.rs
+running 6 tests
+test resizes_a_machine_not_yet_started_up_to_its_most ... ok
+test holds_taps_only_while_it_has_no_machine ... ok
+test plugs_and_unplugs_the_devices_of_a_machine_not_yet_started ... ok
+test answers_orders_by_what_it_holds_and_stops ... ok
+test gains_files_into_the_assets_of_a_machine_not_yet_started ... ok
+test stops_while_its_last_telemetry_is_still_being_closed ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.10s
+     Running tests/comeback.rs
+running 5 tests
+test a_machine_carried_on_is_told_and_puts_its_clock_and_randomness_right ... ignored, boots a machine with the guest module: needs root, KVM and VIRTAX_TRY_KERNEL, VIRTAX_TRY_ROOT and VIRTAX_TRY_ASLEEP
+test a_machine_carried_on_paused_and_resumed_is_told_once_with_the_host_s_clock ... ignored, boots a machine with the guest module: needs root, KVM and VIRTAX_TRY_KERNEL, VIRTAX_TRY_ROOT and VIRTAX_TRY_ASLEEP
+test a_machine_prepared_and_restored_runs_on_with_the_host_s_clock_and_is_told_as_a_resume ... ignored, boots a machine with the guest module: needs root, KVM and VIRTAX_TRY_KERNEL, VIRTAX_TRY_ROOT and VIRTAX_TRY_ASLEEP
+test a_machine_resumed_after_a_pause_has_the_host_s_clock_and_nothing_more ... ignored, boots a machine with the guest module: needs root, KVM and VIRTAX_TRY_KERNEL, VIRTAX_TRY_ROOT and VIRTAX_TRY_ASLEEP
+test a_throttled_machine_runs_a_share_of_the_time_and_its_clock_keeps_time ... ignored, boots a machine with the guest module: needs root, KVM and VIRTAX_TRY_KERNEL, VIRTAX_TRY_ROOT and VIRTAX_TRY_ASLEEP
+test result: ok. 0 passed; 0 failed; 5 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/end.rs
+running 2 tests
+test a_machine_that_powers_itself_off_while_its_vmm_is_looked_at_reaches_stopped ... ignored, boots a machine from a vhost-user-blk disk: needs KVM and VIRTAX_TRY_KERNEL and VIRTAX_TRY_ROOT
+test a_machine_whose_storage_server_never_answers_the_detach_reaches_stopped_within_the_bound ... ignored, boots a machine from a vhost-user-blk disk: needs KVM and VIRTAX_TRY_KERNEL and VIRTAX_TRY_ROOT
+test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/ended.rs
+running 1 test
+test a_command_that_exits_3_is_told_and_its_machine_goes_off_once_the_end_is_heard ... ignored, boots a machine with init from its assets: needs KVM, VIRTAX_TRY_KERNEL, VIRTAX_TRY_BOOT, VIRTAX_TRY_ASSETS, VIRTAX_TRY_LIBRARY and VIRTAX_TRY_WORK
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/firmware.rs
+running 1 test
+test a_machine_boots_by_firmware_and_carries_on_from_its_state ... ignored, boots a cloud image by firmware: needs root, KVM and the files that VIRTAX_TRY_* name
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/forwards.rs
+running 1 test
+test a_forward_through_the_vmm_is_made_as_the_sessions_user ... ignored, boots a machine with init from its assets: needs KVM and the files that VIRTAX_TRY_* name
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/frozen.rs
+running 1 test
+test a_second_vmm_carries_on_over_the_frozen_layer ... ignored, needs root, KVM, the host module loaded, and the files that VIRTAX_TRY_* name
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/gic_v2.rs
+running 1 test
+test a_machine_with_a_gic_v2_boots_carries_on_and_resizes ... ignored, boots a machine with a gic-v2: needs root, an arm64 host whose KVM gives a GICv2, qemu-storage-daemon and VIRTAX_TRY_KERNEL and VIRTAX_TRY_ROOT
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/hold.rs
+running 1 test
+test a_held_tap_keeps_what_is_sent_to_it_and_a_loose_one_drops_it ... ignored, holds a tap of the host: needs root and the taps VIRTAX_TRY_HELD and VIRTAX_TRY_LOOSE with an address each
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/inside.rs
+running 1 test
+test reaches_inside_a_machine_through_its_vmm ... ignored, boots a machine with init from its assets: needs KVM and the files that VIRTAX_TRY_* name
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/perf_vmm.rs
+running 1 test
+test perf_vmm ... ignored, a measurement: needs KVM and VIRTAX_TRY_KERNEL, VIRTAX_TRY_ROOT
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/plugged_inside.rs
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/plugged_net.rs
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/power.rs
+running 2 tests
+test a_machine_by_firmware_stopped_gently_powers_itself_off_and_its_vmm_then_ends_on_term ... ignored, boots a cloud image by firmware: needs root, KVM and the files that VIRTAX_TRY_* name
+test a_vmm_ends_promptly_on_term_while_its_caller_holds_its_changes_and_console ... ok
+test result: ok. 1 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.11s
+     Running tests/rejoin.rs
+running 12 tests
+test a_block_let_go_before_its_machine_is_saved_goes_on_where_it_is_carried_on ... ignored, boots a machine from a vhost-user-blk disk: needs root, KVM and VIRTAX_TRY_KERNEL and VIRTAX_TRY_ROOT
+test a_block_let_go_while_its_machine_is_held_is_asked_for_only_at_the_resume ... ignored, boots a machine from a vhost-user-blk disk: needs root, KVM and VIRTAX_TRY_KERNEL and VIRTAX_TRY_ROOT
+test a_block_let_go_while_its_machine_is_paused_is_joined_again_on_resume ... ignored, boots a machine from a vhost-user-blk disk: needs root, KVM and VIRTAX_TRY_KERNEL and VIRTAX_TRY_ROOT
+test a_block_that_cannot_be_had_back_is_named_and_its_machine_does_not_run_on ... ignored, boots a machine from a vhost-user-blk disk: needs root, KVM and VIRTAX_TRY_KERNEL and VIRTAX_TRY_ROOT
+test a_block_whose_link_breaks_while_its_machine_runs_is_joined_again ... ignored, boots a machine from a vhost-user-blk disk: needs root, KVM and VIRTAX_TRY_KERNEL and VIRTAX_TRY_ROOT
+test a_machine_built_ahead_is_restored_with_its_disk_joined_in_milliseconds ... ignored, boots a machine from a vhost-user-blk disk: needs root, KVM and VIRTAX_TRY_KERNEL and VIRTAX_TRY_ROOT
+test a_pause_never_waits_on_a_wedged_attach_and_what_it_answers_late_is_let_go ... ignored, boots a machine from a vhost-user-blk disk: needs root, KVM and VIRTAX_TRY_KERNEL and VIRTAX_TRY_ROOT
+test a_state_saved_with_its_block_needing_a_reset_goes_on_where_the_requests_stood ... ignored, boots a machine from a vhost-user-blk disk: needs root, KVM and VIRTAX_TRY_KERNEL and VIRTAX_TRY_ROOT
+test a_storage_server_killed_under_a_writing_machine_loses_none_of_its_writes ... ignored, boots a machine from a vhost-user-blk disk: needs root, KVM and VIRTAX_TRY_KERNEL and VIRTAX_TRY_ROOT
+test helper_link_to_kill ... ignored, run by a_storage_server_killed_under_a_writing_machine_loses_none_of_its_writes, as a process of its own
+test untold::answers_the_machine_was_not_told_of_and_requests_it_still_waits_on_are_both_seen_to_when_its_block_is_joined_again ... ignored, boots a machine from a vhost-user-blk disk: needs root, KVM and VIRTAX_TRY_KERNEL and VIRTAX_TRY_ROOT
+test untold::answers_the_machine_was_not_told_of_are_told_when_its_link_breaks_while_it_runs ... ignored, boots a machine from a vhost-user-blk disk: needs root, KVM and VIRTAX_TRY_KERNEL and VIRTAX_TRY_ROOT
+test result: ok. 0 passed; 0 failed; 12 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/replug.rs
+running 1 test
+test a_machine_booted_by_kernel_keeps_its_net_when_carried_on_and_nets_plug_in_and_out ... ignored, boots a machine with nets: needs root, KVM, the taps and VIRTAX_TRY_KERNEL, VIRTAX_TRY_ROOT, VIRTAX_TRY_TAPS
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/resize.rs
+running 3 tests
+test a_machine_carried_on_with_a_plugged_disk_still_grows ... ignored, boots a machine: needs KVM and VIRTAX_TRY_KERNEL, VIRTAX_TRY_ROOT
+test a_running_machine_grows_and_shrinks_and_carries_on_at_its_size ... ignored, boots a machine: needs KVM and VIRTAX_TRY_KERNEL, VIRTAX_TRY_ROOT
+test a_shrink_its_guest_cannot_follow_takes_nothing_after_the_answer_nor_once_carried_on ... ignored, boots a machine: needs KVM and VIRTAX_TRY_KERNEL, VIRTAX_TRY_ROOT
+test result: ok. 0 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/resized_inside.rs
+running 3 tests
+test a_command_starts_in_a_working_directory_its_image_has_not ... ignored, boots a machine with init and the guest module from its assets: needs KVM, VIRTAX_TRY_KERNEL, VIRTAX_TRY_ROOT (with no /var/lib/etcd), VIRTAX_TRY_ASSETS and VIRTAX_TRY_LIBRARY
+test a_machine_saved_in_the_middle_of_a_shrink_ends_at_the_processors_its_vmm_holds ... ignored, boots a machine with init and the guest module from its assets: needs KVM, VIRTAX_TRY_KERNEL, VIRTAX_TRY_ROOT, VIRTAX_TRY_ASSETS and VIRTAX_TRY_LIBRARY
+test init_runs_a_machine_resized_and_carried_on_at_its_size ... ignored, boots a machine with init and the guest module from its assets: needs KVM, VIRTAX_TRY_KERNEL, VIRTAX_TRY_ROOT, VIRTAX_TRY_ASSETS and VIRTAX_TRY_LIBRARY
+test result: ok. 0 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/save_cost.rs
+running 1 test
+test what_holding_a_machine_still_and_taking_its_state_costs ... ignored, boots a machine from vhost-user disks: needs root, KVM, VIRTAX_TRY_KERNEL and VIRTAX_TRY_ROOT; with a net on VIRTAX_TRY_TAP (10.99.0.1/24) where /dev/vhost-net exists
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/saved_across.rs
+running 2 tests
+test a_state_saved_by_the_vmm_of_the_build_before_runs_on_in_this_builds ... ignored, boots a machine with two builds' vmms: needs KVM, the host module, VIRTAX_TRY_KERNEL, VIRTAX_TRY_ROOT and VIRTAX_TRY_BEFORE_VMM (release/before's vmm)
+test a_state_saved_by_this_build_runs_on_in_the_vmm_of_the_build_before_or_is_refused_by_its_version ... ignored, boots a machine with two builds' vmms: needs KVM, the host module, VIRTAX_TRY_KERNEL, VIRTAX_TRY_ROOT and VIRTAX_TRY_BEFORE_VMM (release/before's vmm)
+test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/telemetry.rs
+running 1 test
+test the_last_logs_reach_the_open_telemetry_stream_before_it_ends ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+     Running tests/throughput.rs
+running 1 test
+test moves_bytes_between_the_vmm_and_init ... ignored, boots a machine with init from its assets: needs KVM and the files that VIRTAX_TRY_* name
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/two_nets.rs
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/up.rs
+running 1 test
+test brings_a_machine_up_and_follows_its_console ... ignored, brings a machine up on a vmm that runs already, and follows its console until stopped
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests virtax_vmm
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

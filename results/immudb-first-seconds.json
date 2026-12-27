@@ -1,0 +1,402 @@
+{
+ "run": "immudb-first-seconds-1227-012854-f35a",
+ "case": "immudb-first-seconds",
+ "image": "docker.io/codenotary/immudb:1.12.5",
+ "servers": 1,
+ "at": "2026-12-27T01:28:54Z",
+ "virtax": {
+  "build": "4340e19acf016aa9",
+  "sdk": "0.1.22"
+ },
+ "behind": [],
+ "added": {},
+ "careless_ms": null,
+ "disks_back_seconds": null,
+ "no_writeback": false,
+ "added_after_a_cut": {},
+ "then_seconds": null,
+ "hunt": null,
+ "instants": [
+  {
+   "moment": 1,
+   "after": "",
+   "stalled": [],
+   "all_paused_after_ms": 18.2,
+   "all_stored_after_ms": 579.3,
+   "stood_still_ms": 629.7,
+   "directions_checked": 2,
+   "orphans": []
+  }
+ ],
+ "planned": 6,
+ "results": [
+  {
+   "future": "K",
+   "moment": 1,
+   "acked": 337,
+   "answered_after_seconds": 1.210594366,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 2,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 4,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 216,
+   "alone_ms": 6,
+   "held_ms": 1300,
+   "disk_waited_ms": {
+    "n1": 0
+   }
+  },
+  {
+   "future": "K",
+   "moment": 1,
+   "acked": 337,
+   "answered_after_seconds": 1.114479806,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 2,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 4,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 216,
+   "alone_ms": 8,
+   "held_ms": 1922,
+   "disk_waited_ms": {
+    "n1": 0
+   }
+  },
+  {
+   "future": "K",
+   "moment": 1,
+   "acked": 337,
+   "answered_after_seconds": 0.699434691,
+   "copies": {
+    "n1": {
+     "lacks": 0,
+     "more": 0
+    }
+   },
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 2,
+   "takes_writes": true,
+   "twice": 0,
+   "unacknowledged_but_there": 4,
+   "verdict": "kept",
+   "ended": {},
+   "unknown_at_cut": 216,
+   "alone_ms": 9,
+   "held_ms": 1760,
+   "disk_waited_ms": {
+    "n1": 0
+   }
+  },
+  {
+   "future": "X",
+   "moment": 1,
+   "acked": 337,
+   "answered_after_seconds": 0,
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 0,
+   "takes_writes": false,
+   "twice": 0,
+   "unacknowledged_but_there": 0,
+   "verdict": "no-answer",
+   "why": "Post \"http://10.200.0.1:8080/api/db/scan\": dial tcp 10.200.0.1:8080: connect: connection refused",
+   "ended": {
+    "n1": {
+     "ended": 57,
+     "disk_waited_ms": 0,
+     "how": "exit status 1",
+     "last_words": "\n _                               _ _     \n(_)                             | | |    \n _ _ __ ___  _ __ ___  _   _  __| | |__  \n| | '_ ` _ \\| '_ ` _ \\| | | |/ _` | '_ \\ \n| | | | | | | | | | | | |_| | (_| | |_) |\n|_|_| |_| |_|_| |_| |_|\\__,_|\\__,_|_.__/ \n\nimmudb 1.12.5\nCommit  : 87ca1003647c108ae172956f902cadba25bc6779\nBuilt at: Wed, 23 Dec 2026 13:35:14 UTC\nStatic  : true\n================ Config ================\nData dir         : /var/lib/immudb\nAddress          : 0.0.0.0:3322\nMetrics address  : 0.0.0.0:9497/metrics\nSync replication : false\nConfig file      : configs/immudb.toml\nLog format       : text\nMax recv msg size: 33554432\nAuth enabled     : false\nDev mode         : true\nDefault database : defaultdb\nMaintenance mode : false\nSynced mode      : true\n----------------------------------------\nSuperadmin default credentials\n   Username      : immudb\n   Password      : immudb\n========================================\n\nimmudb 2026/12/27 01:30:27 ERROR: Unable to get or set uuid: xid: invalid ID\n"
+    }
+   },
+   "unknown_at_cut": 216,
+   "alone_ms": 0,
+   "held_ms": 0,
+   "disk_waited_ms": {
+    "n1": 0
+   },
+   "servers_said": {
+    "n1": ""
+   }
+  },
+  {
+   "future": "X",
+   "moment": 1,
+   "acked": 337,
+   "answered_after_seconds": 0,
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 0,
+   "takes_writes": false,
+   "twice": 0,
+   "unacknowledged_but_there": 0,
+   "verdict": "no-answer",
+   "why": "Post \"http://10.200.0.1:8080/api/db/scan\": dial tcp 10.200.0.1:8080: connect: connection refused",
+   "ended": {
+    "n1": {
+     "ended": 57,
+     "disk_waited_ms": 0,
+     "how": "exit status 1",
+     "last_words": "\n _                               _ _     \n(_)                             | | |    \n _ _ __ ___  _ __ ___  _   _  __| | |__  \n| | '_ ` _ \\| '_ ` _ \\| | | |/ _` | '_ \\ \n| | | | | | | | | | | | |_| | (_| | |_) |\n|_|_| |_| |_|_| |_| |_|\\__,_|\\__,_|_.__/ \n\nimmudb 1.12.5\nCommit  : 87ca1003647c108ae172956f902cadba25bc6779\nBuilt at: Wed, 23 Dec 2026 13:35:14 UTC\nStatic  : true\n================ Config ================\nData dir         : /var/lib/immudb\nAddress          : 0.0.0.0:3322\nMetrics address  : 0.0.0.0:9497/metrics\nSync replication : false\nConfig file      : configs/immudb.toml\nLog format       : text\nMax recv msg size: 33554432\nAuth enabled     : false\nDev mode         : true\nDefault database : defaultdb\nMaintenance mode : false\nSynced mode      : true\n----------------------------------------\nSuperadmin default credentials\n   Username      : immudb\n   Password      : immudb\n========================================\n\nimmudb 2026/12/27 01:30:33 ERROR: Unable to get or set uuid: xid: invalid ID\n"
+    }
+   },
+   "unknown_at_cut": 216,
+   "alone_ms": 0,
+   "held_ms": 0,
+   "disk_waited_ms": {
+    "n1": 0
+   },
+   "servers_said": {
+    "n1": ""
+   }
+  },
+  {
+   "future": "X",
+   "moment": 1,
+   "acked": 337,
+   "answered_after_seconds": 0,
+   "holes": false,
+   "lost": 0,
+   "lost_span_seconds": 0,
+   "reads": 0,
+   "takes_writes": false,
+   "twice": 0,
+   "unacknowledged_but_there": 0,
+   "verdict": "no-answer",
+   "why": "Post \"http://10.200.0.1:8080/api/db/scan\": dial tcp 10.200.0.1:8080: connect: connection refused",
+   "ended": {
+    "n1": {
+     "ended": 57,
+     "disk_waited_ms": 0,
+     "how": "exit status 1",
+     "last_words": "\n _                               _ _     \n(_)                             | | |    \n _ _ __ ___  _ __ ___  _   _  __| | |__  \n| | '_ ` _ \\| '_ ` _ \\| | | |/ _` | '_ \\ \n| | | | | | | | | | | | |_| | (_| | |_) |\n|_|_| |_| |_|_| |_| |_|\\__,_|\\__,_|_.__/ \n\nimmudb 1.12.5\nCommit  : 87ca1003647c108ae172956f902cadba25bc6779\nBuilt at: Wed, 23 Dec 2026 13:35:14 UTC\nStatic  : true\n================ Config ================\nData dir         : /var/lib/immudb\nAddress          : 0.0.0.0:3322\nMetrics address  : 0.0.0.0:9497/metrics\nSync replication : false\nConfig file      : configs/immudb.toml\nLog format       : text\nMax recv msg size: 33554432\nAuth enabled     : false\nDev mode         : true\nDefault database : defaultdb\nMaintenance mode : false\nSynced mode      : true\n----------------------------------------\nSuperadmin default credentials\n   Username      : immudb\n   Password      : immudb\n========================================\n\nimmudb 2026/12/27 01:31:34 ERROR: Unable to get or set uuid: xid: invalid ID\n"
+    }
+   },
+   "unknown_at_cut": 216,
+   "alone_ms": 0,
+   "held_ms": 0,
+   "disk_waited_ms": {
+    "n1": 0
+   },
+   "servers_said": {
+    "n1": ""
+   }
+  }
+ ],
+ "why": {
+  "future": "X",
+  "moment": 1,
+  "servers": {
+   "n1": {
+    "files": [
+     {
+      "file": "/var/lib/immudb/systemdb/index_00/commit/00000000.ri",
+      "size": 407,
+      "on_disk": 407,
+      "differs": 407,
+      "from": 0
+     },
+     {
+      "file": "/var/lib/immudb/systemdb/index_00/nodes/00000000.n",
+      "size": 394,
+      "on_disk": 394,
+      "differs": 394,
+      "from": 0
+     },
+     {
+      "file": "/var/lib/immudb/immudb.identifier",
+      "size": 12,
+      "on_disk": 0,
+      "differs": 12,
+      "from": 0
+     }
+    ],
+    "over": 0
+   }
+  },
+  "flushed": [
+   {
+    "acked": 337,
+    "answered_after_seconds": 3.918300003,
+    "copies": {
+     "n1": {
+      "lacks": 0,
+      "more": 0
+     }
+    },
+    "holes": false,
+    "lost": 0,
+    "lost_span_seconds": 0,
+    "reads": 2,
+    "takes_writes": true,
+    "twice": 0,
+    "unacknowledged_but_there": 4,
+    "verdict": "kept",
+    "ended": {},
+    "unknown_at_cut": 216,
+    "alone_ms": 0,
+    "held_ms": 0,
+    "disk_waited_ms": {
+     "n1": 0
+    }
+   },
+   {
+    "acked": 337,
+    "answered_after_seconds": 4.006874385,
+    "copies": {
+     "n1": {
+      "lacks": 0,
+      "more": 0
+     }
+    },
+    "holes": false,
+    "lost": 0,
+    "lost_span_seconds": 0,
+    "reads": 2,
+    "takes_writes": true,
+    "twice": 0,
+    "unacknowledged_but_there": 4,
+    "verdict": "kept",
+    "ended": {},
+    "unknown_at_cut": 216,
+    "alone_ms": 0,
+    "held_ms": 0,
+    "disk_waited_ms": {
+     "n1": 0
+    }
+   },
+   {
+    "acked": 337,
+    "answered_after_seconds": 2.864309382,
+    "copies": {
+     "n1": {
+      "lacks": 0,
+      "more": 0
+     }
+    },
+    "holes": false,
+    "lost": 0,
+    "lost_span_seconds": 0,
+    "reads": 2,
+    "takes_writes": true,
+    "twice": 0,
+    "unacknowledged_but_there": 4,
+    "verdict": "kept",
+    "ended": {},
+    "unknown_at_cut": 216,
+    "alone_ms": 0,
+    "held_ms": 0,
+    "disk_waited_ms": {
+     "n1": 0
+    }
+   }
+  ],
+  "enough": {
+   "files": [
+    "/var/lib/immudb/immudb.identifier"
+   ],
+   "flushed": [
+    {
+     "acked": 337,
+     "answered_after_seconds": 4.008373317,
+     "copies": {
+      "n1": {
+       "lacks": 0,
+       "more": 0
+      }
+     },
+     "holes": false,
+     "lost": 0,
+     "lost_span_seconds": 0,
+     "reads": 2,
+     "takes_writes": true,
+     "twice": 0,
+     "unacknowledged_but_there": 4,
+     "verdict": "kept",
+     "ended": {},
+     "unknown_at_cut": 216,
+     "alone_ms": 0,
+     "held_ms": 0,
+     "disk_waited_ms": {
+      "n1": 0
+     }
+    },
+    {
+     "acked": 337,
+     "answered_after_seconds": 3.906737914,
+     "copies": {
+      "n1": {
+       "lacks": 0,
+       "more": 0
+      }
+     },
+     "holes": false,
+     "lost": 0,
+     "lost_span_seconds": 0,
+     "reads": 2,
+     "takes_writes": true,
+     "twice": 0,
+     "unacknowledged_but_there": 4,
+     "verdict": "kept",
+     "ended": {},
+     "unknown_at_cut": 216,
+     "alone_ms": 0,
+     "held_ms": 0,
+     "disk_waited_ms": {
+      "n1": 0
+     }
+    },
+    {
+     "acked": 337,
+     "answered_after_seconds": 2.848292023,
+     "copies": {
+      "n1": {
+       "lacks": 0,
+       "more": 0
+      }
+     },
+     "holes": false,
+     "lost": 0,
+     "lost_span_seconds": 0,
+     "reads": 2,
+     "takes_writes": true,
+     "twice": 0,
+     "unacknowledged_but_there": 4,
+     "verdict": "kept",
+     "ended": {},
+     "unknown_at_cut": 216,
+     "alone_ms": 0,
+     "held_ms": 0,
+     "disk_waited_ms": {
+      "n1": 0
+     }
+    }
+   ]
+  }
+ }
+}

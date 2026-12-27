@@ -1,0 +1,30 @@
+// go run snapcut.go write DIR | read DIR : what Dgraph's Raft storage has on the disk after a snapshot
+package main
+
+import (
+	"fmt"
+	"os"
+	"time"
+
+	"github.com/dgraph-io/dgraph/v25/raftwal"
+	"go.etcd.io/etcd/raft/v3/raftpb"
+)
+
+func main() {
+	s := raftwal.Init(os.Args[2])
+	if os.Args[1] == "write" {
+		for i := uint64(1); i <= 30010; i++ {
+			e := raftpb.Entry{Term: 1, Index: i, Data: []byte("an entry")}
+			if err := s.Save(&raftpb.HardState{Term: 1, Commit: i}, []raftpb.Entry{e}, &raftpb.Snapshot{}); err != nil {
+				panic(err)
+			}
+		}
+		fmt.Println("written and synced:", s.Sync()) // what --survive filesystem does after every write
+		fmt.Println("snapshot:", s.CreateSnapshot(30005, &raftpb.ConfState{Voters: []uint64{1}}, []byte("state")))
+		time.Sleep(time.Hour)
+	}
+	snap, _ := s.Snapshot()
+	first, _ := s.FirstIndex()
+	last, _ := s.LastIndex()
+	fmt.Printf("snapshot at %d, voters %v, entries %d to %d\n", snap.Metadata.Index, snap.Metadata.ConfState.Voters, first, last)
+}

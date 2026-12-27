@@ -1,6 +1,6 @@
 # Our reports once more, on virtax 0.1.21
 
-**[The same on 0.1.22, the newest release](0.1.22.md).**
+**The same [on 0.1.22](0.1.22.md) and [on 0.1.23](0.1.23.md).**
 
 What the steps of [our seven reports](../../README.md#what-it-found-in-virtax) printed on 25 December 2026 on virtax 0.1.21 (build 8c7846ee18fee6db). The clusters were new: one with a single server, and one with two workers. All hosts are virtual machines with Ubuntu 26.04, and times are in UTC. Six of the seven faults are repaired. **#1992 is not.** In the third etcd run below, the last line that the recorder had flushed is missing. That is not the fault of #2009 but a limit that virtax documents, and [it can cost a confirmed write](../../README.md#when-a-virtax-worker-fails).
 

@@ -40,7 +40,7 @@ Whether the cluster takes changes again after n1 and n3 lost power together is a
 
 ## Real power cuts
 
-[`real-cuts/`](real-cuts) has what [`tests/live_worker.py`](../tests/live_worker.py) wrote for [the table in the README](../README.md#when-a-virtax-worker-fails), on virtax 0.1.19 and, in the nine files each that say so, 0.1.21 and 0.1.22. The runs 4 to 9 on 0.1.21 and all on 0.1.22 have a stricter recorder, which tells a number only if its flush reported no error. Both workers are virtual machines with a kernel of their own. The power cut is a hard reset of the worker that its kernel makes at once and writes nothing out for (sysrq b):
+[`real-cuts/`](real-cuts) has what [`tests/live_worker.py`](../tests/live_worker.py) wrote for [the table in the README](../README.md#when-a-virtax-worker-fails), on virtax 0.1.19 and, in the nine files each that say so, 0.1.21, 0.1.22 and 0.1.23. The runs 4 to 9 on 0.1.21 and all on the later two have a stricter recorder, which tells a number only if its flush reported no error. Both workers are virtual machines with a kernel of their own. The power cut is a hard reset of the worker that its kernel makes at once and writes nothing out for (sysrq b):
 
 ```sh
 python tests/live_worker.py cases/etcd-default.toml --servers n2,n3 --worker w1 --rest w0 \
@@ -87,6 +87,7 @@ How much is lost depends on the moment. Linux writes out what a program did not 
 | SurrealDB 4.1.5, one server, with `--no-writeback` | 2 at each of 3 moments | Nothing lost, all well again | [file](surrealdb.json) |
 | Qdrant 1.21.0, one server, with `--no-writeback` | 2 at each of 3 moments | Nothing lost, all well again | [file](qdrant-one.json) |
 | Qdrant 1.21.0 on three servers, with `--no-writeback` | 5 at each of 5 moments: no cut, any one, and all three | Nothing lost. **Once, after all three lost power, n3 held 2 writes that the cluster does not, also with everything flushed first** | [file](qdrant-three.json) |
+| immudb 1.12.5 with [our repair](../patches/immudb-identifier.diff), one server, frozen 3 seconds after its first writes | 2 at one moment, 3 times each | Nothing lost, all well again | [file](immudb-repaired.json) |
 | Consul 2.1.1, frozen after a minute | 8 at each of 2 moments | Nothing lost, all well again | [file](consul.json) |
 | Consul 2.1.1, frozen after a minute, with `--no-writeback` | 8 at each of 2 moments | **A server that loses power does not start again. When two or three lose power, the cluster does not answer any more** | [file](consul-no-writeback.json) |
 | Consul's main branch, built from source, frozen 3 seconds after its first writes | 8 at one moment | **n2 or n3 does not start again after it lost power; n1 did. When n2 and n3 lose power together, the cluster does not answer any more** | [file](consul-orig.json) |
@@ -120,6 +121,7 @@ With `--halfway`, blackout has the files that the database had not flushed writt
 - **held.json** is what a run with `--hold` had written: it names the frozen moment that `--again` goes back to.
 - **nats-one-moment** is the quickstart.json that `./quickstart.sh` wrote, run from a clean copy of this repository on virtax 0.1.20.
 - **consul-mine** is Consul's main branch (f0d9b47) with the one line of [consul-3489-node-id.diff](../patches/consul-3489-node-id.diff), and **consul-orig** is the same without it.
+- [`immudb/`](immudb) has four more runs like **immudb-first-seconds** and two more like **immudb-repaired**, each with a new server, what the whole machines printed, what the client of immudb said, and the tests of `pkg/server` with our repair. A run frozen after a minute is not here: the case reads at most 2,500 keys. [`dgraph/`](dgraph) has no run of blackout. It has what the whole machines with Dgraph printed, the script that made 8 of the 15 and its load.py, the tests of `raftwal` with our repair, and a small program that shows the fault without a server (`snapcut.go.txt`; [our report](https://github.com/dgraph-io/dgraph/issues/9932) says how to run it).
 
 | File | Command | Futures | All paused after | Held | By itself | virtax | Workers | Ran at (UTC) |
 |---|---|---|---|---|---|---|---|---|
@@ -140,6 +142,8 @@ With `--halfway`, blackout has the files that the database had not flushed writt
 | [etcd-two-back.json](etcd-two-back.json) | `blackout run cases/etcd-default.toml --disks-back 5 --only KBB,BKB,BBK --times 5 --parallel 3` | 15 | 37 ms | 1.3 to 7.1 s | 941 ms | 0.1.20 | 2 | 2026-12-24 20:37 |
 | [etcd-two-workers.json](etcd-two-workers.json) | `blackout run cases/etcd-default.toml --no-writeback --parallel 8` | 8 | 25 ms |  |  | 0.1.19 | 2 | 2026-12-24 11:37 |
 | [etcd.json](etcd.json) | `blackout run cases/etcd-default.toml --moments 3 --between 5 --no-writeback --parallel 4` | 24 | 41 to 73 ms | 1.5 to 6.5 s | 1454 ms | 0.1.20 | 2 | 2026-12-24 19:41 |
+| [immudb-first-seconds.json](immudb-first-seconds.json) | `blackout run cases/immudb-first-seconds.toml --times 3 --parallel 2` | 6 | 18 ms | 1.3 to 1.9 s | 9 ms | 0.1.22 | 2 | 2026-12-27 01:28 |
+| [immudb-repaired.json](immudb-repaired.json) | `blackout run cases/immudb-first-seconds.toml --times 3 --parallel 2 --add /usr/sbin/immudb=immudb-fixed` | 6 | 19 ms | 1.5 to 2.0 s | 12 ms | 0.1.22 | 2 | 2026-12-27 02:02 |
 | [influxdb3-halfway.json](influxdb3-halfway.json) | `blackout run cases/influxdb3.toml --halfway --no-writeback --only X --parallel 2` | 16 | 26 ms |  |  | 0.1.20 | 1 | 2026-12-24 21:51 |
 | [influxdb3-no-writeback.json](influxdb3-no-writeback.json) | `blackout run cases/influxdb3.toml --moments 2 --between 5 --no-writeback --parallel 2` | 4 | 21 to 25 ms | 1.8 to 1.9 s | 69 ms | 0.1.20 | 2 | 2026-12-24 21:40 |
 | [influxdb3.json](influxdb3.json) | `blackout run cases/influxdb3.toml --moments 3 --between 7 --times 2 --parallel 2` | 12 | 18 to 29 ms | 2.1 to 3.0 s | 27 ms | 0.1.20 | 1 | 2026-12-24 19:36 |

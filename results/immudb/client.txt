@@ -1,0 +1,8 @@
+$ bash clienttest.sh     # client.go.txt with the official Go client of immudb 1.12.5, and a server whose identifier is emptied and then removed, as after the power cut
+client: VerifiedSet: 1 <nil>
+client: VerifiedGet: v <nil>
+- the file emptied, as after the power cut
+immudb 2026/12/27 03:38:09 ERROR: Unable to get or set uuid: xid: invalid ID
+- the empty file removed by hand
+client: VerifiedGet:  could not check the identity of the server '127.0.0.1:13322' in file '/tmp/tmp.46BOg32avu/state/.identity-lwdccO9cnEsbQegKdJIGrQ': failed to validate the identity of the server, if you still want to connect to a different immudb server instance with the same identity, please remove the identity file
+client: VerifiedGet: v <nil>
