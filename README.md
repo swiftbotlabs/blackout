@@ -72,7 +72,7 @@ python -m unittest discover -s tests
 | Dgraph does not start again after a power loss soon after a snapshot that followed a quiet minute | [the steps](results/dgraph/cut.sh), [our repair](patches/dgraph-snapshot.diff) | [5 of 5 machines, four controls, and six earlier tries that went well](results/dgraph/whole-machines.txt) |
 | A new Consul server does not start again after a power loss in its first 30 seconds. After 35 it is 2 of 3, after 40 none | [`consul_node_id.sh`](tests/consul_node_id.sh), [the repair of one line](patches/consul-3489-node-id.diff) | [every cut](results/consul-node-id-cuts.txt) |
 
-**To run it,** one command leads from a clone to the table above. It needs Python 3.11 and a virtax cluster, and [one server](https://docs.virtax.dev/setup/install/one-server) is enough. From a clean copy, on virtax 0.1.20, twice on 0.1.21 and [once on 0.1.22](results/reruns/quickstart-0.1.22.txt), the table was there after 4 to 6 minutes, and the file to blame after 7 to 8. [An uncut recording](https://youtu.be/7TPqQqSDfT4) shows all of it.
+**To run it,** one command leads from a clone to the table above. It needs Python 3.11 and a virtax cluster, and [one server](https://docs.virtax.dev/setup/install/one-server) is enough. From a clean copy, on virtax 0.1.20, twice on 0.1.21 and once each on [0.1.22](results/reruns/quickstart-0.1.22.txt) and [0.1.23](results/reruns/quickstart-0.1.23.txt), the table was there after 4 to 6 minutes, and the file to blame after 7 to 8. [An uncut recording](https://youtu.be/7TPqQqSDfT4) shows all of it.
 
 ```sh
 git clone https://github.com/swiftbotlabs/blackout && cd blackout

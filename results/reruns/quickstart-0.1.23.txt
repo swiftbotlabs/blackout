@@ -1,0 +1,60 @@
+$ ./quickstart.sh     # a clean copy, a cluster with two workers on virtax 0.1.23, 27 December 2026, UTC
+START 04:39:17
+04:39:22 Go 1.26 or later is not here. Fetching Go 1.27.5 into .go
+04:41:12 ok  	blackout/agent	24.354s
+04:41:16 ...................................................................................................
+04:41:16 ----------------------------------------------------------------------
+04:41:16 Ran 99 tests in 3.429s
+04:41:16 
+04:41:16 OK
+04:41:16 [04:41:16] nats-default: 3 servers of docker.io/library/nats:2.12.15-alpine
+04:41:16 [04:41:16] preparing docker.io/library/busybox:1.37
+04:41:33 [04:41:33] preparing docker.io/library/nats:2.12.15-alpine
+04:42:06 [04:42:06] the cluster takes writes; letting it run 60 s
+04:43:07 [04:43:07] frozen: all paused after 23 ms; 4928 writes acknowledged just before
+04:43:20 [04:43:20] KKK  no power cut                kept all 4944
+04:43:54 [04:43:54] KXK  power cut at n2             kept all 4944
+04:44:02 [04:44:02] XKK  power cut at n1             kept all 4944
+04:44:11 [04:44:11] KKX  power cut at n3             kept all 4944
+04:44:31 [04:44:31] KXX  power cut at n2 and n3      kept all 4944
+04:44:36 [04:44:36] XKX  power cut at n1 and n3      kept all 4944
+04:44:37 [04:44:37] XXK  power cut at n1 and n2      kept all 4944
+04:45:06 [04:45:06] XXX  power cut at n1, n2 and n3  LOST 2208 of 4944 acknowledged writes, back to 27.6 s before the cut; n1 never comes to agree: it lacks 1 and holds 2072 that the cluster does not
+04:45:07 [04:45:07] moment 1, power cut at n1, n2 and n3: what had been written there and not flushed?
+04:45:16 [04:45:16] the same future once more, with 5 files flushed before the power goes
+04:45:41 [04:45:41] and again with only some of these files flushed, to find out which of them matter
+04:46:34 [04:46:34] with some of them flushed: kept all 4944
+04:46:34 [04:46:34] with some of them flushed: kept all 4944
+04:46:36 [04:46:36] with some of them flushed: kept all 4944
+04:46:46 [04:46:46] with some of them flushed: kept all 4944
+04:47:33 [04:47:33] written to quickstart.json
+04:47:33 nats-default  (3 servers, docker.io/library/nats:2.12.15-alpine)
+04:47:33   frozen after 4944 acknowledged writes
+04:47:33   KKK  no power cut                kept all 4944
+04:47:33   XKK  power cut at n1             kept all 4944
+04:47:33   KXK  power cut at n2             kept all 4944
+04:47:33   KKX  power cut at n3             kept all 4944
+04:47:33   XXK  power cut at n1 and n2      kept all 4944
+04:47:33   XKX  power cut at n1 and n3      kept all 4944
+04:47:33   KXX  power cut at n2 and n3      kept all 4944
+04:47:33   XXX  power cut at n1, n2 and n3  LOST 2208 of 4944 acknowledged writes, back to 27.6 s before the cut; n1 never comes to agree: it lacks 1 and holds 2072 that the cluster does not
+04:47:33   one instant: in 10 directions between machines, all that had been received had been sent
+04:47:33   servers that kept running were held still until all were awake, for at most 3.0 s, and had had at most 36 ms of processor time before that
+04:47:33   smallest cuts that lose data: n1, n2 and n3
+04:47:33   written and not flushed yet when the power went at n1, n2 and n3:
+04:47:33     284 to 288 KB of 632 KB  /data/jetstream/$SYS/_js_/S-R3F-5MeJo6Ne/msgs/1.blk
+04:47:33     10 to 112 KB of 247 KB  /data/jetstream/$G/streams/LEDGER/msgs/1.blk
+04:47:33     all 30 bytes  /data/jetstream/$SYS/_js_/_meta_/msgs/1.blk
+04:47:33     52 to 114 bytes in 2 more files
+04:47:33   the same cut again, with all of that flushed first: kept all 4944. A flush was missing
+04:47:33   with only this file flushed first: kept all, 3 of 3 times
+04:47:33     /data/jetstream/$SYS/_js_/S-R3F-5MeJo6Ne/msgs/1.blk
+04:47:33 
+04:47:33 This is the known answer. NATS with its default setting confirms a write before it has flushed it,
+04:47:33 so confirmed writes are gone when all three servers lose power together. Next, after
+04:47:33 ". .venv/bin/activate":
+04:47:33 
+04:47:33     blackout show results/nats-one-moment.json               # the run in the README
+04:47:33     blackout run cases/nats-sync-always.toml --parallel 8    # flushes every write: nothing is lost
+EXIT 0
+END 04:47:33
