@@ -14,9 +14,9 @@ blackout stops a running database cluster, and the client that writes to it, at 
 
 [All seven, and what became of each](#what-it-found-in-virtax). [Our repairs](patches).
 
-**In databases:** most of the losses that blackout shows below were known, which is how we checked it. Beside them we found two faults whose causes were in no report that we could find. We reported both on 27 December, each with a repair. The makers have not answered yet:
+**In databases:** most of the losses that blackout shows below were known, which is how we checked it. Beside them we found two faults whose causes were in no report that we could find. We reported both on 27 December, each with a repair. For the first, immudb approved a repair the same day. For the second, nobody had answered by then:
 
-- **[immudb 1.12.5](#immudb-does-not-start-again):** a server that loses its power in the first half minute of its life does not start again. We suspected it from the code and showed it on plain virtual machines. Then blackout met it in every power cut on five new servers, frozen 3 seconds after their first writes, and named the one file that had not been flushed. [The report](https://github.com/codenotary/immudb/issues/2190).
+- **[immudb 1.12.5](#immudb-does-not-start-again):** a server that loses its power in the first half minute of its life does not start again. We suspected it from the code and showed it on plain virtual machines. Then blackout met it in every power cut on five new servers, frozen 3 seconds after their first writes, and named the one file that had not been flushed. [The report](https://github.com/codenotary/immudb/issues/2190). Another contributor wrote [a repair for it](https://github.com/codenotary/immudb/pull/2191), which is not our patch. On 27 December immudb's reviewer tested and approved it: "We will merge it", once its commit is signed.
 - **[Dgraph 25.5.2](#dgraph-does-not-start-again)** with the option that is there to survive a power loss: when the power goes soon after a snapshot, and nothing had been written for a minute before it, the server does not start again. blackout has no part in this one: we found it in the same reading of the code, and showed it on whole machines. [The report](https://github.com/dgraph-io/dgraph/issues/9932).
 
 In neither case was a confirmed write lost in our runs. The server stays down until somebody repairs its files by hand.
@@ -218,7 +218,7 @@ immudb-first-seconds  (1 server, docker.io/codenotary/immudb:1.12.5)
     /var/lib/immudb/immudb.identifier
 ```
 
-[This one](results/immudb-first-seconds.json) and [four more new servers](results/immudb) ended like this, five of five, with three futures each. The same with [our repair](patches/immudb-identifier.diff): [nothing lost, all well again](results/immudb-repaired.json), three of three. It is neither virtax nor blackout: we had seen it before with neither, on virtual machines of plain QEMU with Ubuntu 26.04 that are killed and booted again.
+[This one](results/immudb-first-seconds.json) and [four more new servers](results/immudb) ended like this, five of five, with three futures each. The same with [our repair](patches/immudb-identifier.diff): [nothing lost, all well again](results/immudb-repaired.json), three of three. ([The repair that immudb approved](https://github.com/codenotary/immudb/pull/2191) is another one. It also starts a server whose file is empty already. We have not run it.) It is neither virtax nor blackout: we had seen it before with neither, on virtual machines of plain QEMU with Ubuntu 26.04 that are killed and booted again.
 
 | What ran | Killed after the first start | Then |
 |---|---|---|
