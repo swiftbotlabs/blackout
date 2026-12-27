@@ -3,8 +3,8 @@
 #
 #     throwaway/run.sh --throwaway
 #
-# It needs Ubuntu 26.04 (or another system with Linux 6.17 or later) on x86-64 with KVM, 4 processors, 8 GB of memory, 25 GB free on
-# the disk, and a user with sudo that asks for no password. It turns the server into a virtax cluster of its own: it installs
+# It needs Ubuntu 26.04, the only system that we tried, on x86-64 with KVM, 4 processors, 8 GB of memory, 20 GB free on the
+# disk, and a user with sudo that asks for no password. It turns the server into a virtax cluster of its own: it installs
 # packages and virtax 0.1.23, loads virtax's kernel module, stops Docker, opens the firewall's FORWARD chain, and lets the user log in to
 # the same server by SSH. It doesn't undo any of that. So it does nothing without --throwaway.
 #

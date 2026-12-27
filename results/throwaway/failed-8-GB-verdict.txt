@@ -1,0 +1,46 @@
+blackout on a virtax cluster on this server
+
+Each row is one of eight futures of the same frozen instant. X: the server lost its power and booted again from its disk alone. K: it kept its power.
+
+NATS as it comes, virtax 0.1.23, 2026-12-27T13:47:32Z
+
+nats-default  (3 servers, docker.io/library/nats:2.12.15-alpine)
+  frozen after 4732 acknowledged writes
+  KKK  no power cut                NO ANSWER any more: context deadline exceeded
+  XKK  power cut at n1             kept all 4732
+  KXK  power cut at n2             kept all 4732
+  KKX  power cut at n3             kept all 4732
+  XXK  power cut at n1 and n2      kept all 4732
+  XKX  power cut at n1 and n3      kept all 4732
+  KXX  power cut at n2 and n3      kept all 4732
+  XXX  power cut at n1, n2 and n3  LOST 2189 of 4732 acknowledged writes, back to 29.9 s before the cut; n1 never comes to agree: it lacks 1 and holds 2087 that the cluster does not
+  one instant: in 12 directions between machines, all that had been received had been sent
+  servers that kept running were held still until all were awake, for at most 10.2 s, and had had at most 4797 ms of processor time before that
+  smallest cuts that lose data: n1, n2 and n3
+  smallest cuts it does not recover from: none at all
+
+NATS that flushes each write, virtax 0.1.23, 2026-12-27T14:02:31Z
+
+nats-sync-always  (3 servers, docker.io/library/nats:2.12.15-alpine)
+  frozen after 1982 acknowledged writes
+  KKK  no power cut                kept all 1982
+  XKK  power cut at n1             kept all 1982
+  KXK  power cut at n2             kept all 1982
+  KKX  power cut at n3             kept all 1982
+  XXK  power cut at n1 and n2      kept all 1982
+  XKX  power cut at n1 and n3      kept all 1982
+  KXX  power cut at n2 and n3      kept all 1982
+  XXX  power cut at n1, n2 and n3  kept all 1982
+  one instant: in 12 directions between machines, all that had been received had been sent
+  servers that kept running were held still until all were awake, for at most 7.5 s, and had had at most 1866 ms of processor time before that
+  no cut lost an acknowledged write, and the cluster recovered from each
+
+What has to be so
+  yes  NATS as it comes: eight futures of one instant, all judged
+  yes  NATS that flushes each write: eight futures of one instant, all judged
+  NO   As it comes, without a power cut: NO ANSWER any more: context deadline exceeded
+  yes  As it comes, power cut at all three: LOST 2189 of 4732 acknowledged writes, back to 29.9 s before the cut; n1 never comes to agree: it lacks 1 and holds 2087 that the cluster does not
+  NO   The same cut with all files flushed first: not run
+  yes  Flushing each write: nothing lost in 8 of 8 futures
+
+IT DID NOT GO AS IT HAS TO

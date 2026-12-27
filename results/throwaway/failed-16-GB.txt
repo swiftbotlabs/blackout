@@ -1,0 +1,45 @@
+Go 1.26 or later is not here. Fetching Go 1.27.5 into .go
+go: downloading github.com/nats-io/nats.go v1.56.0
+go: downloading github.com/twmb/franz-go v1.22.5
+go: downloading github.com/twmb/franz-go/pkg/kmsg v1.15.3
+go: downloading golang.org/x/sys v0.51.0
+go: downloading google.golang.org/protobuf v1.36.12
+go: downloading github.com/twmb/franz-go/pkg/kfake v0.0.0-20261223045904-d440928ec96b
+go: downloading github.com/klauspost/compress v1.20.5
+go: downloading github.com/pierrec/lz4/v4 v4.1.34
+go: downloading github.com/nats-io/nuid v1.0.1
+go: downloading github.com/nats-io/nkeys v0.4.16
+go: downloading golang.org/x/crypto v0.57.0
+ok  	blackout/agent	15.919s
+.............................................................................................................
+----------------------------------------------------------------------
+Ran 109 tests in 4.466s
+
+OK
+[13:47:28] nats-default: 3 servers of docker.io/library/nats:2.12.15-alpine
+[13:47:28] preparing docker.io/library/busybox:1.37
+[13:47:53] preparing docker.io/library/nats:2.12.15-alpine
+[13:49:31] the cluster takes writes; letting it run 60 s
+[13:50:38] frozen: all paused after 250 ms; 4234 writes acknowledged just before
+[13:54:10] KKK  no power cut                NO ANSWER any more: 61 of 4346 messages came and no more
+[13:57:00] KXK  power cut at n2             kept all 4342
+[13:59:09] XKX  power cut at n1 and n3      kept all 4342
+[14:00:35] XXK  power cut at n1 and n2      kept all 4342
+[14:01:07] XKK  power cut at n1             not judged: it took longer than 10 minutes
+[14:01:08] XXX  power cut at n1, n2 and n3  not judged: it took longer than 10 minutes
+[14:01:08] KKX  power cut at n3             not judged: it took longer than 10 minutes
+[14:01:08] KXX  power cut at n2 and n3      not judged: it took longer than 10 minutes
+[14:01:19] written to quickstart.json
+nats-default  (3 servers, docker.io/library/nats:2.12.15-alpine)
+  frozen after 4342 acknowledged writes
+  KKK  no power cut                NO ANSWER any more: 61 of 4346 messages came and no more
+  XKK  power cut at n1             not judged: it took longer than 10 minutes
+  KXK  power cut at n2             kept all 4342
+  KKX  power cut at n3             not judged: it took longer than 10 minutes
+  XXK  power cut at n1 and n2      kept all 4342
+  XKX  power cut at n1 and n3      kept all 4342
+  KXX  power cut at n2 and n3      not judged: it took longer than 10 minutes
+  XXX  power cut at n1, n2 and n3  not judged: it took longer than 10 minutes
+  one instant: in 12 directions between machines, all that had been received had been sent
+  servers that kept running were held still until all were awake, for at most 11.9 s, and had had at most 6076 ms of processor time before that
+  smallest cuts it does not recover from: none at all
