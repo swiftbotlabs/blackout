@@ -1,0 +1,53 @@
+blackout on a virtax cluster on this server
+
+Each row is one of eight futures of the same frozen instant. X: the server lost its power and booted again from its disk alone. K: it kept its power.
+
+NATS as it comes, virtax 0.1.23, 2026-12-27T15:09:09Z
+
+nats-default  (3 servers, docker.io/library/nats:2.12.15-alpine)
+  frozen after 4852 acknowledged writes
+  KKK  no power cut                kept all 4852
+  XKK  power cut at n1             kept all 4852
+  KXK  power cut at n2             kept all 4852
+  KKX  power cut at n3             kept all 4852
+  XXK  power cut at n1 and n2      kept all 4852
+  XKX  power cut at n1 and n3      kept all 4852
+  KXX  power cut at n2 and n3      kept all 4852
+  XXX  power cut at n1, n2 and n3  LOST 2100 of 4852 acknowledged writes, back to 26.2 s before the cut; n2 does not answer by itself: nats: no responders available for request
+  one instant: in 12 directions between machines, all that had been received had been sent
+  servers that kept running were held still until all were awake, for at most 4.3 s, and had had at most 327 ms of processor time before that
+  smallest cuts that lose data: n1, n2 and n3
+  written and not flushed yet when the power went at n1, n2 and n3:
+    272 KB of 616 KB  /data/jetstream/$SYS/_js_/S-R3F-pVRrKOhP/msgs/1.blk
+    107 KB of 242 to 243 KB  /data/jetstream/$G/streams/LEDGER/msgs/1.blk
+    all 52 bytes  /data/jetstream/$SYS/_js_/_meta_/msgs/index.db
+    30 bytes in 1 more file
+  the same cut again, with all of that flushed first: kept all 4852. A flush was missing
+  with only this file flushed first: kept all, 3 of 3 times
+    /data/jetstream/$SYS/_js_/S-R3F-pVRrKOhP/msgs/1.blk
+
+NATS that flushes each write, virtax 0.1.23, 2026-12-27T15:16:48Z
+
+nats-sync-always  (3 servers, docker.io/library/nats:2.12.15-alpine)
+  frozen after 4911 acknowledged writes
+  KKK  no power cut                kept all 4911
+  XKK  power cut at n1             kept all 4911
+  KXK  power cut at n2             kept all 4911
+  KKX  power cut at n3             kept all 4911
+  XXK  power cut at n1 and n2      kept all 4911
+  XKX  power cut at n1 and n3      kept all 4911
+  KXX  power cut at n2 and n3      kept all 4911
+  XXX  power cut at n1, n2 and n3  kept all 4911
+  one instant: in 12 directions between machines, all that had been received had been sent
+  servers that kept running were held still until all were awake, for at most 4.2 s, and had had at most 372 ms of processor time before that
+  no cut lost an acknowledged write, and the cluster recovered from each
+
+What has to be so
+  yes  NATS as it comes: eight futures of one instant, all judged
+  yes  NATS that flushes each write: eight futures of one instant, all judged
+  yes  As it comes, without a power cut: kept all 4852
+  yes  As it comes, power cut at all three: LOST 2100 of 4852 acknowledged writes, back to 26.2 s before the cut; n2 does not answer by itself: nats: no responders available for request
+  yes  The same cut with all files flushed first: kept all 4852
+  yes  Flushing each write: nothing lost in 8 of 8 futures
+
+IT WENT AS IT HAS TO

@@ -96,6 +96,8 @@ export VIRTAX_API=... VIRTAX_API_KEY=...
 ./quickstart.sh
 ```
 
+**Without a cluster, but with a server that you throw away afterwards:** `throwaway/run.sh --throwaway` turns it into a virtax cluster of its own, runs this case and the one in which NATS flushes each write, and checks in what was recorded that the first lost confirmed writes and the second none. It wants Ubuntu 26.04 on x86-64 with KVM, 4 processors and 8 GB of memory. On ours it took 13 to 24 minutes, and went as it has to four times in a row. [The log and the raw results of our own run, and the two tries before, which failed](results/throwaway/README.md).
+
 ## How it works
 
 A replicated database promises that a write it confirmed survives a crash. Whether it does depends on which servers go down together, and at which moment. Tests usually kill servers at random and hope to hit a bad moment. When they do, the moment is gone, and nobody can ask what another cut would have done.

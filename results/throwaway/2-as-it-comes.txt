@@ -1,0 +1,66 @@
+Go 1.26 or later is not here. Fetching Go 1.27.5 into .go
+go: downloading github.com/nats-io/nats.go v1.56.0
+go: downloading github.com/twmb/franz-go v1.22.5
+go: downloading github.com/twmb/franz-go/pkg/kmsg v1.15.3
+go: downloading golang.org/x/sys v0.51.0
+go: downloading google.golang.org/protobuf v1.36.12
+go: downloading github.com/twmb/franz-go/pkg/kfake v0.0.0-20261223045904-d440928ec96b
+go: downloading github.com/klauspost/compress v1.20.5
+go: downloading github.com/pierrec/lz4/v4 v4.1.34
+go: downloading github.com/nats-io/nkeys v0.4.16
+go: downloading github.com/nats-io/nuid v1.0.1
+go: downloading golang.org/x/crypto v0.57.0
+ok  	blackout/agent	15.338s
+.............................................................................................................
+----------------------------------------------------------------------
+Ran 109 tests in 3.415s
+
+OK
+[15:09:09] nats-default: 3 servers of docker.io/library/nats:2.12.15-alpine
+[15:09:09] preparing docker.io/library/busybox:1.37
+[15:09:29] preparing docker.io/library/nats:2.12.15-alpine
+[15:10:12] the cluster takes writes; letting it run 60 s
+[15:11:14] frozen: all paused after 30 ms; 4828 writes acknowledged just before
+[15:11:35] KKK  no power cut                kept all 4852
+[15:11:44] XKK  power cut at n1             kept all 4852
+[15:11:55] KXK  power cut at n2             kept all 4852
+[15:12:08] KKX  power cut at n3             kept all 4852
+[15:12:33] XXK  power cut at n1 and n2      kept all 4852
+[15:12:48] XKX  power cut at n1 and n3      kept all 4852
+[15:12:54] KXX  power cut at n2 and n3      kept all 4852
+[15:14:12] XXX  power cut at n1, n2 and n3  LOST 2100 of 4852 acknowledged writes, back to 26.2 s before the cut; n2 does not answer by itself: nats: no responders available for request
+[15:14:13] moment 1, power cut at n1, n2 and n3: what had been written there and not flushed?
+[15:14:24] the same future once more, with 4 files flushed before the power goes
+[15:14:52] and again with only some of these files flushed, to find out which of them matter
+[15:15:40] with some of them flushed: kept all 4852
+[15:15:42] with some of them flushed: kept all 4852
+[15:15:50] with some of them flushed: kept all 4852
+[15:16:48] written to quickstart.json
+nats-default  (3 servers, docker.io/library/nats:2.12.15-alpine)
+  frozen after 4852 acknowledged writes
+  KKK  no power cut                kept all 4852
+  XKK  power cut at n1             kept all 4852
+  KXK  power cut at n2             kept all 4852
+  KKX  power cut at n3             kept all 4852
+  XXK  power cut at n1 and n2      kept all 4852
+  XKX  power cut at n1 and n3      kept all 4852
+  KXX  power cut at n2 and n3      kept all 4852
+  XXX  power cut at n1, n2 and n3  LOST 2100 of 4852 acknowledged writes, back to 26.2 s before the cut; n2 does not answer by itself: nats: no responders available for request
+  one instant: in 12 directions between machines, all that had been received had been sent
+  servers that kept running were held still until all were awake, for at most 4.3 s, and had had at most 327 ms of processor time before that
+  smallest cuts that lose data: n1, n2 and n3
+  written and not flushed yet when the power went at n1, n2 and n3:
+    272 KB of 616 KB  /data/jetstream/$SYS/_js_/S-R3F-pVRrKOhP/msgs/1.blk
+    107 KB of 242 to 243 KB  /data/jetstream/$G/streams/LEDGER/msgs/1.blk
+    all 52 bytes  /data/jetstream/$SYS/_js_/_meta_/msgs/index.db
+    30 bytes in 1 more file
+  the same cut again, with all of that flushed first: kept all 4852. A flush was missing
+  with only this file flushed first: kept all, 3 of 3 times
+    /data/jetstream/$SYS/_js_/S-R3F-pVRrKOhP/msgs/1.blk
+
+This is the known answer. NATS with its default setting confirms a write before it has flushed it,
+so confirmed writes are gone when all three servers lose power together. Next, after
+". .venv/bin/activate":
+
+    blackout show results/nats-one-moment.json               # the run in the README
+    blackout run cases/nats-sync-always.toml --parallel 8    # flushes every write: nothing is lost

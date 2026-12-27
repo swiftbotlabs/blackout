@@ -1,0 +1,25 @@
+[15:16:48] nats-sync-always: 3 servers of docker.io/library/nats:2.12.15-alpine
+[15:17:09] the cluster takes writes; letting it run 60 s
+[15:18:11] frozen: all paused after 36 ms; 4884 writes acknowledged just before
+[15:18:32] KKK  no power cut                kept all 4911
+[15:18:45] KXK  power cut at n2             kept all 4911
+[15:18:55] XKK  power cut at n1             kept all 4911
+[15:19:11] KKX  power cut at n3             kept all 4911
+[15:19:24] XXK  power cut at n1 and n2      kept all 4911
+[15:19:44] XKX  power cut at n1 and n3      kept all 4911
+[15:20:02] KXX  power cut at n2 and n3      kept all 4911
+[15:20:10] XXX  power cut at n1, n2 and n3  kept all 4911
+[15:20:11] written to always.json
+nats-sync-always  (3 servers, docker.io/library/nats:2.12.15-alpine)
+  frozen after 4911 acknowledged writes
+  KKK  no power cut                kept all 4911
+  XKK  power cut at n1             kept all 4911
+  KXK  power cut at n2             kept all 4911
+  KKX  power cut at n3             kept all 4911
+  XXK  power cut at n1 and n2      kept all 4911
+  XKX  power cut at n1 and n3      kept all 4911
+  KXX  power cut at n2 and n3      kept all 4911
+  XXX  power cut at n1, n2 and n3  kept all 4911
+  one instant: in 12 directions between machines, all that had been received had been sent
+  servers that kept running were held still until all were awake, for at most 4.2 s, and had had at most 372 ms of processor time before that
+  no cut lost an acknowledged write, and the cluster recovered from each
