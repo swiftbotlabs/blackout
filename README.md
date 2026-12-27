@@ -50,7 +50,7 @@ nats-default  (3 servers, docker.io/library/nats:2.12.15-alpine)
 
 K keeps running, X loses power. All eight lines start from the same frozen moment of the same running cluster. Then blackout cut the power at that instant again and again, each time with other files flushed first. The one that matters is the Raft log of the stream. ([Everything this run recorded](results/nats-one-moment.json), and [the film of it](https://youtu.be/cxb4_Zj0Nl4), 2:54 long.)
 
-The page shows another run, of the evening before, and so do the numbers of NATS further down. Each run has a cluster of its own and is frozen at other moments, so it loses other writes:
+The page shows another run, of the evening before, which is also the first NATS row in the tables further down. Each run has a cluster of its own and is frozen at other moments, so it loses other writes:
 
 | What ran | Futures | What the power cuts did | |
 |---|---|---|---|

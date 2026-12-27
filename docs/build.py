@@ -34,7 +34,7 @@ def records(text: str) -> list[tuple[dict, int, int]]:
 def shown(record: dict, first: int, last: int, lines: list[str]) -> dict:
     away = len(lines[first - 1]) - len(lines[first - 1].lstrip())
     return {"acked": record["acked"], "lost": record["lost"], "seconds": record["lost_span_seconds"], "verdict": report.outcome(record), "words": report.told(record),
-            "beside": report.faults(record), "answered": record["answered_after_seconds"], "lines": [first, last], "raw": "\n".join(line[away:] for line in lines[first - 1:last]).rstrip(",")}
+            "apart": [[name, own["more"]] for name, own in record["copies"].items() if own["more"]], "answered": record["answered_after_seconds"], "lines": [first, last], "raw": "\n".join(line[away:] for line in lines[first - 1:last]).rstrip(",")}
 
 
 def data() -> dict:

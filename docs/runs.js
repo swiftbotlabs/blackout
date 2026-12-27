@@ -11,7 +11,7 @@ const RUN = {
 "seconds": 0,
 "verdict": "kept",
 "words": "kept all 4912",
-"beside": [],
+"apart": [],
 "answered": 6.854841678,
 "lines": [
 53,
@@ -25,7 +25,7 @@ const RUN = {
 "seconds": 0,
 "verdict": "kept",
 "words": "kept all 5612",
-"beside": [],
+"apart": [],
 "answered": 16.767299139,
 "lines": [
 90,
@@ -39,7 +39,7 @@ const RUN = {
 "seconds": 0,
 "verdict": "kept",
 "words": "kept all 6278",
-"beside": [],
+"apart": [],
 "answered": 4.2949850099999995,
 "lines": [
 127,
@@ -53,7 +53,7 @@ const RUN = {
 "seconds": 0,
 "verdict": "kept",
 "words": "kept all 4912",
-"beside": [],
+"apart": [],
 "answered": 3.425668548,
 "lines": [
 164,
@@ -67,7 +67,7 @@ const RUN = {
 "seconds": 0,
 "verdict": "kept",
 "words": "kept all 5612",
-"beside": [],
+"apart": [],
 "answered": 6.670539105,
 "lines": [
 201,
@@ -81,7 +81,7 @@ const RUN = {
 "seconds": 0,
 "verdict": "kept",
 "words": "kept all 6278",
-"beside": [],
+"apart": [],
 "answered": 9.234052252,
 "lines": [
 238,
@@ -95,7 +95,7 @@ const RUN = {
 "seconds": 0,
 "verdict": "kept",
 "words": "kept all 4912",
-"beside": [],
+"apart": [],
 "answered": 9.455038091,
 "lines": [
 275,
@@ -109,7 +109,7 @@ const RUN = {
 "seconds": 0,
 "verdict": "kept",
 "words": "kept all 5612",
-"beside": [],
+"apart": [],
 "answered": 14.970099717,
 "lines": [
 312,
@@ -123,7 +123,7 @@ const RUN = {
 "seconds": 0,
 "verdict": "kept",
 "words": "kept all 6278",
-"beside": [],
+"apart": [],
 "answered": 3.813847672,
 "lines": [
 349,
@@ -137,7 +137,7 @@ const RUN = {
 "seconds": 0,
 "verdict": "kept",
 "words": "kept all 4912",
-"beside": [],
+"apart": [],
 "answered": 4.017156064,
 "lines": [
 386,
@@ -151,7 +151,7 @@ const RUN = {
 "seconds": 0,
 "verdict": "kept",
 "words": "kept all 5612",
-"beside": [],
+"apart": [],
 "answered": 9.630285491,
 "lines": [
 423,
@@ -165,7 +165,7 @@ const RUN = {
 "seconds": 0,
 "verdict": "kept",
 "words": "kept all 6278",
-"beside": [],
+"apart": [],
 "answered": 6.502401532,
 "lines": [
 460,
@@ -179,7 +179,7 @@ const RUN = {
 "seconds": 0,
 "verdict": "kept",
 "words": "kept all 4912",
-"beside": [],
+"apart": [],
 "answered": 21.850106719,
 "lines": [
 497,
@@ -193,7 +193,7 @@ const RUN = {
 "seconds": 0,
 "verdict": "kept",
 "words": "kept all 5612",
-"beside": [],
+"apart": [],
 "answered": 19.688157509,
 "lines": [
 534,
@@ -207,7 +207,7 @@ const RUN = {
 "seconds": 0,
 "verdict": "kept",
 "words": "kept all 6278",
-"beside": [],
+"apart": [],
 "answered": 21.056056632,
 "lines": [
 571,
@@ -221,7 +221,7 @@ const RUN = {
 "seconds": 0,
 "verdict": "kept",
 "words": "kept all 4912",
-"beside": [],
+"apart": [],
 "answered": 20.668912516,
 "lines": [
 608,
@@ -235,8 +235,11 @@ const RUN = {
 "seconds": 2.815989638,
 "verdict": "lost",
 "words": "LOST 228 of 5612 acknowledged writes, back to 2.8 s before the cut; n2 never comes to agree: it lacks 1 and holds 228 that the cluster does not",
-"beside": [
-"n2 never comes to agree: it lacks 1 and holds 228 that the cluster does not"
+"apart": [
+[
+"n2",
+228
+]
 ],
 "answered": 22.943338307,
 "lines": [
@@ -251,7 +254,7 @@ const RUN = {
 "seconds": 0,
 "verdict": "kept",
 "words": "kept all 6278",
-"beside": [],
+"apart": [],
 "answered": 17.632444305,
 "lines": [
 692,
@@ -265,7 +268,7 @@ const RUN = {
 "seconds": 0,
 "verdict": "kept",
 "words": "kept all 4912",
-"beside": [],
+"apart": [],
 "answered": 16.320270705,
 "lines": [
 729,
@@ -279,7 +282,7 @@ const RUN = {
 "seconds": 0,
 "verdict": "kept",
 "words": "kept all 5612",
-"beside": [],
+"apart": [],
 "answered": 23.659587023,
 "lines": [
 766,
@@ -293,7 +296,7 @@ const RUN = {
 "seconds": 0,
 "verdict": "kept",
 "words": "kept all 6278",
-"beside": [],
+"apart": [],
 "answered": 19.835379101,
 "lines": [
 803,
@@ -307,7 +310,7 @@ const RUN = {
 "seconds": 28.151870662,
 "verdict": "lost",
 "words": "LOST 2256 of 4912 acknowledged writes, back to 28.2 s before the cut",
-"beside": [],
+"apart": [],
 "answered": 13.084664454,
 "lines": [
 840,
@@ -321,8 +324,11 @@ const RUN = {
 "seconds": 2.815989638,
 "verdict": "lost",
 "words": "LOST 228 of 5612 acknowledged writes, back to 2.8 s before the cut; n2 never comes to agree: it lacks 1 and holds 228 that the cluster does not",
-"beside": [
-"n2 never comes to agree: it lacks 1 and holds 228 that the cluster does not"
+"apart": [
+[
+"n2",
+228
+]
 ],
 "answered": 22.299018177,
 "lines": [
@@ -337,9 +343,15 @@ const RUN = {
 "seconds": 21.271576232,
 "verdict": "lost",
 "words": "LOST 1315 of 6278 acknowledged writes, back to 21.3 s before the cut; n1 never comes to agree: it lacks 1 and holds 418 that the cluster does not; n2 never comes to agree: it lacks 1 and holds 649 that the cluster does not",
-"beside": [
-"n1 never comes to agree: it lacks 1 and holds 418 that the cluster does not",
-"n2 never comes to agree: it lacks 1 and holds 649 that the cluster does not"
+"apart": [
+[
+"n1",
+418
+],
+[
+"n2",
+649
+]
 ],
 "answered": 11.5255379,
 "lines": [
@@ -387,7 +399,7 @@ const RUN = {
 "seconds": 0,
 "verdict": "kept",
 "words": "kept all 4912",
-"beside": [],
+"apart": [],
 "answered": 11.535871306,
 "lines": [
 1087,
@@ -403,7 +415,7 @@ const RUN = {
 "seconds": 0,
 "verdict": "kept",
 "words": "kept all 4912",
-"beside": [],
+"apart": [],
 "answered": 23.321061195,
 "lines": [
 1128,
@@ -417,7 +429,7 @@ const RUN = {
 "seconds": 0,
 "verdict": "kept",
 "words": "kept all 4912",
-"beside": [],
+"apart": [],
 "answered": 24.912894595,
 "lines": [
 1163,
@@ -431,7 +443,7 @@ const RUN = {
 "seconds": 0,
 "verdict": "kept",
 "words": "kept all 4912",
-"beside": [],
+"apart": [],
 "answered": 11.444775348,
 "lines": [
 1198,

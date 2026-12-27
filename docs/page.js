@@ -72,7 +72,7 @@ function draw() {
   $("result").className = "result " + (r.lost ? "lost" : "kept");
   $("said").textContent = r.lost ? `Lost ${n(r.lost)} of ${n(r.acked)} confirmed writes` : `Kept all ${n(r.acked)} confirmed writes`;
   const where = off.length ? `Power cut at ${listed(off)}` : "No power cut";
-  $("more").textContent = r.lost ? `${where}. Everything confirmed in the last ${r.seconds.toFixed(1)} seconds before it is gone.${r.beside.length ? " Afterwards " + r.beside.join("; ") + "." : ""}`
+  $("more").textContent = r.lost ? `${where}. The cluster no longer has what it confirmed in the last ${r.seconds.toFixed(1)} seconds before it.${r.apart.length ? ` ${listed(r.apart.map(([name, more]) => `${name} still holds ${n(more)}`))} that the cluster does not have, and did not agree with it again within a minute.` : ""}`
     : first ? `${where}, the same instant again, with ${flush === "all" ? "all of this" : "only the Raft log"} flushed first. ${first.length > 1 ? `${first.length} of ${first.length} times nothing was lost. This is the first of them.` : "Nothing was lost: a flush was missing."}`
     : off.length ? `${where}. The three servers agreed again, and took new writes.` : "No power cut, as a control. The three servers went on from the frozen instant, and nothing was missing.";
   $("dots").setAttribute("aria-label", r.lost ? `${n(r.acked)} dots, the last ${n(r.lost)} of them red` : `${n(r.acked)} dots, all green`);
@@ -80,7 +80,7 @@ function draw() {
   $("why").hidden = !searched && !r.lost; $("flush").hidden = !searched;
   $("unflushed").hidden = !searched;
   if (searched) $("whysaid").textContent = "Which flush was missing? This had been written and was not on the disk yet when the power went. What had to be flushed first?";
-  else if (r.lost) { $("whysaid").textContent = "In this run blackout looked for the missing flush in one of the losing cuts: "; button($("whysaid"), "all three servers at the first moment", "go", () => choose("XXX", 1)); add($("whysaid"), "span", "."); }
+  else if (r.lost) { $("whysaid").textContent = "In this run blackout looked for the missing flush in one of the losing cuts: "; button($("whysaid"), "all three servers at the first moment", "go", () => { choose("XXX", 1); $("flush").firstChild.focus(); }); add($("whysaid"), "span", "."); }
   flushes.forEach(([f, b]) => b.setAttribute("aria-pressed", f === flush));
   $("raw").href = `https://github.com/swiftbotlabs/blackout/blob/${RUN.commit}/${RUN.file}#L${r.lines[0]}-L${r.lines[1]}`;
   $("raw").textContent = `The raw record of this run, lines ${r.lines[0]} to ${r.lines[1]}`;
@@ -93,7 +93,7 @@ addEventListener("resize", () => { cancelAnimationFrame(drawn); const r = flush 
 RUN.why.unflushed.forEach(line => { const [much, file] = line.split("  "), li = add($("unflushed"), "li", much + " "); if (file) { add(li, "code", file); if (RUN.why.enough[0].endsWith(file)) add(li, "span", " the Raft log"); } });
 
 const directions = RUN.moments.reduce((a, m) => a + m.directions, 0), wrong = RUN.moments.reduce((a, m) => a + m.wrong, 0);
-$("instant").textContent = `All four machines were paused within ${Math.ceil(Math.max(...RUN.moments.map(m => m.paused)))} milliseconds. Every packet between them has a number. In ${directions - wrong} of ${directions} directions between two machines, all that had been received had also been sent, so the three moments really existed.`;
+$("instant").textContent = `All four machines, the three servers and the client's, were paused within ${Math.ceil(Math.max(...RUN.moments.map(m => m.paused)))} milliseconds. Every packet between them has a number. In ${directions - wrong} of ${directions} directions between two machines, all that had been received had also been sent, so the three moments really existed.`;
 $("try").hidden = false;
 const asked = /^#([1-3])-([KX]{3})(?:-(all|only))?$/.exec(location.hash);
 choose(asked ? asked[2] : "KKK", asked ? +asked[1] : 1, asked && asked[3] && asked[1] + "-" + asked[2] === RUN.why.of ? asked[3] : "none");

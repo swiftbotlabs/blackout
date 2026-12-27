@@ -19,9 +19,9 @@
 </header>
 <main>
   <h1>Cut the power yourself</h1>
-  <p class="lead">Three NATS servers, frozen at one instant while a client was writing. Tap the ones that lose their power, and see which confirmed writes are gone.</p>
+  <p class="lead">Three NATS servers, frozen at one instant while a client was writing. Choose the ones that lose their power, and see which confirmed writes are gone.</p>
 
-  <noscript><p class="lead">This page needs JavaScript for the choice. Here is what all 24 recorded runs lost:</p></noscript>
+  <noscript><p class="lead">This page needs JavaScript for the choice. The table has what all 24 recorded runs lost, at three moments of 24 December 2026.</p></noscript>
 
   <section id="try" hidden aria-label="Choose a power cut">
     <div class="choose">
@@ -55,8 +55,8 @@
   <section class="how">
     <h3>What you are looking at</h3>
     <p><b>Two futures for each server.</b> A virtax point keeps a machine's memory and its disk from one instant. A server that keeps its power goes on from both. One that loses it boots again as a new machine, from a copy of that disk alone.</p>
-    <p><b>One instant for all.</b> <span id="instant"></span></p>
-    <p><b>Is this a new fault in NATS?</b> No, it is how NATS works as it comes: it confirms a write once two of its three servers have it, and by default flushes it to the disk later. <a href="https://jepsen.io/analyses/nats-2.12.1">Jepsen described this kind of loss</a> before us. It is here because it shows what blackout does. <a href="https://github.com/swiftbotlabs/blackout#readme">What it found in virtax itself, and in two other databases</a>, is in the README.</p>
+    <p><b>One instant for all.</b> <span id="instant">Every machine is paused before any is captured, and every packet between them has a number. So blackout can check that all that had been received had also been sent.</span></p>
+    <p><b>Is this a new fault in NATS?</b> No, it is how NATS works as it comes: it confirms a write once two of its three servers have it, and by default flushes it to the disk later. <a href="https://jepsen.io/analyses/nats-2.12.1">Jepsen described this kind of loss</a> before us. It is here because it shows what blackout does. <a href="https://github.com/swiftbotlabs/blackout#readme">What it found in virtax itself, and two new faults in other databases</a>, are in the README.</p>
     <p><b>See it run.</b> <a href="https://youtu.be/cxb4_Zj0Nl4">The film</a> takes 2:54. <a href="https://youtu.be/7TPqQqSDfT4">An uncut recording</a> goes from a clean copy of the code to such a table, on one server, in 7:22.</p>
   </section>
 </main>
