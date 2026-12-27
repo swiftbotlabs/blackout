@@ -361,6 +361,513 @@ const RUN = {
 "raw": "{\n \"future\": \"XXX\",\n \"moment\": 3,\n \"acked\": 6278,\n \"answered_after_seconds\": 11.5255379,\n \"copies\": {\n  \"n1\": {\n   \"lacks\": 1,\n   \"more\": 418\n  },\n  \"n2\": {\n   \"lacks\": 1,\n   \"more\": 649\n  },\n  \"n3\": {\n   \"lacks\": 0,\n   \"more\": 0\n  }\n },\n \"holes\": false,\n \"lost\": 1315,\n \"lost_span_seconds\": 21.271576232,\n \"reads\": 68,\n \"sample\": [\n  \"w00-001242\",\n  \"w00-001243\",\n  \"w00-001244\"\n ],\n \"takes_writes\": true,\n \"twice\": 0,\n \"unacknowledged_but_there\": 0,\n \"verdict\": \"lost\",\n \"ended\": {},\n \"unknown_at_cut\": 4,\n \"alone_ms\": 0,\n \"held_ms\": 0,\n \"disk_waited_ms\": {\n  \"n1\": 0,\n  \"n2\": 98,\n  \"n3\": 1\n },\n \"servers_said\": {\n  \"n1\": \"[8] 2026/12/24 19:31:15.433833 [INF] Starting nats-server\\n[8] 2026/12/24 19:31:15.445745 [INF]   Version:  2.12.15\\n[8] 2026/12/24 19:31:15.445756 [INF]   Git:      [8460a42]\\n[8] 2026/12/24 19:31:15.446172 [INF]   Cluster:  c\\n[8] 2026/12/24 19:31:15.446176 [INF]   Name:     n1\\n[8] 2026/12/24 19:31:15.446181 [INF]   Node:     fjFyEjc1\\n[8] 2026/12/24 19:31:15.446183 [INF]   ID:       NDTCGPV7ZQTMBMCAEGIEWRC433NHL2BDWGG4SXI6R4PV6E7CSBTO46AV\\n[8] 2026/12/24 19:31:15.460644 [INF] Using configuration file: /blackout/nats.conf (sha256:acf31fc9c8ed94f76fa9dab0dc65e49c6f93a13d36acc7b1fd50573fe56e06ef)\\n[8] 2026/12/24 19:31:15.603289 [INF] Starting JetStream\\n[8] 2026/12/24 19:31:15.631858 [INF]     _ ___ _____ ___ _____ ___ ___   _   __  __\\n[8] 2026/12/24 19:31:15.633791 [INF]  _ | | __|_   _/ __|_   _| _ \\\\ __| /_\\\\ |  \\\\/  |\\n[8] 2026/12/24 19:31:15.635377 [INF] | || | _|  | | \\\\__ \\\\ | | |   / _| / _ \\\\| |\\\\/| |\\n[8] 2026/12/24 19:31:15.635385 [INF]  \\\\__/|___| |_| |___/ |_| |_|_\\\\___/_/ \\\\_\\\\_|  |_|\\n[8] 2026/12/24 19:31:15.635387 [INF] \\n[8] 2026/12/24 19:31:15.635390 [INF]          https://docs.nats.io/jetstream\\n[8] 2026/12/24 19:31:15.635942 [INF] \\n[8] 2026/12/24 19:31:15.636218 [INF] ---------------- JETSTREAM ----------------\\n[8] 2026/12/24 19:31:15.637894 [INF]   Strict:          true\\n[8] 2026/12/24 19:31:15.638799 [INF]   Max Memory:      30.52 MB\\n[8] 2026/12/24 19:31:15.638809 [INF]   Max Storage:     953.67 MB\\n[8] 2026/12/24 19:31:15.638811 [INF]   Store Directory: \\\"/data/jetstream\\\"\\n[8] 2026/12/24 19:31:15.638813 [INF]   API Level:       3\\n[8] 2026/12/24 19:31:15.638816 [INF] -------------------------------------------\\n[8] 2026/12/24 19:31:15.925140 [INF]   Starting restore for stream '$G > LEDGER'\\n[8] 2026/12/24 19:31:16.162715 [INF]   Restored 4,908 messages for stream '$G > LEDGER' in 236ms\\n[8] 2026/12/24 19:31:16.164972 [INF] Starting JetStream cluster\\n[8] 2026/12/24 19:31:16.165123 [INF] Creating JetStream metadata controller\\n[8] 2026/12/24 19:31:16.206763 [INF] JetStream cluster recovering state\\n[8] 2026/12/24 19:31:16.302210 [INF] Took 698.829149ms to start JetStream\\n[8] 2026/12/24 19:31:16.456485 [INF] Listening for client connections on 0.0.0.0:4222\\n[8] 2026/12/24 19:31:16.508187 [INF] Server is ready\\n[8] 2026/12/24 19:31:16.517672 [INF] Cluster name is c\\n[8] 2026/12/24 19:31:16.518192 [INF] Listening for route connections on 0.0.0.0:6222\\n[8] 2026/12/24 19:31:16.583966 [INF] 10.200.0.1:6222 - rid:11 - Route connection created\\n[8] 2026/12/24 19:31:16.587641 [INF] 10.200.0.1:6222 - rid:12 - Route connection created\\n[8] 2026/12/24 19:31:16.620269 [WRN] Waiting for routing to be established...\\n[8] 2026/12/24 19:31:16.622728 [ERR] Error trying to connect to route (attempt 1): dial tcp 10.200.0.3:6222: connect: connection refused\\n[8] 2026/12/24 19:31:16.637690 [INF] 10.200.0.1:39672 - rid:13 - Route connection created\\n[8] 2026/12/24 19:31:16.640344 [INF] 10.200.0.1:39666 - rid:14 - Route connection created\\n[8] 2026/12/24 19:31:16.651691 [INF] 10.200.0.2:6222 - rid:15 - Route connection created\\n[8] 2026/12/24 19:31:16.659715 [INF] 10.200.0.2:6222 - rid:16 - Route connection created\\n[8] 2026/12/24 19:31:16.682731 [ERR] Error trying to connect to route (attempt 1): dial tcp 10.200.0.3:6222: connect: connection refused\\n[8] 2026/12/24 19:31:16.684092 [INF] 10.200.0.1:6222 - rid:11 - Router connection closed: Duplicate Route\\n[8] 2026/12/24 19:31:16.687967 [INF] 10.200.0.1:6222 - rid:12 - Router connection closed: Duplicate Route\\n[8] 2026/12/24 19:31:16.688480 [INF] 10.200.0.1:39672 - rid:13 - Router connection closed: Client Closed\\n[8] 2026/12/24 19:31:16.688838 [INF] 10.200.0.1:39666 - rid:14 - Router connection closed: Client Closed\\n[8] 2026/12/24 19:31:16.707850 [INF] 10.200.0.2:6222 - rid:17 - Route connection created\\n[8] 2026/12/24 19:31:16.744795 [INF] 10.200.0.2:6222 - rid:18 - Route connection created\\n[8] 2026/12/24 19:31:16.985554 [INF] 10.200.0.3:47920 - rid:19 - Route connection created\\n[8] 2026/12/24 19:31:16.994947 [INF] 10.200.0.3:47928 - rid:20 - Route connection created\\n[8] 2026/12/24 19:31:17.237560 [INF] 10.200.0.3:47938 - rid:22 - Route connection created\\n[8] 2026/12/24 19:31:17.336755 [INF] 10.200.0.3:47944 - rid:23 - Route connection created\\n[8] 2026/12/24 19:31:17.501570 [INF] 10.200.0.2:54498 - rid:24 - Route connection created\\n[8] 2026/12/24 19:31:17.533341 [INF] 10.200.0.2:54500 - rid:25 - Route connection created\\n[8] 2026/12/24 19:31:17.583619 [INF] 10.200.0.2:54498 - rid:24 - Router connection closed: Client Closed\\n[8] 2026/12/24 19:31:17.598253 [INF] 10.200.0.2:54500 - rid:25 - Router connection closed: Client Closed\\n[8] 2026/12/24 19:31:17.666784 [INF] 10.200.0.3:6222 - rid:26 - Route connection created\\n[8] 2026/12/24 19:31:17.684775 [INF] 10.200.0.3:6222 - rid:26 - Router connection closed: Duplicate Route - Remote: n3\\n[8] 2026/12/24 19:31:17.704692 [INF] 10.200.0.3:6222 - rid:27 - Route connection created\\n[8] 2026/12/24 19:31:17.777733 [INF] 10.200.0.3:6222 - rid:27 - Router connection closed: Duplicate Route - Remote: n3\\n[8] 2026/12/24 19:31:18.007365 [WRN] JetStream has not established contact with a meta leader\\n[8] 2026/12/24 19:31:21.888878 [INF] JetStream cluster new metadata leader: n3/c\\n\",\n  \"n2\": \"[7] 2026/12/24 19:31:15.188557 [INF] Starting nats-server\\n[7] 2026/12/24 19:31:15.196311 [INF]   Version:  2.12.15\\n[7] 2026/12/24 19:31:15.197095 [INF]   Git:      [8460a42]\\n[7] 2026/12/24 19:31:15.198297 [INF]   Cluster:  c\\n[7] 2026/12/24 19:31:15.198377 [INF]   Name:     n2\\n[7] 2026/12/24 19:31:15.199034 [INF]   Node:     44jzkV9D\\n[7] 2026/12/24 19:31:15.200976 [INF]   ID:       NC7LUKDD3UL6IRVQ3NRPJYJRSSYKOUEU2XYV4K4CQF4QA5IRC2QT7UQX\\n[7] 2026/12/24 19:31:15.206642 [INF] Using configuration file: /blackout/nats.conf (sha256:f611f97e424c51c957f0ecb51a8f0d35777b1b7bc04338ad6dfca3675ce4a7f8)\\n[7] 2026/12/24 19:31:15.367267 [INF] Starting JetStream\\n[7] 2026/12/24 19:31:15.397945 [INF]     _ ___ _____ ___ _____ ___ ___   _   __  __\\n[7] 2026/12/24 19:31:15.398261 [INF]  _ | | __|_   _/ __|_   _| _ \\\\ __| /_\\\\ |  \\\\/  |\\n[7] 2026/12/24 19:31:15.399830 [INF] | || | _|  | | \\\\__ \\\\ | | |   / _| / _ \\\\| |\\\\/| |\\n[7] 2026/12/24 19:31:15.400051 [INF]  \\\\__/|___| |_| |___/ |_| |_|_\\\\___/_/ \\\\_\\\\_|  |_|\\n[7] 2026/12/24 19:31:15.400054 [INF] \\n[7] 2026/12/24 19:31:15.400057 [INF]          https://docs.nats.io/jetstream\\n[7] 2026/12/24 19:31:15.400059 [INF] \\n[7] 2026/12/24 19:31:15.400061 [INF] ---------------- JETSTREAM ----------------\\n[7] 2026/12/24 19:31:15.400065 [INF]   Strict:          true\\n[7] 2026/12/24 19:31:15.402798 [INF]   Max Memory:      30.52 MB\\n[7] 2026/12/24 19:31:15.404611 [INF]   Max Storage:     953.67 MB\\n[7] 2026/12/24 19:31:15.406675 [INF]   Store Directory: \\\"/data/jetstream\\\"\\n[7] 2026/12/24 19:31:15.406682 [INF]   API Level:       3\\n[7] 2026/12/24 19:31:15.406686 [INF] -------------------------------------------\\n[7] 2026/12/24 19:31:15.556658 [INF]   Starting restore for stream '$G > LEDGER'\\n[7] 2026/12/24 19:31:16.017711 [INF]   Restored 5,612 messages for stream '$G > LEDGER' in 460ms\\n[7] 2026/12/24 19:31:16.018715 [INF] Starting JetStream cluster\\n[7] 2026/12/24 19:31:16.018726 [INF] Creating JetStream metadata controller\\n[7] 2026/12/24 19:31:16.046693 [INF] JetStream cluster recovering state\\n[7] 2026/12/24 19:31:16.144975 [INF] Took 777.6884ms to start JetStream\\n[7] 2026/12/24 19:31:16.329638 [INF] Listening for client connections on 0.0.0.0:4222\\n[7] 2026/12/24 19:31:16.357894 [INF] Server is ready\\n[7] 2026/12/24 19:31:16.369269 [INF] Cluster name is c\\n[7] 2026/12/24 19:31:16.370278 [INF] Listening for route connections on 0.0.0.0:6222\\n[7] 2026/12/24 19:31:16.461331 [INF] 10.200.0.2:6222 - rid:11 - Route connection created\\n[7] 2026/12/24 19:31:16.473133 [INF] 10.200.0.2:6222 - rid:12 - Route connection created\\n[7] 2026/12/24 19:31:16.493170 [INF] 10.200.0.2:37846 - rid:14 - Route connection created\\n[7] 2026/12/24 19:31:16.500045 [ERR] Error trying to connect to route (attempt 1): dial tcp 10.200.0.3:6222: connect: connection refused\\n[7] 2026/12/24 19:31:16.501187 [ERR] Error trying to connect to route (attempt 1): dial tcp 10.200.0.1:6222: connect: connection refused\\n[7] 2026/12/24 19:31:16.501204 [ERR] Error trying to connect to route (attempt 1): dial tcp 10.200.0.3:6222: connect: connection refused\\n[7] 2026/12/24 19:31:16.505565 [WRN] Waiting for routing to be established...\\n[7] 2026/12/24 19:31:16.511968 [INF] 10.200.0.2:6222 - rid:12 - Router connection closed: Duplicate Route\\n[7] 2026/12/24 19:31:16.517719 [INF] 10.200.0.2:37856 - rid:13 - Route connection created\\n[7] 2026/12/24 19:31:16.523236 [INF] 10.200.0.2:6222 - rid:11 - Router connection closed: Duplicate Route\\n[7] 2026/12/24 19:31:16.524328 [INF] 10.200.0.2:37846 - rid:14 - Router connection closed: Client Closed\\n[7] 2026/12/24 19:31:16.524719 [ERR] Error trying to connect to route (attempt 1): dial tcp 10.200.0.1:6222: connect: connection refused\\n[7] 2026/12/24 19:31:16.525109 [INF] 10.200.0.2:37856 - rid:13 - Router connection closed: Client Closed\\n[7] 2026/12/24 19:31:16.609346 [INF] 10.200.0.1:47758 - rid:16 - Route connection created\\n[7] 2026/12/24 19:31:16.611956 [INF] 10.200.0.1:47756 - rid:17 - Route connection created\\n[7] 2026/12/24 19:31:16.740750 [INF] 10.200.0.1:47768 - rid:18 - Route connection created\\n[7] 2026/12/24 19:31:16.767324 [INF] 10.200.0.1:47774 - rid:19 - Route connection created\\n[7] 2026/12/24 19:31:17.014684 [INF] 10.200.0.3:39098 - rid:21 - Route connection created\\n[7] 2026/12/24 19:31:17.024739 [INF] 10.200.0.3:39092 - rid:22 - Route connection created\\n[7] 2026/12/24 19:31:17.322140 [INF] 10.200.0.3:39100 - rid:23 - Route connection created\\n[7] 2026/12/24 19:31:17.418594 [INF] 10.200.0.3:39102 - rid:24 - Route connection created\\n[7] 2026/12/24 19:31:17.533229 [INF] 10.200.0.3:6222 - rid:25 - Route connection created\\n[7] 2026/12/24 19:31:17.544733 [INF] 10.200.0.1:6222 - rid:26 - Route connection created\\n[7] 2026/12/24 19:31:17.552030 [INF] 10.200.0.3:6222 - rid:27 - Route connection created\\n[7] 2026/12/24 19:31:17.581245 [INF] 10.200.0.1:6222 - rid:26 - Router connection closed: Duplicate Route - Remote: n1\\n[7] 2026/12/24 19:31:17.583829 [INF] 10.200.0.3:6222 - rid:27 - Router connection closed: Duplicate Route - Remote: n3\\n[7] 2026/12/24 19:31:17.587259 [INF] 10.200.0.1:6222 - rid:28 - Route connection created\\n[7] 2026/12/24 19:31:17.612436 [INF] 10.200.0.1:6222 - rid:28 - Router connection closed: Duplicate Route - Remote: n1\\n[7] 2026/12/24 19:31:17.618239 [INF] 10.200.0.3:6222 - rid:25 - Router connection closed: Duplicate Route - Remote: n3\\n[7] 2026/12/24 19:31:17.725024 [WRN] JetStream has not established contact with a meta leader\\n[7] 2026/12/24 19:31:21.922019 [INF] JetStream cluster new metadata leader: n3/c\\n\",\n  \"n3\": \"[8] 2026/12/24 19:31:15.907183 [INF] Starting nats-server\\n[8] 2026/12/24 19:31:15.909815 [INF]   Version:  2.12.15\\n[8] 2026/12/24 19:31:15.909821 [INF]   Git:      [8460a42]\\n[8] 2026/12/24 19:31:15.910181 [INF]   Cluster:  c\\n[8] 2026/12/24 19:31:15.910190 [INF]   Name:     n3\\n[8] 2026/12/24 19:31:15.910196 [INF]   Node:     BXScrY9i\\n[8] 2026/12/24 19:31:15.910199 [INF]   ID:       NBYG3P64ZGGAEAH4K3N2O7KMUZMZWTGQ2SYVDLLIKU3VGVNAAZHH3TQW\\n[8] 2026/12/24 19:31:15.920774 [INF] Using configuration file: /blackout/nats.conf (sha256:a8821bfaacc92b02880e82515b90d93ee4a11925b4248f2930a7c096fe52cbf5)\\n[8] 2026/12/24 19:31:16.083151 [INF] Starting JetStream\\n[8] 2026/12/24 19:31:16.090940 [INF]     _ ___ _____ ___ _____ ___ ___   _   __  __\\n[8] 2026/12/24 19:31:16.092119 [INF]  _ | | __|_   _/ __|_   _| _ \\\\ __| /_\\\\ |  \\\\/  |\\n[8] 2026/12/24 19:31:16.095006 [INF] | || | _|  | | \\\\__ \\\\ | | |   / _| / _ \\\\| |\\\\/| |\\n[8] 2026/12/24 19:31:16.118675 [INF]  \\\\__/|___| |_| |___/ |_| |_|_\\\\___/_/ \\\\_\\\\_|  |_|\\n[8] 2026/12/24 19:31:16.119894 [INF] \\n[8] 2026/12/24 19:31:16.131999 [INF]          https://docs.nats.io/jetstream\\n[8] 2026/12/24 19:31:16.132988 [INF] \\n[8] 2026/12/24 19:31:16.132991 [INF] ---------------- JETSTREAM ----------------\\n[8] 2026/12/24 19:31:16.132994 [INF]   Strict:          true\\n[8] 2026/12/24 19:31:16.137660 [INF]   Max Memory:      30.52 MB\\n[8] 2026/12/24 19:31:16.161689 [INF]   Max Storage:     953.67 MB\\n[8] 2026/12/24 19:31:16.161702 [INF]   Store Directory: \\\"/data/jetstream\\\"\\n[8] 2026/12/24 19:31:16.161705 [INF]   API Level:       3\\n[8] 2026/12/24 19:31:16.161714 [INF] -------------------------------------------\\n[8] 2026/12/24 19:31:16.433071 [INF]   Starting restore for stream '$G > LEDGER'\\n[8] 2026/12/24 19:31:16.655763 [INF]   Restored 4,912 messages for stream '$G > LEDGER' in 217ms\\n[8] 2026/12/24 19:31:16.658759 [INF] Starting JetStream cluster\\n[8] 2026/12/24 19:31:16.659607 [INF] Creating JetStream metadata controller\\n[8] 2026/12/24 19:31:16.668930 [INF] JetStream cluster recovering state\\n[8] 2026/12/24 19:31:16.758985 [INF] Took 675.314105ms to start JetStream\\n[8] 2026/12/24 19:31:16.909408 [INF] Listening for client connections on 0.0.0.0:4222\\n[8] 2026/12/24 19:31:16.944055 [INF] Server is ready\\n[8] 2026/12/24 19:31:16.950466 [INF] Cluster name is c\\n[8] 2026/12/24 19:31:16.951226 [INF] Listening for route connections on 0.0.0.0:6222\\n[8] 2026/12/24 19:31:17.020996 [INF] 10.200.0.3:6222 - rid:11 - Route connection created\\n[8] 2026/12/24 19:31:17.049594 [WRN] Waiting for routing to be established...\\n[8] 2026/12/24 19:31:17.056110 [INF] 10.200.0.3:54600 - rid:12 - Route connection created\\n[8] 2026/12/24 19:31:17.064165 [INF] 10.200.0.2:6222 - rid:13 - Route connection created\\n[8] 2026/12/24 19:31:17.093646 [INF] 10.200.0.1:6222 - rid:14 - Route connection created\\n[8] 2026/12/24 19:31:17.145233 [INF] 10.200.0.3:6222 - rid:11 - Router connection closed: Duplicate Route\\n[8] 2026/12/24 19:31:17.164415 [INF] 10.200.0.2:6222 - rid:15 - Route connection created\\n[8] 2026/12/24 19:31:17.172638 [INF] 10.200.0.1:6222 - rid:16 - Route connection created\\n[8] 2026/12/24 19:31:17.180420 [INF] 10.200.0.3:54596 - rid:17 - Route connection created\\n[8] 2026/12/24 19:31:17.195401 [INF] 10.200.0.3:6222 - rid:18 - Route connection created\\n[8] 2026/12/24 19:31:17.258409 [INF] 10.200.0.3:6222 - rid:18 - Router connection closed: Duplicate Route\\n[8] 2026/12/24 19:31:17.263616 [INF] 10.200.0.3:54600 - rid:12 - Router connection closed: Client Closed\\n[8] 2026/12/24 19:31:17.279340 [INF] 10.200.0.3:54596 - rid:17 - Router connection closed: Client Closed\\n[8] 2026/12/24 19:31:17.284428 [INF] 10.200.0.1:6222 - rid:19 - Route connection created\\n[8] 2026/12/24 19:31:17.350063 [INF] 10.200.0.2:6222 - rid:20 - Route connection created\\n[8] 2026/12/24 19:31:17.377686 [INF] 10.200.0.1:6222 - rid:21 - Route connection created\\n[8] 2026/12/24 19:31:17.425415 [INF] 10.200.0.2:6222 - rid:22 - Route connection created\\n[8] 2026/12/24 19:31:17.540432 [INF] 10.200.0.2:48538 - rid:23 - Route connection created\\n[8] 2026/12/24 19:31:17.570710 [INF] 10.200.0.2:48546 - rid:24 - Route connection created\\n[8] 2026/12/24 19:31:17.605753 [INF] 10.200.0.2:48538 - rid:23 - Router connection closed: Client Closed\\n[8] 2026/12/24 19:31:17.635939 [INF] 10.200.0.2:48546 - rid:24 - Router connection closed: Client Closed\\n[8] 2026/12/24 19:31:17.690128 [INF] 10.200.0.1:32862 - rid:25 - Route connection created\\n[8] 2026/12/24 19:31:17.748257 [INF] 10.200.0.1:32862 - rid:25 - Router connection closed: Client Closed\\n[8] 2026/12/24 19:31:17.760049 [INF] 10.200.0.1:32866 - rid:26 - Route connection created\\n[8] 2026/12/24 19:31:17.828882 [INF] 10.200.0.1:32866 - rid:26 - Router connection closed: Client Closed\\n[8] 2026/12/24 19:31:18.317445 [WRN] JetStream has not established contact with a meta leader\\n[8] 2026/12/24 19:31:21.931702 [INF] Self is new JetStream cluster metadata leader\\n[8] 2026/12/24 19:31:24.485116 [INF] JetStream cluster new stream leader for '$G > LEDGER'\\n\"\n }\n}"
 }
 },
+"workers": [
+{
+"what": "virtax 0.1.19",
+"runs": [
+{
+"file": "results/real-cuts/etcd-1.json",
+"at": "2026-12-24T13:38:29Z",
+"virtax": "0.1.19",
+"image": "gcr.io/etcd-development/etcd:v3.6.6",
+"on": [
+"n2",
+"n3"
+],
+"acked": 2612,
+"lost": 497,
+"seconds": 6.199086235,
+"words": "LOST 497 of 2612 acknowledged writes, back to 6.2 s before the cut; n1 never comes to agree: it lacks 5 and holds 497 that the cluster does not",
+"apart": [
+[
+"n1",
+497
+]
+]
+},
+{
+"file": "results/real-cuts/etcd-2.json",
+"at": "2026-12-24T13:41:29Z",
+"virtax": "0.1.19",
+"image": "gcr.io/etcd-development/etcd:v3.6.6",
+"on": [
+"n2",
+"n3"
+],
+"acked": 2600,
+"lost": 343,
+"seconds": 4.248669895,
+"words": "LOST 343 of 2600 acknowledged writes, back to 4.2 s before the cut; n1 never comes to agree: it lacks 5 and holds 343 that the cluster does not",
+"apart": [
+[
+"n1",
+343
+]
+]
+}
+]
+},
+{
+"what": "0.1.19 with our own repair",
+"runs": [
+{
+"file": "results/real-cuts/etcd-repaired-1.json",
+"at": "2026-12-24T13:44:20Z",
+"virtax": "0.1.19",
+"image": "gcr.io/etcd-development/etcd:v3.6.6",
+"on": [
+"n2",
+"n3"
+],
+"acked": 2586,
+"lost": 0,
+"seconds": 0,
+"words": "kept all 2586",
+"apart": []
+},
+{
+"file": "results/real-cuts/etcd-repaired-2.json",
+"at": "2026-12-24T13:46:08Z",
+"virtax": "0.1.19",
+"image": "gcr.io/etcd-development/etcd:v3.6.6",
+"on": [
+"n2",
+"n3"
+],
+"acked": 2617,
+"lost": 0,
+"seconds": 0,
+"words": "kept all 2617",
+"apart": []
+}
+]
+},
+{
+"what": "virtax 0.1.21",
+"runs": [
+{
+"file": "results/real-cuts/etcd-0.1.21-1.json",
+"at": "2026-12-25T12:22:30Z",
+"virtax": "0.1.21",
+"image": "gcr.io/etcd-development/etcd:v3.6.6",
+"on": [
+"n2",
+"n3"
+],
+"acked": 2800,
+"lost": 0,
+"seconds": 0,
+"words": "kept all 2800",
+"apart": []
+},
+{
+"file": "results/real-cuts/etcd-0.1.21-2.json",
+"at": "2026-12-25T12:24:07Z",
+"virtax": "0.1.21",
+"image": "gcr.io/etcd-development/etcd:v3.6.6",
+"on": [
+"n2",
+"n3"
+],
+"acked": 2848,
+"lost": 0,
+"seconds": 0,
+"words": "kept all 2848",
+"apart": []
+},
+{
+"file": "results/real-cuts/etcd-0.1.21-3.json",
+"at": "2026-12-25T12:25:41Z",
+"virtax": "0.1.21",
+"image": "gcr.io/etcd-development/etcd:v3.6.6",
+"on": [
+"n2",
+"n3"
+],
+"acked": 2848,
+"lost": 0,
+"seconds": 0,
+"words": "kept all 2848",
+"apart": []
+},
+{
+"file": "results/real-cuts/etcd-0.1.21-4.json",
+"at": "2026-12-25T13:34:25Z",
+"virtax": "0.1.21",
+"image": "gcr.io/etcd-development/etcd:v3.6.6",
+"on": [
+"n2",
+"n3"
+],
+"acked": 2651,
+"lost": 1,
+"seconds": null,
+"words": "LOST 1 of 2651 acknowledged writes, back to 33.9 s before the cut, with later writes kept; n1 never comes to agree: it lacks 67 and holds 1 that the cluster does not",
+"apart": [
+[
+"n1",
+1
+]
+]
+},
+{
+"file": "results/real-cuts/etcd-0.1.21-5.json",
+"at": "2026-12-25T13:35:55Z",
+"virtax": "0.1.21",
+"image": "gcr.io/etcd-development/etcd:v3.6.6",
+"on": [
+"n2",
+"n3"
+],
+"acked": 2704,
+"lost": 0,
+"seconds": 0,
+"words": "kept all 2704",
+"apart": []
+},
+{
+"file": "results/real-cuts/etcd-0.1.21-6.json",
+"at": "2026-12-25T13:37:28Z",
+"virtax": "0.1.21",
+"image": "gcr.io/etcd-development/etcd:v3.6.6",
+"on": [
+"n2",
+"n3"
+],
+"acked": 2835,
+"lost": 0,
+"seconds": 0,
+"words": "kept all 2835",
+"apart": []
+},
+{
+"file": "results/real-cuts/etcd-0.1.21-7.json",
+"at": "2026-12-25T13:38:57Z",
+"virtax": "0.1.21",
+"image": "gcr.io/etcd-development/etcd:v3.6.6",
+"on": [
+"n2",
+"n3"
+],
+"acked": 2898,
+"lost": 0,
+"seconds": 0,
+"words": "kept all 2898",
+"apart": []
+},
+{
+"file": "results/real-cuts/etcd-0.1.21-8.json",
+"at": "2026-12-25T13:40:32Z",
+"virtax": "0.1.21",
+"image": "gcr.io/etcd-development/etcd:v3.6.6",
+"on": [
+"n2",
+"n3"
+],
+"acked": 2816,
+"lost": 0,
+"seconds": 0,
+"words": "kept all 2816",
+"apart": []
+},
+{
+"file": "results/real-cuts/etcd-0.1.21-9.json",
+"at": "2026-12-25T13:42:04Z",
+"virtax": "0.1.21",
+"image": "gcr.io/etcd-development/etcd:v3.6.6",
+"on": [
+"n2",
+"n3"
+],
+"acked": 2853,
+"lost": 0,
+"seconds": 0,
+"words": "kept all 2853",
+"apart": []
+}
+]
+},
+{
+"what": "virtax 0.1.22",
+"runs": [
+{
+"file": "results/real-cuts/etcd-0.1.22-1.json",
+"at": "2026-12-26T22:26:21Z",
+"virtax": "0.1.22",
+"image": "gcr.io/etcd-development/etcd:v3.6.6",
+"on": [
+"n2",
+"n3"
+],
+"acked": 2884,
+"lost": 0,
+"seconds": 0,
+"words": "kept all 2884",
+"apart": []
+},
+{
+"file": "results/real-cuts/etcd-0.1.22-2.json",
+"at": "2026-12-26T22:27:56Z",
+"virtax": "0.1.22",
+"image": "gcr.io/etcd-development/etcd:v3.6.6",
+"on": [
+"n2",
+"n3"
+],
+"acked": 2654,
+"lost": 0,
+"seconds": 0,
+"words": "kept all 2654",
+"apart": []
+},
+{
+"file": "results/real-cuts/etcd-0.1.22-3.json",
+"at": "2026-12-26T22:29:30Z",
+"virtax": "0.1.22",
+"image": "gcr.io/etcd-development/etcd:v3.6.6",
+"on": [
+"n2",
+"n3"
+],
+"acked": 2783,
+"lost": 0,
+"seconds": 0,
+"words": "kept all 2783",
+"apart": []
+},
+{
+"file": "results/real-cuts/etcd-0.1.22-4.json",
+"at": "2026-12-26T22:31:28Z",
+"virtax": "0.1.22",
+"image": "gcr.io/etcd-development/etcd:v3.6.6",
+"on": [
+"n2",
+"n3"
+],
+"acked": 2813,
+"lost": 0,
+"seconds": 0,
+"words": "kept all 2813",
+"apart": []
+},
+{
+"file": "results/real-cuts/etcd-0.1.22-5.json",
+"at": "2026-12-26T22:33:03Z",
+"virtax": "0.1.22",
+"image": "gcr.io/etcd-development/etcd:v3.6.6",
+"on": [
+"n2",
+"n3"
+],
+"acked": 2884,
+"lost": 0,
+"seconds": 0,
+"words": "kept all 2884",
+"apart": []
+},
+{
+"file": "results/real-cuts/etcd-0.1.22-6.json",
+"at": "2026-12-26T22:34:35Z",
+"virtax": "0.1.22",
+"image": "gcr.io/etcd-development/etcd:v3.6.6",
+"on": [
+"n2",
+"n3"
+],
+"acked": 2814,
+"lost": 0,
+"seconds": 0,
+"words": "kept all 2814",
+"apart": []
+},
+{
+"file": "results/real-cuts/etcd-0.1.22-7.json",
+"at": "2026-12-26T22:36:12Z",
+"virtax": "0.1.22",
+"image": "gcr.io/etcd-development/etcd:v3.6.6",
+"on": [
+"n2",
+"n3"
+],
+"acked": 2841,
+"lost": 0,
+"seconds": 0,
+"words": "kept all 2841",
+"apart": []
+},
+{
+"file": "results/real-cuts/etcd-0.1.22-8.json",
+"at": "2026-12-26T22:37:46Z",
+"virtax": "0.1.22",
+"image": "gcr.io/etcd-development/etcd:v3.6.6",
+"on": [
+"n2",
+"n3"
+],
+"acked": 2766,
+"lost": 0,
+"seconds": 0,
+"words": "kept all 2766",
+"apart": []
+},
+{
+"file": "results/real-cuts/etcd-0.1.22-9.json",
+"at": "2026-12-26T22:39:25Z",
+"virtax": "0.1.22",
+"image": "gcr.io/etcd-development/etcd:v3.6.6",
+"on": [
+"n2",
+"n3"
+],
+"acked": 2822,
+"lost": 0,
+"seconds": 0,
+"words": "kept all 2822",
+"apart": []
+}
+]
+},
+{
+"what": "virtax 0.1.23",
+"runs": [
+{
+"file": "results/real-cuts/etcd-0.1.23-1.json",
+"at": "2026-12-27T04:10:48Z",
+"virtax": "0.1.23",
+"image": "gcr.io/etcd-development/etcd:v3.6.6",
+"on": [
+"n2",
+"n3"
+],
+"acked": 2843,
+"lost": 0,
+"seconds": 0,
+"words": "kept all 2843",
+"apart": []
+},
+{
+"file": "results/real-cuts/etcd-0.1.23-2.json",
+"at": "2026-12-27T04:12:19Z",
+"virtax": "0.1.23",
+"image": "gcr.io/etcd-development/etcd:v3.6.6",
+"on": [
+"n2",
+"n3"
+],
+"acked": 2773,
+"lost": 0,
+"seconds": 0,
+"words": "kept all 2773",
+"apart": []
+},
+{
+"file": "results/real-cuts/etcd-0.1.23-3.json",
+"at": "2026-12-27T04:13:59Z",
+"virtax": "0.1.23",
+"image": "gcr.io/etcd-development/etcd:v3.6.6",
+"on": [
+"n2",
+"n3"
+],
+"acked": 2657,
+"lost": 0,
+"seconds": 0,
+"words": "kept all 2657",
+"apart": []
+},
+{
+"file": "results/real-cuts/etcd-0.1.23-4.json",
+"at": "2026-12-27T04:15:40Z",
+"virtax": "0.1.23",
+"image": "gcr.io/etcd-development/etcd:v3.6.6",
+"on": [
+"n2",
+"n3"
+],
+"acked": 2902,
+"lost": 0,
+"seconds": 0,
+"words": "kept all 2902",
+"apart": []
+},
+{
+"file": "results/real-cuts/etcd-0.1.23-5.json",
+"at": "2026-12-27T04:17:15Z",
+"virtax": "0.1.23",
+"image": "gcr.io/etcd-development/etcd:v3.6.6",
+"on": [
+"n2",
+"n3"
+],
+"acked": 2825,
+"lost": 0,
+"seconds": 0,
+"words": "kept all 2825",
+"apart": []
+},
+{
+"file": "results/real-cuts/etcd-0.1.23-6.json",
+"at": "2026-12-27T04:18:49Z",
+"virtax": "0.1.23",
+"image": "gcr.io/etcd-development/etcd:v3.6.6",
+"on": [
+"n2",
+"n3"
+],
+"acked": 2841,
+"lost": 0,
+"seconds": 0,
+"words": "kept all 2841",
+"apart": []
+},
+{
+"file": "results/real-cuts/etcd-0.1.23-7.json",
+"at": "2026-12-27T04:20:25Z",
+"virtax": "0.1.23",
+"image": "gcr.io/etcd-development/etcd:v3.6.6",
+"on": [
+"n2",
+"n3"
+],
+"acked": 2862,
+"lost": 0,
+"seconds": 0,
+"words": "kept all 2862",
+"apart": []
+},
+{
+"file": "results/real-cuts/etcd-0.1.23-8.json",
+"at": "2026-12-27T04:22:00Z",
+"virtax": "0.1.23",
+"image": "gcr.io/etcd-development/etcd:v3.6.6",
+"on": [
+"n2",
+"n3"
+],
+"acked": 2819,
+"lost": 0,
+"seconds": 0,
+"words": "kept all 2819",
+"apart": []
+},
+{
+"file": "results/real-cuts/etcd-0.1.23-9.json",
+"at": "2026-12-27T04:23:38Z",
+"virtax": "0.1.23",
+"image": "gcr.io/etcd-development/etcd:v3.6.6",
+"on": [
+"n2",
+"n3"
+],
+"acked": 2863,
+"lost": 0,
+"seconds": 0,
+"words": "kept all 2863",
+"apart": []
+}
+]
+}
+],
 "moments": [
 {
 "moment": 1,

@@ -2,7 +2,7 @@
 
 **Freeze a database cluster once, then cut the power in every possible way.**
 
-**[Cut the power yourself](https://swiftbotlabs.github.io/blackout/)**, in the browser, with nothing to install: choose which of three frozen servers lose their power, and see what that recorded run lost. There is a real run behind each of the 24 choices.
+**[Cut the power yourself](https://swiftbotlabs.github.io/blackout/)**, in the browser, with nothing to install: choose which of three frozen servers lose their power, and see what that recorded run lost. There is a real run behind each of the 24 choices. Below them it has the 31 times that we took the power from a whole virtax worker, and what each cost etcd.
 
 blackout stops a running database cluster, and the client that writes to it, at one instant. From that same instant it runs every combination of servers losing power, with the real database, each server in a virtual machine of its own, and asks each time whether every write that had been confirmed is still there. When some are gone, it finds out which file had not been flushed. It is built on [virtax](https://github.com/boxd-sh/virtax), whose points keep a machine's memory and its disk.
 
@@ -11,6 +11,12 @@ blackout stops a running database cluster, and the client that writes to it, at 
 - **Six hold.** The heaviest was [#2009](https://github.com/boxd-sh/virtax/issues/2009): a worker that came back from a power loss trusted its own half-written disks more than the pool, and an etcd cluster on it [lost 497 of 2,612 confirmed writes](#when-a-virtax-worker-fails).
 - **One does not:** [#1992](https://github.com/boxd-sh/virtax/issues/1992). When a machine's writes wait for room in the pool, a forced stop of it still hangs, 6 of 6 times [on 0.1.22](results/reruns/0.1.22.md) and 6 of 6 [on 0.1.23](results/reruns/0.1.23.md), until room comes or `virtax-storage` is restarted. With [a small change of ours](patches/1992-forced-stop-0.1.22.diff) the stop is over in 0.4 to 1.3 seconds, 12 of 12 times. Another entrant met the fault on 0.1.22 too, [without looking for it](#seen-by-somebody-else).
 - **A limit is left** that [virtax documents](https://docs.virtax.dev/internals/storage): a worker that loses power without warning can lose what it had not yet pushed to the pool. In our runs that was [the last 10 milliseconds at most](#when-a-virtax-worker-fails). It cost etcd one confirmed write in one of nine such power cuts on 0.1.21, and none in nine each on 0.1.22 and 0.1.23.
+
+| Fault | Released as repaired in | Our own steps on 0.1.23 |
+|---|---|---|
+| [#1982](https://github.com/boxd-sh/virtax/issues/1982), [#1991](https://github.com/boxd-sh/virtax/issues/1991), [#1998](https://github.com/boxd-sh/virtax/issues/1998), [#2004](https://github.com/boxd-sh/virtax/issues/2004) | 0.1.20 | gone |
+| [#2009](https://github.com/boxd-sh/virtax/issues/2009), [#2017](https://github.com/boxd-sh/virtax/issues/2017) | 0.1.21 | gone |
+| [#1992](https://github.com/boxd-sh/virtax/issues/1992) | 0.1.20 | the forced stop still hangs |
 
 [All seven, and what became of each](#what-it-found-in-virtax). [Our repairs](patches).
 
@@ -50,7 +56,7 @@ nats-default  (3 servers, docker.io/library/nats:2.12.15-alpine)
 
 K keeps running, X loses power. All eight lines start from the same frozen moment of the same running cluster. Then blackout cut the power at that instant again and again, each time with other files flushed first. The one that matters is the Raft log of the stream. ([Everything this run recorded](results/nats-one-moment.json), and [the film of it](https://youtu.be/cxb4_Zj0Nl4), 2:54 long.)
 
-The page shows another run, of the evening before, which is also the first NATS row in the tables further down. Each run has a cluster of its own and is frozen at other moments, so it loses other writes:
+The page shows another run, of the evening before, which is also the first NATS row in the tables further down. Each run has a cluster of its own and is frozen at other moments, so it loses other writes. Both ran on virtax 0.1.20, and the losses are those of NATS. The faults that we found in virtax 0.1.19 have no part in them:
 
 | What ran | Futures | What the power cuts did | |
 |---|---|---|---|
@@ -81,7 +87,7 @@ python -m unittest discover -s tests
 | Dgraph does not start again after a power loss soon after a snapshot that followed a quiet minute | [the steps](results/dgraph/cut.sh), [our repair](patches/dgraph-snapshot.diff) | [5 of 5 machines, four controls, and six earlier tries that went well](results/dgraph/whole-machines.txt) |
 | A new Consul server does not start again after a power loss in its first 30 seconds. After 35 it is 2 of 3, after 40 none | [`consul_node_id.sh`](tests/consul_node_id.sh), [the repair of one line](patches/consul-3489-node-id.diff) | [every cut](results/consul-node-id-cuts.txt) |
 
-**To run it,** one command leads from a clone to the table above. It needs Python 3.11 and a virtax cluster, and [one server](https://docs.virtax.dev/setup/install/one-server) is enough. From a clean copy, on virtax 0.1.20, twice on 0.1.21 and once each on [0.1.22](results/reruns/quickstart-0.1.22.txt) and [0.1.23](results/reruns/quickstart-0.1.23.txt), the table was there after 4 to 6 minutes, and the file to blame after 7 to 8. [An uncut recording](https://youtu.be/7TPqQqSDfT4) shows all of it.
+**To run it,** one command leads from a clone to the table above. It needs Python 3.11 and a virtax cluster, and [one server](https://docs.virtax.dev/setup/install/one-server) is enough. From a clean copy, on virtax 0.1.20, twice on 0.1.21 and once each on [0.1.22](results/reruns/quickstart-0.1.22.txt) and [0.1.23](results/reruns/quickstart-0.1.23.txt), the table was there after 4 to 6 minutes, and the file to blame after 7 to 8. [An extra, uncut recording](https://youtu.be/7TPqQqSDfT4), 7:22 long, shows all of it.
 
 ```sh
 git clone https://github.com/swiftbotlabs/blackout && cd blackout

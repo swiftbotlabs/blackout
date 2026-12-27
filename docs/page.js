@@ -92,6 +92,27 @@ addEventListener("resize", () => { cancelAnimationFrame(drawn); const r = flush 
 
 RUN.why.unflushed.forEach(line => { const [much, file] = line.split("  "), li = add($("unflushed"), "li", much + " "); if (file) { add(li, "code", file); if (RUN.why.enough[0].endsWith(file)) add(li, "span", " the Raft log"); } });
 
+const workers = add($("workers"), "div", "", "workers"), wcells = [];
+$("workers").replaceChildren(workers);
+RUN.workers.forEach(g => {
+  const row = add(workers, "div", "", "wrow"); row.setAttribute("role", "group"); row.setAttribute("aria-label", g.what);
+  add(row, "span", g.what, "wname"); const all = add(row, "span", "", "wcells");
+  g.runs.forEach((r, i) => {
+    const b = button(all, n(r.lost), r.lost ? "l" : "", () => showWorker(g, r));
+    b.setAttribute("aria-label", `${g.what}, run ${i + 1}: lost ${n(r.lost)} of ${n(r.acked)}`); wcells.push([r, b]);
+  });
+});
+function showWorker(g, r) {
+  wcells.forEach(([x, b]) => b.setAttribute("aria-pressed", x === r));
+  $("wresult").hidden = false; $("wresult").className = "result " + (r.lost ? "lost" : "kept");
+  const when = new Date(r.at).toLocaleDateString("en-GB", {day: "numeric", month: "long", year: "numeric", timeZone: "UTC"}), ours = g.what.includes("our own");
+  $("wwhen").textContent = `${when}, virtax ${r.virtax}${ours ? " with our own repair of its storage server" : ""}, etcd ${r.image.split(":v").pop()}.`;
+  $("wsaid").textContent = r.lost ? `Lost ${n(r.lost)} of ${n(r.acked)} confirmed writes` : `Kept all ${n(r.acked)} confirmed writes`;
+  $("wmore").textContent = `The worker with ${listed(r.on)} on it lost its power. ` + (r.lost ? `${r.seconds === null ? "" : `The cluster no longer has what it confirmed in the last ${r.seconds.toFixed(1)} seconds before that. `}${r.apart.map(([name, more]) => `${name}, on another worker, still holds ${n(more)} that the cluster does not have, and did not agree with it again within a minute.`).join(" ")}` : "When it was back, the three servers agreed again and took new writes.");
+  $("wraw").href = `https://github.com/swiftbotlabs/blackout/blob/${RUN.commit}/${r.file}`; $("wraw").textContent = `The raw record of this run, ${r.file.split("/").pop()}`;
+}
+showWorker(RUN.workers[0], RUN.workers[0].runs[0]);
+
 const directions = RUN.moments.reduce((a, m) => a + m.directions, 0), wrong = RUN.moments.reduce((a, m) => a + m.wrong, 0);
 $("instant").textContent = `All four machines, the three servers and the client's, were paused within ${Math.ceil(Math.max(...RUN.moments.map(m => m.paused)))} milliseconds. Every packet between them has a number. In ${directions - wrong} of ${directions} directions between two machines, all that had been received had also been sent, so the three moments really existed.`;
 $("try").hidden = false;

@@ -50,6 +50,24 @@ class Page(unittest.TestCase):
         self.assertEqual(len(why["enough"]), 1)
         self.assertRegex(why["enough"][0], r"/_js_/S-R3F-\w+/msgs/1\.blk$")  # the page calls it the Raft log
 
+    def test_every_power_cut_of_a_worker_is_there(self):
+        here = {r["file"]: (g["what"], r) for g in SHOWN["workers"] for r in g["runs"]}
+        files = {f"results/real-cuts/{f.name}" for f in (HERE / "results/real-cuts").glob("*.json")}
+        self.assertEqual(files - set(here), {"results/real-cuts/etcd-n2-alone.json"})  # one server on the worker, not two
+        self.assertEqual(len(here), 31)
+        for file, (what, shown) in here.items():
+            with self.subTest(file):
+                run = json.loads((HERE / file).read_text())
+                r = run["result"]
+                self.assertEqual((shown["acked"], shown["lost"], shown["words"], shown["at"], shown["virtax"], shown["on"]), (r["acked"], r["lost"], report.told(r), run["at"], run["virtax"]["sdk"], ["n2", "n3"]))
+                self.assertIn(run["virtax"]["sdk"], what)
+                self.assertEqual("repaired" in file, "our own repair" in what)
+                self.assertEqual(shown["seconds"], None if r["holes"] else r["lost_span_seconds"])
+                if not r["lost"]:  # "agreed again and took new writes"
+                    self.assertEqual((report.outcome(r), shown["apart"]), ("kept", []))
+                else:  # "on another worker"
+                    self.assertEqual([name for name, _ in shown["apart"]], ["n1"])
+
     def test_the_page_asks_nobody_else(self):
         html = (HERE / "docs/index.html").read_text()
         self.assertIn("default-src 'none'; script-src 'self'", html)
