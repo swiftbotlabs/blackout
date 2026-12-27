@@ -1,0 +1,32 @@
+$ python3 -m venv .venv && . .venv/bin/activate && pip install -e . && blackout show results/nats-default.json && python -m unittest discover -s tests
+2026-12-27T00:45:13Z
+nats-default  (3 servers, docker.io/library/nats:2.12.15-alpine)
+  frozen after 4912, 5612 and 6278 acknowledged writes, at 3 moments of one run
+  KKK  no power cut                kept all, 3 of 3 times
+  XKK  power cut at n1             kept all, 3 of 3 times
+  KXK  power cut at n2             kept all, 3 of 3 times
+  KKX  power cut at n3             kept all, 3 of 3 times
+  XXK  power cut at n1 and n2      kept all, 3 of 3 times
+  XKX  power cut at n1 and n3      1 of 3 times LOST 228 of 5612 acknowledged writes, back to 2.8 s before the cut; n2 never comes to agree: it lacks 1 and holds 228 that the cluster does not
+  KXX  power cut at n2 and n3      kept all, 3 of 3 times
+  XXX  power cut at n1, n2 and n3  3 of 3 times LOST 2256 of 4912 acknowledged writes, back to 28.2 s before the cut
+  each of 3 moments is one instant: in 36 directions between machines, all that had been received had been sent
+  servers that kept running were held still until all were awake, for at most 4.2 s, and had had at most 1294 ms of processor time before that
+  smallest cuts that lose data: n1 and n3
+  written and not flushed yet when the power went at n1, n2 and n3:
+    294 to 298 KB of 634 KB  /data/jetstream/$SYS/_js_/S-R3F-60t5gKKH/msgs/1.blk
+    114 to 118 KB of 245 to 246 KB  /data/jetstream/$G/streams/LEDGER/msgs/1.blk
+    all 52 bytes  /data/jetstream/$SYS/_js_/_meta_/msgs/index.db
+    30 bytes in 1 more file
+  the same cut again, with all of that flushed first: kept all 4912. A flush was missing
+  with only this file flushed first: kept all, 3 of 3 times
+    /data/jetstream/$SYS/_js_/S-R3F-60t5gKKH/msgs/1.blk
+...................................................................................................
+----------------------------------------------------------------------
+Ran 99 tests in 3.769s
+
+OK
+
+real	0m10.772s
+user	0m7.906s
+sys	0m0.632s

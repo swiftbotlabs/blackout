@@ -1,0 +1,59 @@
+$ ./quickstart.sh     # a clean copy, a cluster with two workers on virtax 0.1.22, 27 December 2026, UTC
+START 00:39:40
+00:39:45 Go 1.26 or later is not here. Fetching Go 1.27.5 into .go
+00:41:35 ok  	blackout/agent	22.843s
+00:41:39 ...................................................................................................
+00:41:39 ----------------------------------------------------------------------
+00:41:39 Ran 99 tests in 3.388s
+00:41:39 
+00:41:39 OK
+00:41:39 [00:41:39] nats-default: 3 servers of docker.io/library/nats:2.12.15-alpine
+00:41:39 [00:41:39] preparing docker.io/library/busybox:1.37
+00:41:57 [00:41:57] preparing docker.io/library/nats:2.12.15-alpine
+00:42:36 [00:42:36] the cluster takes writes; letting it run 60 s
+00:43:37 [00:43:37] frozen: all paused after 20 ms; 4880 writes acknowledged just before
+00:43:54 [00:43:54] KKK  no power cut                kept all 4896
+00:44:22 [00:44:22] KXK  power cut at n2             kept all 4896
+00:44:44 [00:44:44] XKK  power cut at n1             kept all 4896
+00:44:51 [00:44:51] XXX  power cut at n1, n2 and n3  LOST 2124 of 4896 acknowledged writes, back to 26.5 s before the cut
+00:44:57 [00:44:57] KXX  power cut at n2 and n3      kept all 4896
+00:45:19 [00:45:19] XKX  power cut at n1 and n3      kept all 4896
+00:45:22 [00:45:22] XXK  power cut at n1 and n2      kept all 4896
+00:45:26 [00:45:26] KKX  power cut at n3             kept all 4896
+00:45:26 [00:45:26] moment 1, power cut at n1, n2 and n3: what had been written there and not flushed?
+00:45:36 [00:45:36] the same future once more, with 4 files flushed before the power goes
+00:46:01 [00:46:01] and again with only some of these files flushed, to find out which of them matter
+00:46:42 [00:46:42] with some of them flushed: kept all 4896
+00:46:43 [00:46:43] with some of them flushed: kept all 4896
+00:46:53 [00:46:53] with some of them flushed: kept all 4896
+00:47:45 [00:47:45] written to quickstart.json
+00:47:45 nats-default  (3 servers, docker.io/library/nats:2.12.15-alpine)
+00:47:45   frozen after 4896 acknowledged writes
+00:47:45   KKK  no power cut                kept all 4896
+00:47:45   XKK  power cut at n1             kept all 4896
+00:47:45   KXK  power cut at n2             kept all 4896
+00:47:45   KKX  power cut at n3             kept all 4896
+00:47:45   XXK  power cut at n1 and n2      kept all 4896
+00:47:45   XKX  power cut at n1 and n3      kept all 4896
+00:47:45   KXX  power cut at n2 and n3      kept all 4896
+00:47:45   XXX  power cut at n1, n2 and n3  LOST 2124 of 4896 acknowledged writes, back to 26.5 s before the cut
+00:47:45   one instant: in 12 directions between machines, all that had been received had been sent
+00:47:45   servers that kept running were held still until all were awake, for at most 3.4 s, and had had at most 11 ms of processor time before that
+00:47:45   smallest cuts that lose data: n1, n2 and n3
+00:47:45   written and not flushed yet when the power went at n1, n2 and n3:
+00:47:45     274 to 278 KB of 622 KB  /data/jetstream/$SYS/_js_/S-R3F-9Arkdpzi/msgs/1.blk
+00:47:45     110 KB of 245 KB  /data/jetstream/$G/streams/LEDGER/msgs/1.blk
+00:47:45     all 52 bytes  /data/jetstream/$SYS/_js_/_meta_/msgs/index.db
+00:47:45     30 bytes in 1 more file
+00:47:45   the same cut again, with all of that flushed first: kept all 4896. A flush was missing
+00:47:45   with only this file flushed first: kept all, 3 of 3 times
+00:47:45     /data/jetstream/$SYS/_js_/S-R3F-9Arkdpzi/msgs/1.blk
+00:47:45 
+00:47:45 This is the known answer. NATS with its default setting confirms a write before it has flushed it,
+00:47:45 so confirmed writes are gone when all three servers lose power together. Next, after
+00:47:45 ". .venv/bin/activate":
+00:47:45 
+00:47:45     blackout show results/nats-one-moment.json               # the run in the README
+00:47:45     blackout run cases/nats-sync-always.toml --parallel 8    # flushes every write: nothing is lost
+EXIT 0
+END 00:47:45

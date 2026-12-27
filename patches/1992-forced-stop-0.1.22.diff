@@ -1,0 +1,74 @@
+diff --git a/worker/vmm/src/vm/virtio/mod.rs b/worker/vmm/src/vm/virtio/mod.rs
+--- a/worker/vmm/src/vm/virtio/mod.rs
++++ b/worker/vmm/src/vm/virtio/mod.rs
+@@ -176,6 +176,11 @@
+     /// Tells the device's threads to stop and lets go of its queues: what
+     /// is left to end (each thread, joined) is ended where no lock is held.
+     fn reset(&mut self) -> Ending;
++    /// The device goes, with its machine or out of it: what it still had in
++    /// flight is nobody's to wait for.
++    fn end(&mut self) -> Ending {
++        self.reset()
++    }
+     fn watch(&mut self, _changes: Changes) {}
+     /// Has what joins it again after its link broke try, off this thread:
+     /// its driver's start found it out of reach.
+@@ -1214,7 +1219,7 @@
+ 
+ impl Drop for Transport {
+     fn drop(&mut self) {
+-        let _ended = self.backend.reset();
++        let _ended = self.backend.end();
+         let wanted = self.registered;
+         if let Some(old) = wanted {
+             for (index, event) in self.notify.iter().enumerate() {
+diff --git a/worker/vmm/src/vm/virtio/vhost_user.rs b/worker/vmm/src/vm/virtio/vhost_user.rs
+--- a/worker/vmm/src/vm/virtio/vhost_user.rs
++++ b/worker/vmm/src/vm/virtio/vhost_user.rs
+@@ -938,6 +938,19 @@
+         }
+         self.region = None;
+         ending
++    }
++
++    /// Closes the link instead of asking for its rings' stop: the storage
++    /// server answers a stop only once every request it took is answered,
++    /// and one that waits for room in the pool may never be. The session's
++    /// end is what gives such a request up.
++    fn end(&mut self) -> super::Ending {
++        self.taken_up();
++        self.started.clear();
++        self.link = None;
++        drop(self.lease.take());
++        self.region = None;
++        super::Ending::default()
+     }
+ 
+     fn join(&mut self) -> anyhow::Result<()> {
+@@ -1312,6 +1325,26 @@
+         assert!(block.link.is_some(), "the link stays");
+         drop(block);
+         serving.join().unwrap();
++    }
++
++    /// A storage server that has a write waiting for room answers no stop:
++    /// a machine's end asks it for none and closes the link, which is what
++    /// gives the write up.
++    #[test]
++    fn a_machine_s_end_does_not_wait_for_a_storage_server_that_answers_no_stop() {
++        let memory = memory_answered(4);
++        let (mut block, serving) = stopping(&memory, 5, || {
++            std::thread::sleep(Duration::from_secs(5));
++        });
++        let asked = Instant::now();
++        block.end().end();
++        assert!(block.link.is_none(), "the link is closed");
++        serving.join().unwrap();
++        assert!(
++            asked.elapsed() < Duration::from_secs(1),
++            "the storage server's session is over at once: {:?}",
++            asked.elapsed()
++        );
+     }
+ 
+     /// One that never answers what it took after a reset has the wait given
