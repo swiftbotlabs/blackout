@@ -1,6 +1,6 @@
 # Our own runs of `throwaway/run.sh`
 
-These are ours, on our machine: a fresh virtual machine with Ubuntu 26.04.1, Linux 7.0.0, 4 processors and 8 GB of memory, on a rented server. In it is a clean copy of this repository, and the one command `throwaway/run.sh --throwaway`. The files here are what it left on 27 December 2026 at 15:06 UTC, unchanged: four logs and the two raw results, [as it comes](quickstart.json) and [flushing each write](always.json). Whether you see the same on yours is what the script is for.
+These are ours, on our machine: a fresh virtual machine with Ubuntu 26.04.1, Linux 7.0.0, 4 processors and 8 GB of memory, on a rented server. In it is a clean copy of this repository, and the one command `throwaway/run.sh --throwaway`. The files here, except those whose names begin with `failed`, are what it left on 27 December 2026 at 15:06 UTC, unchanged: four logs and the two raw results, [as it comes](quickstart.json) and [flushing each write](always.json). Whether you see the same on yours is what the script is for.
 
 | 27 December, UTC | The virtual machine | Minutes | How it ended |
 |---|---|---|---|
