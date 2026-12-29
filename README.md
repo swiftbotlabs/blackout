@@ -4,6 +4,14 @@
 
 **[Cut the power yourself](https://swiftbotlabs.github.io/blackout/)**, in the browser, with nothing to install: choose which of three frozen servers lose their power, and see what that recorded run lost. There is a real run behind each of the 24 choices. Below them are 31 recorded power cuts of a whole virtax worker with two of three etcd servers on it, and what each cost etcd.
 
+**Run it live, with one command,** on your own virtax cluster. [One server](https://docs.virtax.dev/setup/install/one-server) is enough. After about eight minutes you have the losses and the file to blame, [as in this run on virtax 0.1.26](results/reruns/quickstart-0.1.26.txt):
+
+```sh
+git clone https://github.com/swiftbotlabs/blackout && cd blackout
+export VIRTAX_API=... VIRTAX_API_KEY=...
+./quickstart.sh
+```
+
 blackout stops a running database cluster, and the client that writes to it, at one instant. From that same instant it runs every combination of servers losing power, with the real database, each server in a virtual machine of its own, and asks each time whether every write that had been confirmed is still there. When some are gone, it finds out which file had not been flushed. It is built on [virtax](https://github.com/boxd-sh/virtax), whose points keep a machine's memory and its disk.
 
 | At a glance | |
@@ -113,13 +121,7 @@ python -m unittest discover -s tests
 | Dgraph does not start again after a power loss soon after a snapshot that followed a quiet minute | [the steps](results/dgraph/cut.sh), [our repair](patches/dgraph-snapshot.diff) | [5 of 5 machines, four controls, and six earlier tries that went well](results/dgraph/whole-machines.txt) |
 | A new Consul server does not start again after a power loss in its first 30 seconds. After 35 it is 2 of 3, after 40 none | [`consul_node_id.sh`](tests/consul_node_id.sh), [the repair of one line](patches/consul-3489-node-id.diff) | [every cut](results/consul-node-id-cuts.txt) |
 
-**To run it,** one command leads from a clone to the table above. It needs Python 3.11 and a virtax cluster, and [one server](https://docs.virtax.dev/setup/install/one-server) is enough. From a clean copy, on virtax 0.1.20, twice on 0.1.21 and once each on [0.1.22](results/reruns/quickstart-0.1.22.txt), [0.1.23](results/reruns/quickstart-0.1.23.txt) and [0.1.26](results/reruns/quickstart-0.1.26.txt), the table was there after 4 to 6 minutes, and the file to blame after 7 to 8. [An extra, uncut recording](https://youtu.be/7TPqQqSDfT4), 7:22 long, shows all of it.
-
-```sh
-git clone https://github.com/swiftbotlabs/blackout && cd blackout
-export VIRTAX_API=... VIRTAX_API_KEY=...
-./quickstart.sh
-```
+**To run it,** [one command](#blackout) leads from a clone to the table above. It needs Python 3.11 and a virtax cluster, and [one server](https://docs.virtax.dev/setup/install/one-server) is enough. From a clean copy, on virtax 0.1.20, twice on 0.1.21 and once each on [0.1.22](results/reruns/quickstart-0.1.22.txt), [0.1.23](results/reruns/quickstart-0.1.23.txt) and [0.1.26](results/reruns/quickstart-0.1.26.txt), the table was there after 4 to 6 minutes, and the file to blame after 7 to 8. [An extra, uncut recording](https://youtu.be/7TPqQqSDfT4), 7:22 long, shows all of it.
 
 **Without a cluster, but with a server that you throw away afterwards:** `throwaway/run.sh --throwaway` turns it into a virtax cluster of its own, runs this case and the one in which NATS flushes each write, and checks in what was recorded that the first lost confirmed writes and the second none. It wants Ubuntu 26.04 on x86-64 with KVM, 4 processors and 8 GB of memory. On ours it took 13 to 24 minutes, and went as it has to four times in a row. [The log and the raw results of our own run, and the two tries before, which failed](results/throwaway/README.md).
 
