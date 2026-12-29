@@ -88,7 +88,7 @@ nats-default  (3 servers, docker.io/library/nats:2.12.15-alpine)
     /data/jetstream/$SYS/_js_/S-R3F-hx0JKPCu/msgs/1.blk
 ```
 
-K keeps running, X loses power. All eight lines start from the same frozen moment of the same running cluster. Then blackout cut the power at that instant again and again, each time with other files flushed first. The one that matters is the Raft log of the stream. ([Everything this run recorded](results/nats-one-moment.json), and [the film of it](https://youtu.be/cxb4_Zj0Nl4), 2:54 long.)
+K keeps running, X loses power. All eight lines start from the same frozen moment of the same running cluster. Then blackout cut the power at that instant again and again, each time with other files flushed first. The one that matters is the Raft log of the stream. ([Everything this run recorded](results/nats-one-moment.json), and [the film](https://youtu.be/_j6p_LVL0Ns), 2:55 long, shows it.)
 
 The page shows another run, of the evening before, which is also the first NATS row in the tables further down. Each run has a cluster of its own and is frozen at other moments, so it loses other writes. Both ran on virtax 0.1.20, and the losses are those of NATS: with one file of NATS flushed first nothing was lost, and it loses writes in the same way on [0.1.22](results/reruns/quickstart-0.1.22.txt), [0.1.23](results/reruns/quickstart-0.1.23.txt) and [0.1.26](results/reruns/quickstart-0.1.26.txt):
 

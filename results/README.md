@@ -95,7 +95,7 @@ How much is lost depends on the moment. Linux writes out what a program did not 
 
 Consul shows it: a minute after the start nobody would see that its file `node-id` was never flushed, and `--no-writeback` still does. In both runs that lost something, blackout named `node-id` as the one file that had to be flushed.
 
-The film shows the run of [nats-one-moment.json](nats-one-moment.json). Its addresses, before the freeze and in the first future, are the ones that virtax gave out then: [film/addresses.json](film/addresses.json).
+The film opens with [immudb-first-seconds.json](immudb-first-seconds.json), and then shows the run of [nats-one-moment.json](nats-one-moment.json). Its addresses, before the freeze and in the first future, are the ones that virtax gave out then: [film/addresses.json](film/addresses.json).
 
 ## A cut while Linux writes
 
