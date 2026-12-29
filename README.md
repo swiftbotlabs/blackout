@@ -37,6 +37,8 @@ blackout stops a running database cluster, and the client that writes to it, at 
 
 In neither case was a confirmed write lost in our runs. The server stays down until somebody repairs its files by hand.
 
+The same question without blackout and without virtax, asked of ten widely used databases on plain virtual machines from 27 to 29 December, found one more file like immudb's: Neo4j's `server_id` is written once, at the first start, and not flushed, so a new server that loses its power within seconds does not start again. No confirmed write was lost there either. [The report](https://github.com/neo4j/neo4j/issues/14137), with a repair that worked in our runs.
+
 ### blackout and Ramify
 
 [Ramify](https://github.com/JahanzaibMohsin9/ramify) is the entry of this hackathon that is nearest to ours. It asks a wide question, blackout a narrow one:
