@@ -88,7 +88,7 @@ class Results(unittest.TestCase):
                 self.assertIn(f"{statistics.median(stood):.1f} s, at most {max(stood):.1f} s", row)
 
     def test_the_first_table_is_what_the_tool_prints(self):
-        shown = README.split("```")[1].splitlines()[2:]
+        shown = README[README.index("This is what a run looks like"):].split("```")[1].splitlines()[2:]
         self.assertEqual(report.table(report.read(str(HERE / "results/nats-one-moment.json"))).splitlines(), shown)
 
     def test_the_run_with_two_of_three_nats_servers_is_what_the_tool_prints(self):
