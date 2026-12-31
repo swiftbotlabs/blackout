@@ -54,7 +54,7 @@ class Page(unittest.TestCase):
         here = {r["file"]: (g["what"], r) for g in SHOWN["workers"] for r in g["runs"]}
         files = {f"results/real-cuts/{f.name}" for f in (HERE / "results/real-cuts").glob("*.json")}
         self.assertEqual(files - set(here), {"results/real-cuts/etcd-n2-alone.json"})  # one server on the worker, not two
-        self.assertEqual(len(here), 31)
+        self.assertEqual(len(here), 40)
         for file, (what, shown) in here.items():
             with self.subTest(file):
                 run = json.loads((HERE / file).read_text())

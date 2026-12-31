@@ -866,6 +866,146 @@ const RUN = {
 "apart": []
 }
 ]
+},
+{
+"what": "virtax 0.1.28",
+"runs": [
+{
+"file": "results/real-cuts/etcd-0.1.28-1.json",
+"at": "2026-12-31T07:07:40Z",
+"virtax": "0.1.28",
+"image": "gcr.io/etcd-development/etcd:v3.6.6",
+"on": [
+"n2",
+"n3"
+],
+"acked": 2810,
+"lost": 0,
+"seconds": 0,
+"words": "kept all 2810",
+"apart": []
+},
+{
+"file": "results/real-cuts/etcd-0.1.28-2.json",
+"at": "2026-12-31T07:09:10Z",
+"virtax": "0.1.28",
+"image": "gcr.io/etcd-development/etcd:v3.6.6",
+"on": [
+"n2",
+"n3"
+],
+"acked": 2854,
+"lost": 0,
+"seconds": 0,
+"words": "kept all 2854",
+"apart": []
+},
+{
+"file": "results/real-cuts/etcd-0.1.28-3.json",
+"at": "2026-12-31T07:10:39Z",
+"virtax": "0.1.28",
+"image": "gcr.io/etcd-development/etcd:v3.6.6",
+"on": [
+"n2",
+"n3"
+],
+"acked": 2847,
+"lost": 0,
+"seconds": 0,
+"words": "kept all 2847",
+"apart": []
+},
+{
+"file": "results/real-cuts/etcd-0.1.28-4.json",
+"at": "2026-12-31T07:12:08Z",
+"virtax": "0.1.28",
+"image": "gcr.io/etcd-development/etcd:v3.6.6",
+"on": [
+"n2",
+"n3"
+],
+"acked": 2882,
+"lost": 0,
+"seconds": 0,
+"words": "kept all 2882",
+"apart": []
+},
+{
+"file": "results/real-cuts/etcd-0.1.28-5.json",
+"at": "2026-12-31T07:13:38Z",
+"virtax": "0.1.28",
+"image": "gcr.io/etcd-development/etcd:v3.6.6",
+"on": [
+"n2",
+"n3"
+],
+"acked": 2846,
+"lost": 0,
+"seconds": 0,
+"words": "kept all 2846",
+"apart": []
+},
+{
+"file": "results/real-cuts/etcd-0.1.28-6.json",
+"at": "2026-12-31T07:15:08Z",
+"virtax": "0.1.28",
+"image": "gcr.io/etcd-development/etcd:v3.6.6",
+"on": [
+"n2",
+"n3"
+],
+"acked": 2829,
+"lost": 0,
+"seconds": 0,
+"words": "kept all 2829",
+"apart": []
+},
+{
+"file": "results/real-cuts/etcd-0.1.28-7.json",
+"at": "2026-12-31T07:16:42Z",
+"virtax": "0.1.28",
+"image": "gcr.io/etcd-development/etcd:v3.6.6",
+"on": [
+"n2",
+"n3"
+],
+"acked": 2854,
+"lost": 0,
+"seconds": 0,
+"words": "kept all 2854",
+"apart": []
+},
+{
+"file": "results/real-cuts/etcd-0.1.28-8.json",
+"at": "2026-12-31T07:18:13Z",
+"virtax": "0.1.28",
+"image": "gcr.io/etcd-development/etcd:v3.6.6",
+"on": [
+"n2",
+"n3"
+],
+"acked": 2839,
+"lost": 0,
+"seconds": 0,
+"words": "kept all 2839",
+"apart": []
+},
+{
+"file": "results/real-cuts/etcd-0.1.28-9.json",
+"at": "2026-12-31T07:19:45Z",
+"virtax": "0.1.28",
+"image": "gcr.io/etcd-development/etcd:v3.6.6",
+"on": [
+"n2",
+"n3"
+],
+"acked": 2812,
+"lost": 0,
+"seconds": 0,
+"words": "kept all 2812",
+"apart": []
+}
+]
 }
 ],
 "moments": [
