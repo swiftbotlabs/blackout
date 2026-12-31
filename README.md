@@ -8,6 +8,8 @@ blackout stops a running database cluster, and the client that writes to it, at 
 
 ### Nine faults reported, eight repaired
 
+Virtax has repaired all seven that we reported to it. On the hardest one its maintainer [wrote](https://github.com/boxd-sh/virtax/issues/2726#issuecomment-8142603455): "Confirmed, on 0.1.24 and on `main`, and your reading of the cause is right."
+
 On 31 December we ran the steps of all seven virtax reports again on 0.1.28 as released, on new clusters: **[all seven hold](results/reruns/0.1.28.md).**
 
 | Fault | Report | Repaired in | Our steps on 0.1.28 |
