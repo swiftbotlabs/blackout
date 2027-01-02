@@ -17,7 +17,8 @@ from blackout import files, report  # noqa: E402
 FILE = "results/nats-default.json"
 COMMIT = "4adb4fcdff27d8f711e4d286fcab07f3c481c669"  # the links lead to the file as it was there
 WORKERS = (("virtax 0.1.19", "etcd-[12].json"), ("0.1.19 with our own repair", "etcd-repaired-*.json"),  # and not etcd-n2-alone: one server on the worker
-           ("virtax 0.1.21", "etcd-0.1.21-*.json"), ("virtax 0.1.22", "etcd-0.1.22-*.json"), ("virtax 0.1.23", "etcd-0.1.23-*.json"), ("virtax 0.1.28", "etcd-0.1.28-*.json"))
+           ("virtax 0.1.21", "etcd-0.1.21-*.json"), ("virtax 0.1.22", "etcd-0.1.22-*.json"), ("virtax 0.1.23", "etcd-0.1.23-*.json"), ("virtax 0.1.28", "etcd-0.1.28-*.json"),
+           ("virtax 0.1.30", "etcd-0.1.30-*.json"))
 FUTURES = ("KKK", "XKK", "KXK", "KKX", "XXK", "XKX", "KXX", "XXX")
 
 
