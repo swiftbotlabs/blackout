@@ -84,7 +84,9 @@ async def freeze(lab: Lab, case: Case, source: Running, careless_ms: int | None,
     moment = await lab.in_time(lab.freeze(source, careless_ms, stay), LONGEST)
     moment.disks |= earlier
     moment.stalled = stalled
-    say(f"frozen: all paused after {moment.times.get('all_paused_after_ms', 0):.0f} ms; {before['acked']} writes acknowledged just before")
+    say(f"frozen: all paused after {moment.times.get('all_paused_after_ms', 0):.0f} ms; "
+        f"{before['acked']} writes acknowledged when the freeze was asked for")
+    say("the writers kept going until everything had stopped, so each line below counts a few more")
     if before["unknown"] > case.writers:
         say(f"{before['unknown']} writes got no answer or were refused, the last one so: {before.get('last_refusal', '')[:300]}")
     if not stay:

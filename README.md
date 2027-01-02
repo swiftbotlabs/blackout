@@ -36,6 +36,8 @@ export VIRTAX_API=... VIRTAX_API_KEY=...
 ./quickstart.sh
 ```
 
+Two counts of confirmed writes stand in such a log, and they differ on purpose: the freeze line counts what the database had confirmed to the client when the freeze was asked for, and each future below it counts the writes confirmed at the frozen instant it starts from. The writers keep going in between, so the later numbers are a few writes higher, and the judgement uses those. The same command ran twice on 0.1.30: [7:19 minutes](results/reruns/quickstart-0.1.30.txt) and [8:19 minutes](results/reruns/quickstart-0.1.30-first.txt) from a clean copy, losing 2,228 of 4,908 and 2,204 of 4,932 confirmed writes when all three NATS servers lost their power.
+
 | At a glance | |
 |---|---|
 | What loses its power | Any of the servers, in every combination: with three servers, eight futures from one frozen instant. A server that loses its power boots again from a copy of its disk alone. Beside that, 40 [power cuts of a whole virtax worker](#when-a-virtax-worker-fails) with two of three etcd servers on it |

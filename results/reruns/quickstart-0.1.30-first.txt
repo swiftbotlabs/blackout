@@ -1,0 +1,70 @@
+$ ./quickstart.sh     # a clean copy, one new server (10 processors, 17 GB) set up as a single-node cluster with virtax 0.1.30, 2 January 2027, UTC
+START 08:28:53
+08:28:58 Go 1.26 or later is not here. Fetching Go 1.27.5 into .go
+08:29:00 go: downloading github.com/nats-io/nats.go v1.56.0
+08:29:00 go: downloading github.com/twmb/franz-go/pkg/kmsg v1.15.3
+08:29:00 go: downloading golang.org/x/sys v0.51.0
+08:29:00 go: downloading github.com/twmb/franz-go v1.22.5
+08:29:00 go: downloading google.golang.org/protobuf v1.36.12
+08:29:00 go: downloading github.com/twmb/franz-go/pkg/kfake v0.0.0-20261223045904-d440928ec96b
+08:29:00 go: downloading github.com/pierrec/lz4/v4 v4.1.34
+08:29:00 go: downloading github.com/klauspost/compress v1.20.5
+08:29:00 go: downloading github.com/nats-io/nkeys v0.4.16
+08:29:00 go: downloading github.com/nats-io/nuid v1.0.1
+08:29:00 go: downloading golang.org/x/crypto v0.57.0
+08:29:53 ok  	blackout/agent	12.844s
+08:29:57 .............................................................................................................
+08:29:57 ----------------------------------------------------------------------
+08:29:57 Ran 109 tests in 3.444s
+08:29:57 
+08:29:57 OK
+08:29:57 [08:29:57] nats-default: 3 servers of docker.io/library/nats:2.12.15-alpine
+08:29:57 [08:29:57] preparing docker.io/library/busybox:1.37
+08:30:16 [08:30:16] preparing docker.io/library/nats:2.12.15-alpine
+08:31:02 [08:31:02] the cluster takes writes; letting it run 60 s
+08:32:07 [08:32:07] frozen: all paused after 21 ms; 4908 writes acknowledged just before
+08:32:21 [08:32:21] KKK  no power cut                kept all 4932
+08:32:58 [08:32:58] KKX  power cut at n3             kept all 4932
+08:33:36 [08:33:36] XKX  power cut at n1 and n3      kept all 4932
+08:34:01 [08:34:01] KXK  power cut at n2             kept all 4932
+08:34:06 [08:34:06] KXX  power cut at n2 and n3      kept all 4932
+08:34:15 [08:34:15] XKK  power cut at n1             kept all 4932
+08:34:28 [08:34:28] XXK  power cut at n1 and n2      kept all 4932
+08:34:42 [08:34:42] XXX  power cut at n1, n2 and n3  LOST 2204 of 4932 acknowledged writes, back to 27.5 s before the cut; n1 does not answer by itself: nats: no responders available for request
+08:34:42 [08:34:42] moment 1, power cut at n1, n2 and n3: what had been written there and not flushed?
+08:34:52 [08:34:52] the same future once more, with 4 files flushed before the power goes
+08:35:19 [08:35:19] and again with only some of these files flushed, to find out which of them matter
+08:36:05 [08:36:05] with some of them flushed: kept all 4932
+08:36:08 [08:36:08] with some of them flushed: kept all 4932
+08:36:18 [08:36:18] with some of them flushed: kept all 4932
+08:37:12 [08:37:12] written to quickstart.json
+08:37:12 nats-default  (3 servers, docker.io/library/nats:2.12.15-alpine)
+08:37:12   frozen after 4932 acknowledged writes
+08:37:12   KKK  no power cut                kept all 4932
+08:37:12   XKK  power cut at n1             kept all 4932
+08:37:12   KXK  power cut at n2             kept all 4932
+08:37:12   KKX  power cut at n3             kept all 4932
+08:37:12   XXK  power cut at n1 and n2      kept all 4932
+08:37:12   XKX  power cut at n1 and n3      kept all 4932
+08:37:12   KXX  power cut at n2 and n3      kept all 4932
+08:37:12   XXX  power cut at n1, n2 and n3  LOST 2204 of 4932 acknowledged writes, back to 27.5 s before the cut; n1 does not answer by itself: nats: no responders available for request
+08:37:12   one instant: in 12 directions between machines, all that had been received had been sent
+08:37:12   servers that kept running were held still until all were awake, for at most 3.2 s, and had had at most 20 ms of processor time before that
+08:37:12   smallest cuts that lose data: n1, n2 and n3
+08:37:12   written and not flushed yet when the power went at n1, n2 and n3:
+08:37:12     4 to 282 KB of 626 KB  /data/jetstream/$SYS/_js_/S-R3F-6dnd9T7g/msgs/1.blk
+08:37:12     111 to 116 KB of 247 KB  /data/jetstream/$G/streams/LEDGER/msgs/1.blk
+08:37:12     all 52 bytes  /data/jetstream/$SYS/_js_/_meta_/msgs/index.db
+08:37:12     30 bytes in 1 more file
+08:37:12   the same cut again, with all of that flushed first: kept all 4932. A flush was missing
+08:37:12   with only this file flushed first: kept all, 3 of 3 times
+08:37:12     /data/jetstream/$SYS/_js_/S-R3F-6dnd9T7g/msgs/1.blk
+08:37:12 
+08:37:12 This is the known answer. NATS with its default setting confirms a write before it has flushed it,
+08:37:12 so confirmed writes are gone when all three servers lose power together. Next, after
+08:37:12 ". .venv/bin/activate":
+08:37:12 
+08:37:12     blackout show results/nats-one-moment.json               # the run in the README
+08:37:12     blackout run cases/nats-sync-always.toml --parallel 8    # flushes every write: nothing is lost
+EXIT 0
+END 08:37:12
